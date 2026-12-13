@@ -1,16 +1,16 @@
 ---
-description: "Case study: the 100% digital commercial lending origination platform at JSW One Finance. Architecture, tradeoffs, scope and impact, lead to disbursement."
+description: "Case study: how JSW One Finance's 100% digital lending origination platform was built with an AI-first rhythm, from workflow and API orchestration to delivery."
 ---
 
 # JSW One Finance — lending origination platform
 
 *Commercial lending, 100% digital, lead to disbursement.*
 
-**Role:** SPM (AI) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
+**Role:** SPM (AI), working as a full-stack builder · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
 
 ## 1. System context & business scale
 
-JOFL is a digital-first NBFC and a wholly owned subsidiary of JSW One Platforms. It exists to serve the credit needs of India's MSME ecosystem. I lead the lending origination (LOS), CRM, and AI charter as the second senior hire into the product team, and I own the operating model for how the team builds as well as the roadmap for what it builds.
+JOFL is a digital-first NBFC and a wholly owned subsidiary of JSW One Platforms. It exists to serve the credit needs of India's MSME ecosystem. I lead the lending origination (LOS), CRM, and AI charter as the second senior hire into the product team. We created the LOS through an AI-first build rhythm, and I worked on it as a full-stack builder, the team's own name for a product role that runs from strategy to shipped detail.
 
 - Three origination products run on the platform: channel finance, vendor finance, and term loans.
 - Commercial lending is 100% digital, lead to disbursement.
@@ -36,11 +36,19 @@ The lending API suite sits between the LOS and the rest of the stack, and LOS–
 
 <!-- TODO(Aakash): add the build-vs-buy call for the LOS core, the assisted vs. straight-through split by product, and the rule vs. AI boundary for credit decisions. -->
 
-## 4. Execution scope
+## 4. How it was built
 
-I own channel finance, vendor finance, and term loan origination, the lending API suite and LOS–LMS governance, the customer master, and the AI initiatives. I also designed and run a governed, multi-agent AI development harness, built on Claude Code, as the team's operating model for shipping feature work.
+I own channel finance, vendor finance, and term loan origination, the lending API suite and LOS–LMS governance, the customer master, and the AI initiatives. Within the LOS I was the full-stack builder behind four pieces:
 
-The harness works in five stages:
+- **The workflow** that carries an application from lead to disbursement.
+- **API orchestration** across the platform.
+- **Application ownership and assignment logic.**
+- **Dependency graphs.**
+
+<!-- TODO(Aakash): one or two plain sentences on each of the four pieces. For each: what it does, how it is built (engine, configuration or code), and one design decision with the option you rejected. -->
+<!-- TODO(Aakash): the rest of the stack you built beyond these four (screens, data model, tests, release), and which parts you built by hand and which AI agents built. -->
+
+I also designed and run a governed, multi-agent AI development harness, built on Claude Code, as the team's operating model for shipping feature work. The harness works in five stages:
 
 1. **Spec before build.** Every feature starts as a discovery-and-spec pass.
 2. **Bounded execution.** Workers run pre-flight checks and operate inside fixed file lanes. A worker cannot leave its assigned scope or guess at data mappings.

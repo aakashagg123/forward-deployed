@@ -6,6 +6,8 @@ Every case study under `content/portfolio/products/` follows this structure. It 
 
 JOFL's LOS was created through an AI-first build rhythm. The case study tells the product and the method as one story. The product is what the LOS does. The build rhythm is how a small team shipped it. Do not split the page into a "product" part and an "AI harness" part.
 
+Aakash worked on the LOS as a full-stack builder. The page must show what he built at each layer, not only what he specified. For JOFL LOS the named pieces are the workflow, API orchestration, application ownership and assignment logic, and dependency graphs.
+
 Copy follows `docs/portfolio-voice.md`.
 
 ## Steps
@@ -123,6 +125,7 @@ Record employer approval (who, when) in a private note. The case study is not re
 - [ ] At least one result with a source: a build metric, or a relative product change that is already public.
 - [ ] At least four real decisions, each with the options that were rejected.
 - [ ] The build rhythm is shown as a cycle, with who decides what at each stage.
+- [ ] The full-stack range is visible: a layer-by-layer view of what Aakash built, with one design decision per layer.
 - [ ] Your scope, the team's roles and the team size are stated.
 - [ ] `npm run check:prose` passes.
 - [ ] No unsourced numbers. No Tier C items.

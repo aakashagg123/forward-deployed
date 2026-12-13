@@ -2,15 +2,17 @@
 
 Use this file with the assistant that can read the office shared folder. Paste the master instruction first. Then paste one round at a time.
 
-Ask the rounds in this order: Round 0, 1, 2, 3, 4.
+Ask the rounds in this order: Round 0, 1, 2, 3, 4, 5.
 
 This pack asks only about how the LOS was built, how it works at a high level, and its vision. It does not ask for sensitive, corporate or regulatory material.
 
 ## Master instruction (paste first)
 
 ```
+I am Aakash Aggarwal. "I" and "me" mean me.
 You help me write a public case study about how we built the JSW One Finance
 lending origination system (LOS) with an AI-first build rhythm.
+I worked on the LOS as a full-stack builder.
 Read only the shared folder. Do not use outside knowledge.
 
 Out of scope. Do not open, quote or summarize any document that is mainly about:
@@ -58,51 +60,69 @@ Confirm that you understand. Do not answer yet.
 15. List the tools and models the rhythm uses. Give no keys and no internal URLs.
 16. State the team roles and the rough team size by phase. List the tasks people still do by hand, and why.
 
-## Round 2: the problem and how it works
+## Round 2: my full-stack work on the LOS
 
-17. Describe the lending process before the digital LOS in plain steps. State who did each step. Give no numbers.
-18. List the main pain points of that process. Cite the source for each.
-19. List each user persona (borrower, channel partner, vendor, sales, credit analyst, operations). For each, list the main tasks.
-20. For each product (channel finance, vendor finance, term loan), describe the flow from lead to disbursement as numbered steps. Mark each step as automated, human-assisted or manual. Skip rules, thresholds and checks.
-21. List the application states and the allowed transitions. Show them as a Mermaid state diagram.
-22. Which steps are straight-through, with no human touch? Which steps need review? Describe this in general terms. Give no thresholds.
-23. List the 5 most important screens (borrower, partner, analyst). For each, state the purpose and the key elements. Give the Figma link or screenshot path.
-24. Describe how the flow handles a failed step in general terms: retry, manual review or stop. Skip verification, bureau and compliance checks.
+I was behind the workflow, the API orchestration, application ownership and assignment logic, and the dependency graphs. These questions capture that work.
 
-## Round 3: architecture and decisions
+17. Describe the application workflow: the stages, the states, the transitions, the triggers and the actors at each step. Show it as a Mermaid diagram.
+18. How is the workflow defined and run? State whether it uses an engine, configuration or code. Describe how a step is added or changed.
+19. Describe the API orchestration. State the order of calls for one application, which calls are synchronous and which are asynchronous, and how retries, timeouts and idempotency work. Name services by role.
+20. How does the orchestration handle a partial failure? Describe the recovery in general terms.
+21. Describe application ownership: who owns an application at each stage, and how ownership changes. Describe the data model in general terms.
+22. Describe the assignment logic: the inputs, the strategy (queue, round-robin, skill-based or load-based), reassignment and escalation. Skip any rule that depends on credit policy or risk.
+23. Describe the dependency graphs: what the nodes and the edges are, where the graph is stored, how it is evaluated and which decisions it drives. Give one example.
+24. Show how the workflow, the orchestration, ownership and the dependency graphs fit together. Draw it as a Mermaid diagram.
+25. List the layers of the stack that this work touched: screens, APIs, data model, workflow, orchestration, tests and release. For each layer, list the main components.
+26. Use the commit history and the tickets. State the areas of the stack where Aakash Aggarwal authored changes, with counts by month. Give no code.
+27. List the specs, design documents and decision records that Aakash Aggarwal wrote for these areas. Give the path and the title.
+28. Which parts of this work did AI agents build? Which parts did Aakash build or review by hand? Describe the split in general terms.
+29. List the design decisions that Aakash made in these four areas. For each, state the options considered and the reasons.
+30. Which part of this work was the hardest? State why, and how it was solved.
 
-25. Draw the system context as a Mermaid diagram. Name each system by its role. Label each arrow with direction and purpose.
-26. List the lending API suite by group. For each group, state its purpose and its consumers. Give no URLs or keys.
-27. Describe the customer master in general terms: what it holds, which systems read it and which write it.
-28. Describe how the LOS hands off to the LMS: the mechanism (API, event or file) and the data passed in general terms.
-29. State the technology stack at a high level: languages, frameworks and the kind of hosting.
-30. Where does AI sit in the product? List each use case in one line, with the human oversight around it. Skip anything about credit decisions.
-31. List the 8 most important product or architecture decisions in the specs or decision records. For each, state the context, the options considered, the choice, the reasons and the consequences. Skip decisions driven mainly by regulation, credit policy or risk.
-32. Which components were built in-house, bought or configured on a platform? State the reason for each.
-33. Which decisions did the team change or reverse? State why.
-34. What did the team choose not to build? State why.
-35. List the known limitations and technical debt in general terms.
+## Round 3: the problem and how it works
 
-## Round 4: the vision and the diagrams
+31. Describe the lending process before the digital LOS in plain steps. State who did each step. Give no numbers.
+32. List the main pain points of that process. Cite the source for each.
+33. List each user persona (borrower, channel partner, vendor, sales, credit analyst, operations). For each, list the main tasks.
+34. For each product (channel finance, vendor finance, term loan), describe the flow from lead to disbursement as numbered steps. Mark each step as automated, human-assisted or manual. Skip rules, thresholds and checks.
+35. Which steps are straight-through, with no human touch? Which steps need review? Describe this in general terms. Give no thresholds.
+36. List the 5 most important screens (borrower, partner, analyst). For each, state the purpose and the key elements. Give the Figma link or screenshot path.
+37. Describe how the flow handles a failed step in general terms: retry, manual review or stop. Skip verification, bureau and compliance checks.
+
+## Round 4: architecture and decisions
+
+38. Draw the system context as a Mermaid diagram. Name each system by its role. Label each arrow with direction and purpose.
+39. List the lending API suite by group. For each group, state its purpose and its consumers. Give no URLs or keys.
+40. Describe the customer master in general terms: what it holds, which systems read it and which write it.
+41. Describe how the LOS hands off to the LMS: the mechanism (API, event or file) and the data passed in general terms.
+42. State the technology stack at a high level: languages, frameworks and the kind of hosting.
+43. Where does AI sit in the product? List each use case in one line, with the human oversight around it. Skip anything about credit decisions.
+44. List the 8 most important product or architecture decisions in the specs or decision records. For each, state the context, the options considered, the choice, the reasons and the consequences. Skip decisions driven mainly by regulation, credit policy or risk.
+45. Which components were built in-house, bought or configured on a platform? State the reason for each.
+46. Which decisions did the team change or reverse? State why.
+47. What did the team choose not to build? State why.
+48. List the known limitations and technical debt in general terms.
+
+## Round 5: the vision and the diagrams
 
 **Vision**
 
-36. Find the LOS vision document. Give the path, title, date and owner.
-37. Summarize the vision in 150 words: the goal and the principles. Skip targets, financials and dates.
-38. List the pillars of the vision. For each, state the problem it solves and the target state.
-39. For each pillar, show the current state and the target state side by side.
-40. Which parts of the vision have shipped? Which are in progress? Mark each one. Skip planned items.
-41. Describe the structure of the vision HTML: the sections, the headings and the interactive elements. State what each interaction shows.
-42. List every external script, stylesheet, font and image that the vision HTML loads. State whether it is one self-contained file.
-43. Find the vision deck. Give the path, title, date and slide count. Give a slide-by-slide outline: the title and the 3 key points of each slide. Skip slides about financials, targets and plans with dates.
+49. Find the LOS vision document. Give the path, title, date and owner.
+50. Summarize the vision in 150 words: the goal and the principles. Skip targets, financials and dates.
+51. List the pillars of the vision. For each, state the problem it solves and the target state.
+52. For each pillar, show the current state and the target state side by side.
+53. Which parts of the vision have shipped? Which are in progress? Mark each one. Skip planned items.
+54. Describe the structure of the vision HTML: the sections, the headings and the interactive elements. State what each interaction shows.
+55. List every external script, stylesheet, font and image that the vision HTML loads. State whether it is one self-contained file.
+56. Find the vision deck. Give the path, title, date and slide count. Give a slide-by-slide outline: the title and the 3 key points of each slide. Skip slides about financials, targets and plans with dates.
 
 **Diagrams**
 
-44. List every diagram in the folder. Give the path, the title, the type (context, flow, sequence, state, journey), the tool (Figma, draw.io, PowerPoint, Mermaid, HTML, image) and the last update.
-45. Choose the 10 clearest diagrams for a reader outside the company. For each, state what it shows and why it is clear.
-46. For every Mermaid diagram that you chose, paste the source text.
-47. For every HTML artifact that you chose, give the path, the purpose and the dependencies. State whether it needs live data.
-48. For each chosen diagram, list the labels that must not appear in public material.
+57. List every diagram in the folder. Give the path, the title, the type (context, flow, sequence, state, journey), the tool (Figma, draw.io, PowerPoint, Mermaid, HTML, image) and the last update.
+58. Choose the 10 clearest diagrams for a reader outside the company. For each, state what it shows and why it is clear.
+59. For every Mermaid diagram that you chose, paste the source text.
+60. For every HTML artifact that you chose, give the path, the purpose and the dependencies. State whether it needs live data.
+61. For each chosen diagram, list the labels that must not appear in public material.
 
 ## How to send the answers to Claude
 
