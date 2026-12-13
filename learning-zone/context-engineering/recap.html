@@ -3,7 +3,7 @@
 <head><link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/google-sans-latin-wght-normal.woff2"><link rel="stylesheet" href="../assets/ds.css"><script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ds-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}d.setAttribute('data-theme',t)})()</script><script defer src="../assets/ds.js"></script><link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Context engineering — recap &amp; real-world examples — Context engineering</title>
+<title>Context engineering: recap, examples and a self-test — Context engineering</title>
 <style id="smooth-scroll">/* ---- anchors and programmatic scrolling ---- */
 html{scroll-padding-top:84px}
 @media (max-width:560px){html{scroll-padding-top:80px}}
@@ -57,49 +57,19 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </header><div id="sb-scrim"></div><div class="layout has-outline"><aside class="sidebar" id="sbNav"><div class="sticky"><a class="modlink" href="index.html">Overview</a><a class="modlink" href="what-is-context-engineering.html">1 · What is context engineering, for a product leader?</a><a class="modlink" href="why-prompt-engineering-doesnt-scale.html">2 · Why prompt engineering doesn&#x27;t scale</a><a class="modlink" href="the-anatomy-of-a-context-pipeline.html">3 · The anatomy of a context pipeline</a><a class="modlink" href="context-as-a-spec-able-requirement.html">4 · Context as a spec-able requirement</a><a class="modlink" href="context-governance-at-scale.html">5 · Context governance at scale</a><a class="modlink" href="evaluating-context-quality.html">6 · Evaluating context quality</a><a class="modlink" href="context-across-the-product-lifecycle.html">7 · Context engineering across the product lifecycle</a><a class="modlink active" href="recap.html">Recap &amp; examples</a></div></aside><main class="content" id="top">
   <div class="hero">
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Recap</span>
-    <h1>Context engineering — recap &amp; real-world examples</h1>
+    <h1>Context engineering: recap, examples and a self-test</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="real-world-examples-war-stories">Real-world examples &amp; war stories</h2>
-<p><strong>Customer support bots that answer the FAQ, not the question.</strong> A recurring pattern
-across support-AI rollouts: a bot answers fluently and confidently, but with the wrong
-policy — because it was tuned against a handful of common phrasings and the customer
-asked the same question a different way. 🎯 <em>Takeaway:</em>
-<a href="why-prompt-engineering-doesnt-scale.html">fragility, not model quality</a>, is the usual
-cause — the fix is retrieval and structured instructions, not a bigger model.</p>
-<p><strong>An internal AI assistant that "knew" a policy that had changed.</strong> Companies grounding
-assistants on internal wikis or handbooks repeatedly hit the same incident: the
-assistant states a rule with total confidence months after the underlying policy
-changed, because nothing tracked that the source document was now stale. 🎯 <em>Takeaway:</em>
-<a href="the-anatomy-of-a-context-pipeline.html">an unowned seam</a> in the pipeline — a policy
-source with no freshness check — produced a wrong answer that every individual
-component reported as healthy.</p>
-<p><strong>Two support bots from the same company, two different refund answers.</strong> As
-organizations shipped multiple AI features off the same policies, a familiar failure
-emerged: one feature's prompt encoded last year's refund window, another's encoded this
-year's, and a customer who asked both got contradictory answers. 🎯 <em>Takeaway:</em>
-<a href="context-governance-at-scale.html">context governance</a> exists exactly to prevent this —
-one shared, versioned source with a registry of consumers, not three independent copies.</p>
-<p><strong>An AI feature that "regressed" for weeks before anyone found the real bug.</strong> A common
-debugging story: a quality drop gets blamed on the model, prompts get rewritten
-repeatedly with no improvement, and the actual cause turns out to be a retrieval index
-that silently stopped updating. 🎯 <em>Takeaway:</em>
-<a href="evaluating-context-quality.html">checking context before blaming the model</a> would have
-found this in an afternoon instead of weeks.</p>
-<p><strong>An AI feature that demoed perfectly and needed a second, quieter rebuild.</strong> A frequent
-post-launch story: the demo script worked because the context it needed happened to be
-ready; real users asked questions that needed a retrieval corpus or a memory feature
-nobody had built yet, because context infrastructure was sequenced after the model work
-instead of alongside it. 🎯 <em>Takeaway:</em>
-<a href="context-across-the-product-lifecycle.html">context work has a different job at each project phase</a>,
-and skipping the discovery-phase audit is how this happens.</p>
-<p><strong>The assistant that got worse when we gave it everything (an illustration).</strong> Picture a
-team that fixes a wrong answer by adding the whole policy handbook to every request.
-Anthropic's engineering guidance warns that model quality can degrade as context grows,
-and that context has diminishing returns. So answers can get worse while cost and
-latency rise. The better fix is smaller: retrieve the relevant paragraphs and drop the
-rest. 🎯 <em>Takeaway:</em>
-<a href="what-is-context-engineering.html">the goal is the smallest useful context</a>, not the
-largest one you can fit.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<h2 id="six-illustrations">Six illustrations</h2>
+<p>None of these is a reported incident. Each is a situation built to show one lesson's idea, and each is labelled as an illustration.</p>
+<p><strong>The support bot that answers the FAQ, not the question (an illustration):</strong> Picture a bot tuned on a handful of common phrasings. A customer asks the same question in different words and gets a fluent answer about the wrong policy. <em>Takeaway:</em> <a href="why-prompt-engineering-doesnt-scale.html">fragility</a> is a likely cause, and the fix is retrieval and clear instructions rather than a bigger model.</p>
+<p><strong>The assistant that "knew" a policy that had changed (an illustration):</strong> Picture an internal assistant grounded on a company wiki. It states a rule with total confidence months after the policy changed, because nothing tracked that the source page had gone stale. <em>Takeaway:</em> an <a href="the-anatomy-of-a-context-pipeline.html">unowned seam</a> with no freshness check produced a wrong answer while every component reported healthy.</p>
+<p><strong>Two bots, two refund answers (an illustration):</strong> Picture a company with two AI features built on the same policies. One prompt encodes last year's refund window and the other encodes this year's, so a customer who asks both gets two answers. <em>Takeaway:</em> <a href="context-governance-at-scale.html">context governance</a> exists to prevent this, with one versioned source and a registry of the features that read it.</p>
+<p><strong>The "regression" that was an index (an illustration):</strong> Picture a quality drop that gets blamed on the model. The team rewrites the prompt several times with no improvement, and the cause turns out to be a retrieval index that stopped updating. <em>Takeaway:</em> <a href="evaluating-context-quality.html">checking the context before blaming the model</a> would have found it far sooner.</p>
+<p><strong>The demo that needed a second rebuild (an illustration):</strong> Picture a demo that worked because the context it needed happened to be ready. Real users then ask questions that need a corpus or a memory feature nobody built, because the context work was scheduled after the model work. <em>Takeaway:</em> <a href="context-across-the-product-lifecycle.html">context work has a different job at each stage</a>, and the discovery audit is where this gets caught.</p>
+<p><strong>The assistant that got worse when given everything (an illustration):</strong> Picture a team that fixes a wrong answer by adding the whole policy handbook to every request. Anthropic's context-engineering post treats context as a finite resource with diminishing returns, and its API docs say accuracy and recall degrade as the token count grows. So answers can get worse while cost and latency rise. The better fix is smaller: retrieve the relevant paragraphs and drop the rest. <em>Takeaway:</em> <a href="what-is-context-engineering.html">the goal is the smallest useful context</a>.</p>
 <h2 id="module-recap">Module recap</h2>
 <table>
 <thead>
@@ -112,60 +82,94 @@ largest one you can fit.</p>
 <tbody>
 <tr>
 <td><a href="what-is-context-engineering.html">What is context engineering, for a product leader?</a></td>
-<td>The right question is "what does this decision need to see," not "what data do we have" — and the answer is the smallest useful context</td>
+<td>Ask "what does this decision need to see?", and aim for the smallest useful context</td>
 <td>Could I name what our riskiest AI feature is shown before it answers, and what we could remove?</td>
 </tr>
 <tr>
 <td><a href="why-prompt-engineering-doesnt-scale.html">Why prompt engineering doesn't scale</a></td>
-<td>Fragility, no reuse, no memory are structural, not wording problems. The prompt still owns wording</td>
-<td>Is our last "prompt fix" actually a retrieval, memory, or tool-state gap?</td>
+<td>Fragility, no reuse and no memory are system problems, while the prompt still owns wording</td>
+<td>Was our last "prompt fix" really a retrieval, memory or live-state gap?</td>
 </tr>
 <tr>
 <td><a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a></td>
-<td>Every stage has an owner; the seams between stages usually don't. Agents rebuild their context at every step</td>
-<td>Do I know which named stage to check first, and what compaction must keep?</td>
+<td>Every stage has an owner but the seams often don't, and an agent rebuilds its context at every step</td>
+<td>Which stage would I check first, and what must compaction keep?</td>
 </tr>
 <tr>
 <td><a href="context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a></td>
-<td>Context needs its own section in the spec, next to the eval bar, with a size budget</td>
-<td>Does our spec name what the model must know, remember, and retrieve, and how much?</td>
+<td>Context gets its own section in the spec, next to the eval bar, with a size budget</td>
+<td>Does our spec name what the model must know, remember and retrieve, and how much?</td>
 </tr>
 <tr>
 <td><a href="context-governance-at-scale.html">Context governance at scale</a></td>
-<td>Shared sources need one version, a registry of consumers, a trust label, and access rules</td>
-<td>Could two of our features contradict each other today, and could untrusted text reach one of them?</td>
+<td>Shared sources need one version, a registry of consumers, an owner, a trust label and access rules</td>
+<td>Could two of our features contradict each other today, and who owns each piece of shared context?</td>
 </tr>
 <tr>
 <td><a href="evaluating-context-quality.html">Evaluating context quality</a></td>
-<td>Grade whether the context was right, clean, and conflict-free, separately from whether the answer was good</td>
+<td>Grade whether the context was right separately from whether the answer was good</td>
 <td>Did we check the context before we started rewriting the prompt?</td>
 </tr>
 <tr>
 <td><a href="context-across-the-product-lifecycle.html">Context across the product lifecycle</a></td>
-<td>Context work has a different job at discovery, delivery, and launch</td>
-<td>Did we audit context before scoping behavior, or discover the gaps after launch?</td>
+<td>Context work has a different job at discovery, delivery and launch</td>
+<td>Did we audit context before scoping behaviour, or find the gaps after launch?</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The through-line:</strong> almost every AI quality problem that gets escalated as "the model
-is bad" is, on inspection, a context problem wearing a model problem's clothes. The
-model answered exactly as well as it could with what it was shown; the fix was never in
-the model, it was in what got assembled in front of it. Product leaders who internalize
-this stop funding bigger models and cleverer prompts to solve problems that were never
-either one's to solve, and start funding the unglamorous, high-leverage work — retrieval
-quality, memory scoping, governance, and a spec that names context requirements out
-loud — that actually moves the number. The same leaders also learn to remove context:
-more is not better, and the best context is the smallest set that makes the decision
-right.</p>
+<p><strong>The through-line, as this module sees it:</strong> When an AI quality problem gets escalated as "the model is bad", this module's view is that the first thing to check is what the model was shown, because the fix is often there rather than in the model. That points funding toward the less glamorous work: retrieval quality, memory scoping, governance, and a spec that names context requirements out loud. It also means learning to remove context. More is not better, and the best context is the smallest set that makes the decision right.</p>
 <blockquote>
-<p><strong>Walk-away question:</strong> <em>"The next time an AI feature gives a wrong answer, will the
-first question in the room be 'what did the model see?' — or will it be 'let's rewrite
-the prompt'?"</em></p>
+<p><strong>Walk-away question:</strong> <em>The next time an AI feature gives a wrong answer, will the first question in the room be "what did the model see?" or "let's rewrite the prompt"?</em></p>
 </blockquote>
-<p>If it's the first, this module did its job. If it's the second, you now know exactly
-which lesson to reread — and which of the four context inputs to go check first.</p></div>
+<h2 id="test-yourself">Test yourself</h2>
+<p>Seven questions, one per lesson. The answers fold out, and each links back to its lesson.</p>
+<ol>
+<li>
+<p><strong>An engineer proposes moving to a larger model because the assistant keeps getting a pricing question wrong. What do you ask first?</strong>
+ <br />
+<details><summary>Answer</summary>What the model was shown when it answered. If the current price list wasn't in its context, a larger model won't help, and the fix is retrieval. Name which of the four context types is missing before you change the model. (<a href="what-is-context-engineering.html">What is context engineering, for a product leader?</a>)</details></p>
+</li>
+<li>
+<p><strong>Of 20 "prompt fix" tickets, 16 turn out to be missing facts, history or live state. Where does next quarter's effort go?</strong>
+ <br />
+<details><summary>Answer</summary>To the context infrastructure behind those 16, meaning retrieval, memory scope and tool calls, before another round of prompt tuning. Only the 4 wording tickets were prompt problems. (<a href="why-prompt-engineering-doesnt-scale.html">Why prompt engineering doesn't scale</a>)</details></p>
+</li>
+<li>
+<p><strong>After a policy change, the assistant gives the old answer for eight days, and every component reports healthy. What is the finding?</strong>
+ <br />
+<details><summary>Answer</summary>An unowned seam. The handoff from "policy changed" to "instruction updated" had no owner. Name one, and add a check that compares the instruction with the current policy. Also ask for the exact assembled input behind a bad answer, since it shows the contradiction directly. (<a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a>)</details></p>
+</li>
+<li>
+<p><strong>A PRD for an AI feature has a behaviour section and an eval bar. What's missing, and what goes in it?</strong>
+ <br />
+<details><summary>Answer</summary>A context contract: the instructions, retrieval, memory and live state the feature needs, each with a source and an owner, plus a size budget and, for an agent, what compaction must keep. (<a href="context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a>)</details></p>
+</li>
+<li>
+<p><strong>Your team's shared context file for its AI assistant has grown to 480 lines that everyone edits. What do you change?</strong>
+ <br />
+<details><summary>Answer</summary>Keep a lean root file and move area-specific context into folder files with one owner each, so a session loads only what it touches and a stale section is one person's job. Route changes through review. In the lesson's invented example, a session touching two areas loads 2,880 tokens instead of 5,760. (<a href="context-governance-at-scale.html">Context governance at scale</a>)</details></p>
+</li>
+<li>
+<p><strong>Of 50 wrong answers, 31 came from questions where retrieval missed the right document. Do you tune the prompt?</strong>
+ <br />
+<details><summary>Answer</summary>Not first. 31 of 50 failures (62%) started upstream, and prompt tuning can't fix those. Fund retrieval, and look at the prompt for the 19 failures where the right document was present. (<a href="evaluating-context-quality.html">Evaluating context quality</a>)</details></p>
+</li>
+<li>
+<p><strong>Corpus work takes about four weeks and prompt work about one. Which starts first, and what do you log at launch?</strong>
+ <br />
+<details><summary>Answer</summary>Start the corpus work first, because it has the longer lead time. At launch, log the questions that had no good context as a separate signal from user ratings, since they tell you what to add next. (<a href="context-across-the-product-lifecycle.html">Context engineering across the product lifecycle</a>)</details>
+</p>
+</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"><em>Effective context engineering for AI agents</em></a>, 29 September 2025, as of 2026-12-11: context as a finite resource with diminishing marginal returns.</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows"><em>Context windows</em></a>, Claude API docs, as of 2026-12-11: accuracy and recall degrade as token count grows.</li>
+<li>The illustrations and the numbers in the self-test answers are invented. The numbers come from the lessons' worked examples.</li>
+<li>The lessons draw on The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and has not been checked against the audio.</li>
+</ul></div>
   <div class="pagenav"><a class="navcard prev" href="context-across-the-product-lifecycle.html"><span class="lbl">← Previous</span><span class="ttl">Context engineering across the product lifecycle</span></a><span></span></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples-war-stories">Real-world examples &amp;amp; war stories</a><a class="h2" href="#module-recap">Module recap</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#six-illustrations">Six illustrations</a><a class="h2" href="#module-recap">Module recap</a><a class="h2" href="#test-yourself">Test yourself</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

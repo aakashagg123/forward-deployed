@@ -59,31 +59,18 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 03</span>
     <h1>Data &amp; the data model</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Underneath every product is a <strong>data model</strong>: the entities it stores (users, orders,
-messages) and the <strong>relationships</strong> between them. That model quietly decides what your
-product can and can't do. A question the data model can't answer is a feature you can't ship
-without a migration. Two big distinctions matter for PMs. <strong>Transactional</strong> stores handle
-fast, correct writes for the live product; <strong>analytical</strong> stores handle big reads for
-reporting and ML. And <strong>structured</strong> data differs from <strong>unstructured</strong> data. "Where does
-this data live, and how is it shaped?" is one of the most productive technical questions you
-can ask.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — AI features are <em>made of</em> data: training/fine-tuning sets, the
-documents you retrieve over, embeddings in a vector store, and the logs you evaluate on.
-The quality and shape of that data caps the quality of the feature, more than the model
-choice does.</p>
-<p><strong>What it changes in your decisions</strong> — Ask what data exists, who's allowed to see it
-(permissions are part of the model), and whether it's clean and connected enough to power
-the feature — before you assume a model can do it.</p>
-<p><strong>Ask yourself</strong> — <em>"Does the data to answer this actually exist, in a shape we can use, and
-are we allowed to use it?"</em></p>
-<p><strong>Risk if ignored</strong> — You commit to an AI feature the data can't support. Or you leak one
-user's data into another's because the model ignored the permission relationships.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: stable</em></p>
+<!-- voice: human -->
+
+<p>Say you run the seller dashboard for a marketplace (an invented example we'll follow through the
+lesson). Sellers keep asking which of their buyers come back, so you sketch a small "repeat
+customer" badge and expect a quick yes. Instead the engineering lead says it's a two-sprint job
+with a privacy review. The badge is tiny, and two sprints sounds absurd. The reason sits in a place
+PMs rarely look, which is the shape of the data underneath the product.</p>
 <h2 id="entities-and-relationships">Entities and relationships</h2>
-<p>A data model is entities (tables) connected by relationships. A tiny commerce example:</p>
+<p>Every product has a <strong>data model</strong>: the things it stores, called entities (users, orders,
+messages), and the <strong>relationships</strong> between them. That model quietly decides what the product
+can and can't do. Here's a tiny commerce example.</p>
 <style>
 .dgm-dm{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -139,105 +126,127 @@ user's data into another's because the model ignored the permission relationship
   <div class="dgm-dm-note">The relationships are the point — they're what let you answer "what has this user bought?" A question the relationships don't support, like <strong>"which products are viewed together?"</strong>, needs new data, not just a new query.</div>
 </div>
 
-<p>Read the crow's-foot notation as "one-to-many": a <strong>user</strong> places <em>many</em> <strong>orders</strong>, an
-<strong>order</strong> contains <em>many</em> <strong>order items</strong>, and a <strong>product</strong> appears in <em>many</em> order items.
-The relationships are the point. They're what let you answer "what has this user bought?" A
-question the relationships don't support — say, "which products are viewed together?" —
-needs <em>new</em> data, not just a new query.</p>
-<h2 id="structured-vs-unstructured">Structured vs. unstructured</h2>
-<ul>
-<li><strong>Structured</strong> data fits neat rows and columns (a user's email, an order's total) and lives
-  in a <strong>relational database</strong> you query with SQL. It's precise and easy to aggregate.</li>
-<li><strong>Unstructured</strong> data — text, images, audio, documents — doesn't fit a table. It's stored in
-  blob storage or document/vector databases and searched differently. Most AI features live
-  here: you're retrieving over documents, not joining tables.</li>
-</ul>
-<p>Knowing which kind your feature needs tells you which storage and which failure modes apply.</p>
-<h2 id="transactional-vs-analytical-oltp-vs-olap">Transactional vs. analytical (OLTP vs. OLAP)</h2>
-<p>The same data often lives in two systems for two jobs:</p>
-<ul>
-<li><strong>Transactional (OLTP)</strong> — the live product's database. It handles many small, fast,
-  correct reads and writes, like placing an order or updating a profile. Optimized for <em>now</em>.</li>
-<li><strong>Analytical (OLAP)</strong> — a <strong>data warehouse</strong> where data is copied for big reads: dashboards,
-  metrics, ML training. Optimized for <em>scanning history</em>.</li>
-</ul>
-<p>Data flows from transactional to warehouse on a delay of minutes to hours. That lag is why
-"the number in the dashboard" and "the number in the app" can differ. It's also why an ML
-feature trained on the warehouse is working from slightly stale reality.</p>
-<h2 id="consistency-is-a-spectrum-not-a-given">Consistency is a spectrum, not a given</h2>
-<p>The OLTP-to-warehouse lag above is one instance of a bigger pattern: distributed data
-doesn't update everywhere at once. A write to one system can take anywhere from
-milliseconds to minutes to become visible somewhere else that reads it — a replica, a
-search index, another region. This is <strong>eventual consistency</strong>, and the tradeoff behind
-it (the <strong>CAP theorem</strong>: a distributed system under a network partition must choose
-between staying available with possibly-stale data, or staying strictly correct by
-refusing to answer) shows up as ordinary-looking product bugs: a user saves a profile
-edit and refreshes to see the old version, or a search result lags a database write by a
-few seconds. Neither is a malfunction — it's the system's actual consistency guarantee,
-which is a design decision, not an accident. The product question is knowing <em>which</em>
-parts of your feature need to read their own writes immediately (a payment status) and
-which can tolerate a short, bounded lag (a follower count) — see
-<a href="../system-design/core-building-blocks.html">System design: core building blocks</a> for the
-full mechanics of how systems actually implement that tradeoff.</p>
+<p>Read each line as "one-to-many". A user places many orders, an order contains many order items,
+and a product appears in many order items. The relationships are what let you answer "what has
+this user bought?" A question the relationships don't support, such as "which products get viewed
+together?", needs new data to be collected. A cleverer query won't get you there, and that's the
+moment a small feature turns into a migration.</p>
+<h2 id="structured-or-unstructured">Structured or unstructured</h2>
+<p><strong>Structured</strong> data fits neat rows and columns, like a user's email or an order's total. It lives
+in a <strong>relational database</strong> that you query with SQL, and it's precise and easy to add up.
+<strong>Unstructured</strong> data is text, images, audio and documents, which don't fit a table. It's kept in
+file storage or in document and vector databases, and it's searched in different ways. Many AI
+features, especially retrieval ones, work on this side, because they pull passages from documents
+rather than joining tables. Knowing which kind your feature needs tells you which storage it uses and which failures
+to expect.</p>
+<h2 id="two-stores-for-two-jobs">Two stores for two jobs</h2>
+<p>The same data often lives in two systems. The <strong>transactional</strong> store, which engineers call online
+transaction processing (OLTP), is the live product's database. It handles many small, fast,
+correct reads and writes, like placing an order or editing a profile. The <strong>analytical</strong> store,
+called online analytical processing (OLAP), is usually a <strong>data warehouse</strong>. Data is copied there
+for big reads such as dashboards, metrics and model training, and it's built for scanning history
+rather than serving the present.</p>
+<p>Data flows from the live store to the warehouse on a delay. How long depends on the pipeline, and
+minutes to hours is a typical example rather than a rule.
+That lag is why the number on the dashboard and the number in the app can differ. It's also why a
+model trained from the warehouse is learning from a slightly old picture of the world.</p>
+<h2 id="consistency-is-a-setting-not-a-given">Consistency is a setting, not a given</h2>
+<p>That lag is one case of a wider pattern. In a distributed system a write doesn't appear everywhere
+at once. It can take a noticeable time, which varies by system, to show up in another place that reads
+it, such as a replica, a search index or another region. This is <strong>eventual consistency</strong>. The tradeoff
+behind it is often summarised as the CAP theorem. When the network between parts of a system
+fails, the system has to choose between answering with data that may be stale and refusing to
+answer until it's sure.</p>
+<p>In a product, that choice shows up as bugs that look ordinary. A user saves a profile edit,
+refreshes and sees the old version, or a new record takes a few seconds to appear in search.
+Neither is a malfunction. Each is the system's actual consistency guarantee, which somebody chose.
+Your part is knowing which parts of a feature must read their own writes immediately (a payment
+status) and which can live with a short, bounded lag (a follower count). The mechanics are in
+<a href="../system-design/distributed-data-and-consistency.html">distributed data and consistency</a> in the
+system design track.</p>
 <h2 id="permissions-are-part-of-the-model">Permissions are part of the model</h2>
-<p>Who is <em>allowed</em> to see each row is not an afterthought. It's part of the data model —
-tenant IDs, ACLs, sharing rules. For any feature that surfaces data — search, feeds, and
-especially AI retrieval — the permission relationships must be enforced at query time.
-Otherwise you leak data across users. This is the
-<a href="../ai/05-safety-multitenancy.html#multi-tenant-isolation">multi-tenant boundary</a> the AI
-Engineering track covers in depth.</p>
-<h2 id="a-worked-pass-show-sellers-their-repeat-customers">A worked pass: "show sellers their repeat customers"</h2>
-<p>A marketplace PM asks for a small feature: a "repeat customer" badge on seller dashboards.
-The data model says no. Orders reference a <em>session</em> for guest checkouts, not a durable
-customer identity, so the same buyer appears as three unrelated rows. The "small feature" is
-actually this: introduce a customer-identity entity, decide how to match guests (email?
-payment fingerprint? consent implications either way), backfill months of orders, and only
-then count repeats. That's two sprints and one privacy review, because of a modeling decision
-made two years earlier when guest checkout shipped. The lesson is that <em>a question the data
-model can't answer is a feature you can't ship without a migration</em>. The time to hear that is
-at spec time. That's why "where does this data live and how is it shaped?" belongs in every
-kickoff.</p>
-<p>The sequel is the OLTP/OLAP version. The badge ships, and a "top sellers by repeat rate"
-leaderboard follows. Someone points the leaderboard query at the production database, and
-checkout latency spikes every hour on the hour. Analytical reads over millions of rows don't
-belong on the transactional store that's processing live orders. They belong in the
-warehouse, fed by a pipeline, a few minutes stale and happily so. Same data, two stores, two
-jobs.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Who may see each row isn't an afterthought. It's part of the data model, carried in tenant IDs,
+access control lists (ACLs) and sharing rules. Any feature that surfaces data, whether search, a
+feed or AI retrieval, has to enforce those rules when it runs the query. If it doesn't, one user's
+data leaks to another. The AI engineering track covers this as the
+<a href="../ai/05-safety-multitenancy.html#multi-tenant-isolation">multi-tenant boundary</a>.</p>
+<h2 id="from-the-show-can-we-use-this-data">From the show: "can we use this data?"</h2>
+<p>Diego Granados, an AI PM at Google when the episode was recorded, describes the questions an AI
+PM works through about data, starting well before any model is involved.</p>
+<blockquote>
+<p>"Can you use this data? Can you use this data as is? Or do you need to change it somehow because of privacy, legal, ethical, you know, tons of constraints"
+— Diego Granados, <a href="https://www.youtube.com/watch?v=t4hisfA97pE"><em>The Ultimate Guide to Your Next Product Management Job | Diego Granados, AI PM at Google</em></a>, The Growth Podcast, around 01:35:31</p>
+</blockquote>
+<p>Jyothi Nookula puts the shift for AI PMs more bluntly.</p>
+<blockquote>
+<p>"Also, what is different here is data is your first class citizen now with AI PMs, where traditional PMs can focus on features and user flows."
+— Jyothi Nookula, <a href="https://www.youtube.com/watch?v=RlsOGvrpEsw"><em>AI PM at Netflix, Amazon and Meta - Here's How to Become an AI PM (Fundamentals + Job Search)</em></a>, The Growth Podcast, around 10:24</p>
+</blockquote>
+<p>Abishek Viswanathan goes a step further and argues that models change how data should be stored
+in the first place.</p>
+<blockquote>
+<p>"I think data in the past was mostly captured in relational sort of structures [...] Now that you have LLMs and agents, the way that you capture and store data can be significantly different."
+— Abishek Viswanathan, <a href="https://www.youtube.com/watch?v=7GjmKb8_3To"><em>"Product Management isn't going to exist in 5 years" - 2x CPO</em></a>, The Growth Podcast, around 45:50</p>
+</blockquote>
+<p>That's his view of where things are heading, and the tables in this lesson aren't going away. The
+practical point holds either way. For an AI feature, the data question comes before the model
+question, and it includes whether you're allowed to use the data at all.</p>
+<h2 id="worked-example-the-repeat-customer-badge">Worked example: the repeat-customer badge</h2>
+<p>Back to the invented marketplace. The badge needs one thing: to know that two orders came from
+the same buyer. The data model can't say that. Guest checkouts link each order to a browser
+<em>session</em> rather than to a lasting customer identity, so the same buyer shows up as three
+unrelated rows.</p>
+<p>So the "small feature" is really four pieces of work. First you add a customer entity. Then you
+decide how to match guests to it, by email or by payment details, and each option raises a
+consent question. Next you backfill months of past orders. Only then can you count repeats. That's
+where the two sprints and the privacy review come from, and they trace back to a modelling choice
+made two years earlier when guest checkout shipped. Hearing that at spec time is cheap, while
+hearing it halfway through the build means a slipped date.</p>
+<p>The sequel shows the two-stores idea. The badge ships, and a "top sellers by repeat rate"
+leaderboard follows. Someone points the leaderboard query at the live database, and checkout
+slows down every hour on the hour while it runs. Reads that scan millions of rows don't belong on
+the store that's processing live orders. They belong in the warehouse, fed by a pipeline, where
+being a few minutes stale is fine.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>The data doesn't exist</strong> — A feature needs a relationship nobody ever stored, and you
-  discover it mid-build.</li>
-<li><strong>Structured/unstructured mismatch</strong> — Documents get forced into tables, or free-text
-  search runs over data that should have been structured.</li>
-<li><strong>Stale-analytics surprises</strong> — Warehouse numbers get treated as live, or a model trains on
-  data that lags reality.</li>
-<li><strong>Assumed immediate consistency</strong> — A feature promises "your change is saved" without
-  checking whether the read path (a replica, a search index, a cache) can actually see
-  it yet, so users hit a save-then-refresh-and-it's-gone bug that's really a consistency
-  lag, not a data-loss bug.</li>
-<li><strong>Ignoring permissions</strong> — Retrieval or aggregation crosses rows a user shouldn't see.</li>
+<li><strong>Missing data</strong> means a feature needs a relationship nobody ever stored, and you find out in
+  the middle of the build.</li>
+<li><strong>The wrong kind of storage</strong> forces documents into tables, or runs free-text search over data
+  that should have been structured.</li>
+<li><strong>Stale numbers treated as live</strong> happen when warehouse figures drive a real-time promise, or a
+  model trains on data that lags reality.</li>
+<li><strong>Assumed instant consistency</strong> means a feature says "saved" before the screen it returns to can
+  see the change. Users report lost data when what they hit was a lag.</li>
+<li><strong>Permissions left out of retrieval</strong> let search or an AI answer cross rows a user shouldn't see.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Can I sketch the entities and relationships my feature reads and writes?</li>
-<li class="task todo">Does the data to answer my feature's question already exist, in a usable shape?</li>
-<li class="task todo">Is this structured (relational) or unstructured (documents / vectors) data?</li>
-<li class="task todo">Am I reading live (transactional) or reporting (analytical) data — and does the freshness
-      match the promise?</li>
-<li class="task todo">For any read right after a write, do I know whether that path is guaranteed
-      consistent or only eventually so?</li>
-<li class="task todo">Are permission relationships enforced everywhere this data is surfaced?</li>
+<li class="task todo">Sketch the entities and relationships your next feature reads and writes, and ask an
+      engineer to correct the sketch.</li>
+<li class="task todo">For each question the feature answers, check that the data to answer it already exists in a
+      usable shape.</li>
+<li class="task todo">Ask whether each screen reads from the live store or the warehouse, and whether its
+      freshness matches what the screen promises.</li>
+<li class="task todo">For any read straight after a write, find out whether that path sees the write at once.</li>
+<li class="task todo">For an AI feature, ask Granados's questions before the build starts: can you use this data,
+      as it is, and under which constraints?</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="how-systems-are-built.html">How systems are built</a></li>
-<li><a href="apis-and-contracts.html">APIs &amp; contracts</a></li>
-<li><a href="../system-design/core-building-blocks.html">System design: core building blocks</a> — the
-  CAP theorem and consistency models in full mechanical depth</li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
+<li><a href="how-systems-are-built.html">How systems are built</a>: where the database sits on the path.</li>
+<li><a href="apis-and-contracts.html">APIs &amp; contracts</a>: the shapes data takes between systems.</li>
+<li><a href="security-and-privacy.html">Security &amp; privacy sense</a>: permissions and personal data as risks.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: retrieval as a data problem.</li>
+<li><a href="../system-design/core-building-blocks.html">System design: core building blocks</a> and
+  <a href="../system-design/distributed-data-and-consistency.html">distributed data and consistency</a>: the
+  CAP theorem and consistency models in engineering depth.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="apis-and-contracts.html"><span class="lbl">← Previous</span><span class="ttl">APIs &amp; contracts</span></a><a class="navcard next" href="latency-scale-performance.html"><span class="lbl">→ Next</span><span class="ttl">Latency, scale &amp; performance</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#entities-and-relationships">Entities and relationships</a><a class="h2" href="#structured-vs-unstructured">Structured vs. unstructured</a><a class="h2" href="#transactional-vs-analytical-oltp-vs-olap">Transactional vs. analytical (OLTP vs. OLAP)</a><a class="h2" href="#consistency-is-a-spectrum-not-a-given">Consistency is a spectrum, not a given</a><a class="h2" href="#permissions-are-part-of-the-model">Permissions are part of the model</a><a class="h2" href="#a-worked-pass-show-sellers-their-repeat-customers">A worked pass: &quot;show sellers their repeat customers&quot;</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#entities-and-relationships">Entities and relationships</a><a class="h2" href="#structured-or-unstructured">Structured or unstructured</a><a class="h2" href="#two-stores-for-two-jobs">Two stores for two jobs</a><a class="h2" href="#consistency-is-a-setting-not-a-given">Consistency is a setting, not a given</a><a class="h2" href="#permissions-are-part-of-the-model">Permissions are part of the model</a><a class="h2" href="#from-the-show-can-we-use-this-data">From the show: &quot;can we use this data?&quot;</a><a class="h2" href="#worked-example-the-repeat-customer-badge">Worked example: the repeat-customer badge</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

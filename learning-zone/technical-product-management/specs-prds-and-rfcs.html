@@ -59,32 +59,16 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 03</span>
     <h1>Specs, PRDs &amp; RFCs</h1>
   </div>
-  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-user-story-to-agent-spec.html">One user story becomes an agent spec →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><h2 id="tldr">TL;DR</h2>
-<p>Writing is the PM's power tool. The documents form a stack: <strong>vision</strong> (why we exist)
-→ <strong>strategy</strong> (where we'll win) → <strong>roadmap</strong> (what, in what order) → <strong>PRD</strong> (what
-exactly, for one initiative) → <strong>RFC / design doc</strong> (how, written by engineering) →
-<strong>tickets</strong> (the work itself). Each layer answers questions the layer below shouldn't have
-to re-litigate. The PRD is yours. A good one nails the <em>problem</em>, <em>goals and non-goals</em>,
-<em>requirements with acceptance criteria</em>, <em>non-functional requirements</em>, and <em>how we'll
-measure success</em> — and stays silent on implementation. The RFC is engineering's. Your job
-there is to be its sharpest <em>reader</em>, checking the design against the product intent it
-claims to serve.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — Deterministic features can be specified by enumerating behaviour:
-"clicking X does Y." An AI feature can't — you can't enumerate every input. The spec has
-to define <em>quality</em> instead of <em>behaviour</em>.</p>
-<p><strong>What it changes in your decisions</strong> — Your PRD gains new mandatory sections: example
-inputs and <em>graded</em> ideal outputs (the seed of an eval set), explicit tolerance for being
-wrong ("what's the cost of a bad answer, and what does the user see?"), and latency/cost
-budgets as first-class NFRs.</p>
-<p><strong>Ask yourself</strong> — <em>"Could an engineer read this spec and know how good is good enough —
-without asking me?"</em></p>
-<p><strong>Risk if ignored</strong> — The team builds to "make the AI answer questions," discovers
-"good enough" was never defined, and the launch decision becomes a vibes-based argument
-in week eleven.</p>
-</blockquote>
+  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-user-story-to-agent-spec.html">One user story becomes an agent spec →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-11 · Volatility: medium</em></p>
+<!-- voice: human -->
+
+<p>It's week eleven of an AI summarisation feature. Engineering says it's ready, and support says the
+summaries are sometimes wrong. The sales lead says the demo was great, so what's the hold-up? You open the PRD to settle it and find the requirement that matters, which says the feature
+"summarises meetings accurately". Nobody can say whether that has been met, because it was never something you could
+test. This lesson is about writing the sentence that would have ended that argument in week one.</p>
 <h2 id="the-document-stack">The document stack</h2>
+<p>Writing is how a PM's thinking reaches a team, and the documents form a stack. Each layer answers
+questions the layer below shouldn't have to reopen.</p>
 <style>
 .dgm-sf{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-warning-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -129,129 +113,191 @@ in week eleven.</p>
   </div>
 </div>
 
-<p>Two arrows matter most. Acceptance criteria written in the PRD should be traceable all the
-way into tickets — if a ticket can't be traced to a requirement, ask why it exists. And
-RFCs feed <em>back</em>: engineering's design work routinely uncovers a constraint ("that data
-doesn't exist", "that latency is impossible without precomputation") that must flow back up
-and change the PRD, not get silently absorbed.</p>
-<h2 id="anatomy-of-a-prd-engineers-respect">Anatomy of a PRD engineers respect</h2>
-<p>Length is not quality — one to four pages beats twenty. The sections that earn their place:</p>
+<p>The PRD (product requirements document) is yours, and the RFC (request for comments, or design
+doc) belongs to engineering. Two arrows in the stack matter most. Acceptance criteria in the PRD
+should trace all the way into tickets, so a ticket that can't be traced to a requirement deserves
+the question of why it exists. RFCs also feed <em>back</em>. Design work often turns up a constraint, such as "that data doesn't exist" or "that latency
+needs precomputation". That constraint has to flow back up and change the PRD rather than get
+quietly absorbed.</p>
+<h2 id="a-prd-engineers-respect">A PRD engineers respect</h2>
+<p>Length isn't quality, and one to four pages usually beats twenty. These are the sections that
+earn their place.</p>
 <ul>
-<li><strong>Problem &amp; evidence</strong> — whose problem, how you know it's real, what it costs today.
-  This is the section engineers actually read to decide if the project is worth caring
-  about. Write it best.</li>
-<li><strong>Goals and non-goals</strong> — non-goals are the highest-leverage sentence in the document.
-  "V1 does not support bulk import" kills a hundred Slack threads in advance.</li>
-<li><strong>Requirements with acceptance criteria</strong> — each requirement testable: <em>given</em> a
-  context, <em>when</em> the user acts, <em>then</em> this observable result. "The search should be
-  fast" is an opinion. "Search returns first results within 500 ms at p95" is a
-  requirement.</li>
-<li><strong>Non-functional requirements (NFRs)</strong> — the ones that get forgotten until they're
-  emergencies: latency and availability targets, scale assumptions, privacy and data
-  residency, accessibility, localization, security review, support/admin tooling. NFRs are
-  where the <a href="../technical-product-sense/index.html">technical product sense</a> track cashes in.</li>
-<li><strong>Edge cases and unhappy paths</strong> — what happens on empty state, failure, retry, abuse.
-  If the PRD only describes the happy path, the engineers design the unhappy ones alone.</li>
-<li><strong>Success metrics</strong> — the numbers that will move if this works, and when you'll check
+<li><strong>Problem and evidence.</strong> Whose problem is it, how do you know it's real, and what does it cost
+  today? Engineers read this section to decide whether the project is worth caring about, so write
+  it best.</li>
+<li><strong>Goals and non-goals.</strong> A non-goal is often the most useful sentence in the document. "V1 does
+  not support bulk import" settles a hundred Slack threads before they start.</li>
+<li><strong>Requirements with acceptance criteria.</strong> Each one should be testable. <em>Given</em> a context,
+  <em>when</em> the user acts, <em>then</em> this observable result follows. "Search should be fast" is an
+  opinion, while "search returns first results within 500 ms at p95" is a requirement (p95 means
+  95% of requests are at least that fast).</li>
+<li><strong>Non-functional requirements.</strong> These are the ones forgotten until they become emergencies:
+  latency and availability targets, scale, privacy and data residency, accessibility, security
+  review and admin tooling. The <a href="../technical-product-sense/index.html">technical product sense</a>
+  track is where you learn to write them.</li>
+<li><strong>Edge cases and unhappy paths.</strong> Say what happens on an empty state, a failure, a retry or
+  abuse. If the PRD only describes the happy path, the engineers design the unhappy ones alone.</li>
+<li><strong>Success metrics.</strong> Name the numbers that will move if this works, and when you'll check them
   (<a href="metrics-and-experimentation.html">Metrics &amp; experimentation</a>).</li>
-<li><strong>Open questions</strong> — an explicit list. Pretending certainty you don't have costs trust.
-  A visible open-questions section <em>builds</em> it.</li>
+<li><strong>Open questions.</strong> Keep an explicit list. Pretending to a certainty you don't have costs trust,
+  and a visible list of open questions builds it.</li>
 </ul>
-<p>What a PRD should <em>not</em> contain: database schemas, API designs, technology choices, or a
-solution disguised as a requirement. ("Build a Redis cache" is a design. "Repeat visits
-must load in under a second" is the requirement behind it.)</p>
-<h2 id="reading-an-ai-drafted-prd">Reading an AI-drafted PRD</h2>
-<p>A model can produce a structurally perfect PRD from a two-line prompt — problem statement,
-goals and non-goals, requirements, success metrics, all present, all readable. That speed
-changes the job. Writing the first draft used to be the hard part; now catching what the
-draft got wrong is. Read an AI draft the way the next section teaches you to read an RFC —
-as a skeptic, not a proofreader:</p>
+<p>A PRD shouldn't contain database schemas, API designs, technology choices or a solution dressed
+as a requirement. "Build a Redis cache" is a design, and "repeat visits must load in under a
+second" is the requirement behind it.</p>
+<h2 id="when-a-model-wrote-the-first-draft">When a model wrote the first draft</h2>
+<p>A model can turn a two-line prompt into a PRD with every section present and readable. That
+changes where the effort goes, since writing the draft is now quick and checking it is the work.
+The general method for reviewing an AI-drafted artifact is in <a href="../product-sense/communication.html">communication</a>
+in the product sense track. For a PRD, watch for three tells in particular. The first is invented
+specificity, such as a latency number or a success metric nobody agreed. The second is missing
+non-goals, because a draft tends towards scope that sounds complete. The third is a dropped
+dependency on another team's roadmap, which the model had no way to know about. If you can't trace
+a requirement back to real evidence, cut it or move it to open questions.</p>
+<h2 id="acceptance-criteria-for-a-feature-thats-sometimes-wrong">Acceptance criteria for a feature that's sometimes wrong</h2>
+<p>A deterministic feature can be specified by listing behaviour ("clicking X does Y"). An AI feature
+can't, because you can't list every input, so the spec has to define <em>quality</em> instead. You can't
+write "the summary is always accurate", but you can write criteria like these.</p>
 <ul>
-<li><strong>Invented specificity</strong> — a fabricated latency number, a "success metric" nobody agreed
-  on, an edge case named with total confidence and zero evidence behind it. Numbers with no
-  source are the tell.</li>
-<li><strong>Missing non-goals</strong> — models default to comprehensive-sounding scope, because "no"
-  isn't in the training signal the way "yes, and" is. The highest-leverage sentence in a
-  PRD is usually the one the draft never wrote.</li>
-<li><strong>Silently dropped edge cases and cross-team dependencies</strong> — the draft answers the
-  question you asked, not the ones you forgot to ask. A model has no way to know which
-  other team's roadmap this touches; you do.</li>
-<li><strong>A plausible tone standing in for a real decision</strong> — confident, well-formatted prose is
-  easy to mistake for a decision that was actually made. If you can't trace a requirement
-  back to real evidence — a user quote, a support-ticket count, a spike result — cut it or
-  mark it an open question.</li>
+<li><strong>Eval-based criteria.</strong> For example, "on the 200-example eval set, at least 90% of summaries
+  are graded <em>acceptable or better</em> by the rubric in appendix A, with zero <em>harmful</em>". The eval
+  set, a graded collection of real inputs and ideal outputs, becomes part of the spec.</li>
+<li><strong>Behavioural bounds.</strong> "When retrieval returns nothing, the feature says it can't answer rather
+  than guessing, and it never invents a citation."</li>
+<li><strong>Consistency across runs.</strong> For agents, one success is weak evidence. The tau-bench paper
+  (Yao et al., 2024) proposed pass^k, the chance that an agent succeeds on <em>all</em> k tries of the
+  same task. It reported that a leading function-calling agent scored under 25% on pass^8 in its
+  retail domain. If users repeat a task, write the bar as "succeeds on k of k runs".</li>
+<li><strong>Budgets.</strong> "p95 end-to-end latency of 3 s or less, and a marginal cost of $0.02 or less per
+  request at projected volume."</li>
 </ul>
-<p>The upside is real: a model can turn "here's what I roughly mean" into a structured draft
-in minutes, freeing your time for the part that was always the actual job — deciding
-what's true and what's missing. Use it to draft faster. Don't use it to skip the review
-that makes the document yours.</p>
+<p>The consistency point is easy to underrate, so here is the arithmetic. Suppose, as an
+illustration, that each run succeeds 90% of the time and runs are independent. The chance of eight
+successes in a row is 0.9 multiplied by itself eight times, which is about 0.43. An agent that
+works "nine times out of ten" fails a user who repeats the task eight times more often than not.</p>
+<p>Ankur Goyal, whose company Braintrust builds eval tooling, puts the shift more bluntly:</p>
+<blockquote>
+<p>"I think the modern PRD is an eval. It's actually something that an engineering team [...] can use to quantify how well the software that they're building is able to solve the problem."
+— Ankur Goyal, <a href="https://www.youtube.com/watch?v=71qvIkO9d_A"><em>Evals are the new PRD</em></a>, The Growth Podcast, around 07:49</p>
+</blockquote>
+<p>He has a commercial stake in that view, and a PRD still has to carry the problem, the evidence and
+the non-goals that no eval holds. Still, the part about engineers being able to <em>quantify</em> "good"
+without asking you is the real test of an AI spec.</p>
+<h2 id="worked-example-deciding-whether-the-summariser-ships">Worked example: deciding whether the summariser ships</h2>
+<p>This example is invented, and so are its numbers. Your PRD for the meeting summariser sets three bars on a 200-case eval set. At least 90% of
+summaries must be graded acceptable, none may be harmful, and p95 latency must be 3 seconds or
+less. At 90%, that means at least 180 acceptable summaries.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Acceptable</th>
+<th>Rate</th>
+<th>Harmful</th>
+<th>p95 latency</th>
+<th>Meets the bar?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First candidate</td>
+<td>176 of 200</td>
+<td>88%</td>
+<td>2</td>
+<td>2.6 s</td>
+<td>No: 4 short, and 2 harmful</td>
+</tr>
+<tr>
+<td>After prompt fix</td>
+<td>183 of 200</td>
+<td>91.5%</td>
+<td>0</td>
+<td>2.8 s</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The rates are the acceptable count divided by 200, so 176 / 200 is 88% and 183 / 200 is 91.5%.
+The first run misses the quality bar by four summaries and fails the zero-harm rule twice. Both harmful cases turn out to be summaries that named the wrong person as owning an action
+item. The team changes the prompt to quote owners from the transcript, and adds ten more such
+cases to the eval set. The second run clears all three criteria.</p>
+<p>Notice what didn't happen. Nobody argued about whether the feature felt ready, and the sales
+lead's demo didn't enter into it. The launch question became a score, and the PRD defined the
+score before anyone was invested in the answer. The cost is real, though. Someone had to grade the
+200 cases and agree the rubric, and that work has to be in the plan.</p>
 <h2 id="reading-an-rfc-like-a-pm">Reading an RFC like a PM</h2>
-<p>The RFC (design doc) is where engineering proposes <em>how</em>. You won't judge the
-architecture — but you're the only reader checking it against product intent. Read for:</p>
+<p>The RFC is where engineering proposes <em>how</em>. You won't judge the architecture, but you may be the
+only reader checking it against product intent. Read it for four things.</p>
 <ul>
-<li><strong>Does the design serve the requirements it cites?</strong> RFCs sometimes quietly relax a
-  requirement ("we'll refresh nightly instead of real-time"). Nightly might be fine — but
-  that's your call, made in the open.</li>
-<li><strong>The trade-offs section</strong> — every honest RFC lists rejected alternatives. Check the
-  rejection reasons against product priorities. Engineers optimize for elegance and
-  operability, which <em>usually</em> aligns with users, but not always.</li>
-<li><strong>The migration/rollout plan</strong> — how the world moves from old to new
-  (<a href="launches-rollouts-and-migrations.html">Launches, rollouts &amp; migrations</a>). Missing
-  rollout plan = risk landing on your launch date.</li>
-<li><strong>New promises being made</strong> — an RFC that exposes a new API or data contract is creating
-  something other teams will depend on, which is product surface, whether or not it has a UI.</li>
+<li><strong>Does the design serve the requirements it cites?</strong> RFCs sometimes relax a requirement quietly,
+  such as "we'll refresh nightly instead of in real time". Nightly might be fine, but it's your
+  call to make in the open.</li>
+<li><strong>The tradeoffs section.</strong> An honest RFC lists the alternatives it rejected. Check the reasons
+  against product priorities, because engineers optimise for simplicity and ease of running,
+  which usually aligns with users but not always.</li>
+<li><strong>The rollout and migration plan.</strong> How does the world move from old to new? (<a href="launches-rollouts-and-migrations.html">Launches,
+  rollouts &amp; migrations</a> covers this.) A missing plan is a
+  risk that lands on your launch date.</li>
+<li><strong>New promises.</strong> An RFC that exposes a new API or data contract creates something other teams
+  will depend on, which makes it product surface whether or not it has a UI.</li>
 </ul>
-<p>Comment with questions, not directives. "What happens to requirement 4's p95 target under
-this design?" moves the conversation. "Use Postgres instead" ends it.</p>
-<h2 id="acceptance-criteria-for-probabilistic-features">Acceptance criteria for probabilistic features</h2>
-<p>The AI-specific craft deserves its own pattern. You can't write "the summary is always
-accurate." You <em>can</em> write:</p>
+<p>Comment with questions rather than directives. "What happens to requirement 4's p95 target under
+this design?" moves the conversation on, while "use Postgres instead" ends it.</p>
+<h2 id="from-the-show-the-prd-as-a-skeleton">From the show: the PRD as a skeleton</h2>
+<p>Itamar Gilad describes how his own PRDs changed over time, from a long contract into something
+lighter:</p>
+<blockquote>
+<p>"And I started seeing them as skeletons, as kind of conversation starters. They framed the problem. They explained the goals and the non-goals."
+— Itamar Gilad, <a href="https://www.youtube.com/watch?v=FOow1L7jkmA"><em>Make More of Your Product Launches Succeed with Itamar Gilad, Ex-Google PM</em></a>, The Growth Podcast, around 41:04</p>
+</blockquote>
+<p>In his telling, the rest of the document fills in as discovery and delivery answer its open
+questions. That fits a living PRD better than a finished one. The risk of the skeleton approach is
+that it can become an excuse for never deciding, so the skeleton still needs testable acceptance
+criteria before the team builds against it.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Eval-based criteria</strong> — "on the 200-example eval set, ≥90% of summaries are graded
-  <em>acceptable or better</em> by the rubric in appendix A; zero examples in the <em>harmful</em>
-  category." The eval set becomes part of the spec.</li>
-<li><strong>Behavioural bounds</strong> — "when confidence is low or retrieval returns nothing, the
-  feature says it can't answer rather than guessing; it never fabricates a citation."</li>
-<li><strong>Budgets</strong> — "p95 end-to-end latency ≤ 3 s; marginal cost ≤ $0.02 per request at
-  projected volume."</li>
+<li><strong>The write-once PRD</strong> is treated as done when circulated and never updated. A stale spec is
+  worse than none, because people follow it.</li>
+<li><strong>Solutioneering</strong> puts the implementation in the PRD. You get your design, and you also get the
+  full blame when it underperforms.</li>
+<li><strong>The unread masterpiece</strong> runs to twenty pages nobody finishes. If the team can't recall the
+  goals and non-goals, the document failed whatever its quality.</li>
+<li><strong>Default non-functional requirements</strong> happen when nobody states latency, privacy or scale
+  targets, so the system inherits whatever the implementation produced.</li>
+<li><strong>Consensus by silence</strong> means circulating a doc, hearing nothing and calling it alignment,
+  when silence usually means nobody read it.</li>
+<li><strong>The rubber-stamped AI draft</strong> is a fluent, complete-looking PRD shipped without checking its
+  specifics, where the format made it look reviewed.</li>
 </ul>
-<p>This is the bridge into <a href="tpm-for-ai-products.html">eval-driven development</a> — the AI
-capstone builds on exactly this section.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li><strong>The write-once PRD</strong> — treated as done when circulated, never updated as reality
-  arrives. A stale spec is worse than none. People follow it.</li>
-<li><strong>Solutioneering</strong> — specifying implementation in the PRD. You get your design <em>and</em>
-  full blame when it underperforms — and you taught the engineers not to think.</li>
-<li><strong>The unread masterpiece</strong> — twenty pages nobody finishes. If the team can't recall the
-  goals and non-goals, the document failed regardless of quality.</li>
-<li><strong>NFRs by default</strong> — no latency, privacy, or scale targets stated, so the system
-  inherits whatever the implementation happened to produce.</li>
-<li><strong>Consensus-by-silence</strong> — circulating a doc, hearing nothing, calling it alignment.
-  Silence means <em>unread</em>. Review meetings exist for a reason.</li>
-<li><strong>Rubber-stamped AI draft</strong> — a fluent, structurally complete PRD shipped without
-  checking its specifics against real evidence. The format made it look reviewed.</li>
-</ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
-<ul>
-<li class="task todo">Does my current PRD have explicit non-goals — and have they killed at least one
-      scope argument?</li>
-<li class="task todo">Is every requirement testable — could QA (or an eval) verify it without asking me?</li>
-<li class="task todo">Are latency, privacy, scale, and failure behaviour stated, or defaulted?</li>
-<li class="task todo">Have I read the RFC for my current build and traced each requirement into it?</li>
-<li class="task todo">For AI features: does the spec include graded examples and a "how good is good
-      enough" threshold?</li>
-<li class="task todo">For any AI-drafted section of this PRD: have I traced its specific claims (metrics,
-      edge cases, non-goals) back to real evidence, not just fluent prose?</li>
+<li class="task todo">Add explicit non-goals to your current PRD, and check that at least one has already settled
+      a scope argument.</li>
+<li class="task todo">Make every requirement testable, so QA or an eval could verify it without asking you.</li>
+<li class="task todo">State latency, privacy, scale and failure behaviour instead of leaving them to defaults.</li>
+<li class="task todo">Read the RFC for your current build and trace each requirement into it.</li>
+<li class="task todo">For an AI feature, write the eval bar, the harm rule and the budgets before the build starts.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="discovery-to-delivery.html">Discovery to delivery</a></li>
 <li><a href="working-with-engineering.html">Working with engineering</a></li>
 <li><a href="tpm-for-ai-products.html">Technical product management for AI</a></li>
+<li><a href="../product-sense/communication.html">Communication</a> (product sense): reviewing any AI-drafted
+  artifact.</li>
+<li><a href="../ai/04-evals-observability.html#evals">Evals: golden sets, adversarial, LLM-as-judge</a>: how
+  to build the eval set the acceptance criteria point at.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan, <a href="https://arxiv.org/abs/2406.12045"><em>τ-bench: A Benchmark for
+  Tool-Agent-User Interaction in Real-World Domains</em></a>, arXiv,
+  17 June 2024 (pass^k, and pass^8 under 25% in the retail domain) (as of 2026-11-28).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="discovery-to-delivery.html"><span class="lbl">← Previous</span><span class="ttl">Discovery to delivery</span></a><a class="navcard next" href="prioritization-and-roadmaps.html"><span class="lbl">→ Next</span><span class="ttl">Prioritization &amp; roadmaps</span></a></div><footer class="foot"><strong>Core insight:</strong> Product management is a loop, not a lane. AI raises the stakes: without evals and careful releases, a product is a demo with traffic.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-document-stack">The document stack</a><a class="h2" href="#anatomy-of-a-prd-engineers-respect">Anatomy of a PRD engineers respect</a><a class="h2" href="#reading-an-ai-drafted-prd">Reading an AI-drafted PRD</a><a class="h2" href="#reading-an-rfc-like-a-pm">Reading an RFC like a PM</a><a class="h2" href="#acceptance-criteria-for-probabilistic-features">Acceptance criteria for probabilistic features</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-document-stack">The document stack</a><a class="h2" href="#a-prd-engineers-respect">A PRD engineers respect</a><a class="h2" href="#when-a-model-wrote-the-first-draft">When a model wrote the first draft</a><a class="h2" href="#acceptance-criteria-for-a-feature-thats-sometimes-wrong">Acceptance criteria for a feature that&#x27;s sometimes wrong</a><a class="h2" href="#worked-example-deciding-whether-the-summariser-ships">Worked example: deciding whether the summariser ships</a><a class="h2" href="#reading-an-rfc-like-a-pm">Reading an RFC like a PM</a><a class="h2" href="#from-the-show-the-prd-as-a-skeleton">From the show: the PRD as a skeleton</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

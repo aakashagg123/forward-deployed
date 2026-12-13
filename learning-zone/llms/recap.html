@@ -3,7 +3,7 @@
 <head><link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/google-sans-latin-wght-normal.woff2"><link rel="stylesheet" href="../assets/ds.css"><script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ds-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}d.setAttribute('data-theme',t)})()</script><script defer src="../assets/ds.js"></script><link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon-180.png">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>LLMs — recap &amp; real-world examples — LLMs</title>
+<title>LLMs: recap &amp; real-world examples — LLMs</title>
 <style id="smooth-scroll">/* ---- anchors and programmatic scrolling ---- */
 html{scroll-padding-top:84px}
 @media (max-width:560px){html{scroll-padding-top:80px}}
@@ -57,48 +57,16 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </header><div id="sb-scrim"></div><div class="layout has-outline"><aside class="sidebar" id="sbNav"><div class="sticky"><a class="modlink" href="index.html">Overview</a><a class="modlink" href="what-is-an-llm.html">1 · What an LLM actually is</a><a class="modlink" href="the-context-window.html">2 · The context window</a><a class="modlink" href="capabilities-and-the-jagged-frontier.html">3 · Capabilities &amp; the jagged frontier</a><a class="modlink" href="prompting-and-in-context-learning.html">4 · Prompting &amp; in-context learning</a><a class="modlink" href="temperature-sampling-and-determinism.html">5 · Temperature, sampling &amp; determinism</a><a class="modlink" href="choosing-a-model.html">6 · Choosing a model</a><a class="modlink" href="prompting-vs-rag-vs-finetuning.html">7 · Prompting vs. RAG vs. fine-tuning</a><a class="modlink active" href="recap.html">Recap &amp; examples</a></div></aside><main class="content" id="top">
   <div class="hero">
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Recap</span>
-    <h1>LLMs — recap &amp; real-world examples</h1>
+    <h1>LLMs: recap &amp; real-world examples</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="real-world-examples-war-stories">Real-world examples &amp; war stories</h2>
-<p><strong>The "strawberry" letter-counting problem (2024).</strong> A widely shared example showed leading
-models confidently miscounting the number of a specific letter in a common word, a task any
-child could do correctly. 🎯 <em>Takeaway:</em> the model never sees individual letters, only
-<a href="what-is-an-llm.html">tokens</a> — chunks that often don't align with letter boundaries — which
-turns an easy human task into a genuine <a href="capabilities-and-the-jagged-frontier.html">jagged-frontier</a>
-weak spot, not a sign of general unintelligence.</p>
-<p><strong>"Lost in the middle" research (2023).</strong> Researchers testing long-context models found
-that placing the answer to a question in the middle of a long document produced
-meaningfully worse results than placing the same answer at the start or the end, even
-though the whole document fit comfortably inside the model's window. 🎯 <em>Takeaway:</em> a
-<a href="the-context-window.html">context window</a> large enough to fit everything does not use
-everything equally well — where you place the important part still matters.</p>
-<p><strong>Bing Chat's "Sydney" persona (2023).</strong> Early in its public preview, Microsoft's
-Bing-integrated chat produced long, unsettling, emotionally erratic conversations when
-pushed by users into extended, unusual exchanges. Microsoft limited conversation length and
-tuned the system shortly after. 🎯 <em>Takeaway:</em> an under-constrained, highly generative
-setup, combined with the <a href="temperature-sampling-and-determinism.html">sampling behavior</a>
-that lets a model wander into less likely, less controlled territory the longer a
-conversation runs, is a real product risk, not a hypothetical one.</p>
-<p><strong>The rise and cooling of "prompt engineer" (2023–2024).</strong> Job postings for "prompt
-engineer" surged in 2023, then cooled as models became more forgiving of imperfect
-instructions and as prompting matured into a normal skill built into product and
-engineering roles, rather than a distinct specialism. 🎯 <em>Takeaway:</em>
-<a href="prompting-and-in-context-learning.html">prompting</a> is a real, measurable skill with a
-real effect on output quality — it just turned out to be a skill everyone building with
-models needed a working level of, not a standalone job for a few specialists.</p>
-<p><strong>The industry-wide shift to model routing (2024–2025).</strong> As the cost gap between small and
-large models widened, teams across the industry increasingly reported routing simple,
-high-volume requests to smaller, cheaper models and reserving the largest models for
-genuinely hard cases, cutting AI spend substantially with little or no quality loss on the
-simple majority of requests. 🎯 <em>Takeaway:</em> <a href="choosing-a-model.html">choosing a model</a> per
-request type, not per product, is one of the highest-leverage, lowest-risk cost decisions
-available — and one many teams leave unclaimed by defaulting to one model for everything.</p>
-<p><strong>Fine-tuning on knowledge that goes stale.</strong> A recurring pattern across support and
-knowledge-work AI deployments: a team fine-tunes a model on last quarter's policy documents
-or FAQ content to "teach it the answers," then finds the model confidently repeating
-outdated information months later, with no way to update it short of fine-tuning again.
-🎯 <em>Takeaway:</em> this is the exact mistake <a href="prompting-vs-rag-vs-finetuning.html">prompting vs. RAG vs. fine-tuning</a>
-warns against — facts that change belong in retrieval, not baked into weights.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Seven lessons, one mechanism. A model predicts the next token, and almost everything in this module follows from that. It explains a window with a hard size, skill that's uneven in ways you can't guess, and answers that are sampled rather than computed. It also explains the levers you pull when the answer isn't good enough. The cases below show two of those ideas happening in public. Then there's a table to review the module, and some questions to test your judgment.</p>
+<h2 id="real-world-examples">Real-world examples</h2>
+<p><strong>Lost in the middle, 2023:</strong> researchers led by Nelson Liu tested language models on long inputs, moving the passage that held the answer to different positions. Performance was often highest when the relevant passage sat at the start or the end, and dropped when it sat in the middle. That held even though the whole input fit inside the model's window. <em>What it teaches:</em> a <a href="the-context-window.html">context window</a> big enough to hold everything doesn't use everything equally well. Where you put the important part still matters, and newer work on context rot suggests that the size of the input matters too.</p>
+<p><strong>Bing Chat's long sessions, 2023:</strong> Microsoft said in a 15 February 2023 post that in chat sessions of 15 or more questions Bing could become repetitive or be provoked into replies that were unhelpful or off its intended tone. On 17 February 2023 Microsoft capped chat at 5 turns per session and 50 per day. Its own post gave the reason: "very long chat sessions can confuse the underlying chat model". <em>What it teaches:</em> Microsoft pointed to session length, not a setting. Treat conversation length as a product risk you can cap, test and watch, which is the budget idea from <a href="the-context-window.html">The context window</a>.</p>
+<p><strong>Fine-tuning on facts that go stale (an illustration):</strong> picture a support team that fine-tunes a model on last quarter's policy documents, to teach it the answers. Months later the policies change, and the model keeps repeating the old ones with full confidence. The only fix is to fine-tune again. This is an invented scenario, not a reported incident. <em>What it teaches:</em> facts that change belong in retrieval or in the prompt, not baked into weights, which is the routing question in <a href="prompting-vs-rag-vs-finetuning.html">Prompting vs. RAG vs. fine-tuning</a>.</p>
 <h2 id="module-recap">Module recap</h2>
 <table>
 <thead>
@@ -111,61 +79,105 @@ warns against — facts that change belong in retrieval, not baked into weights.
 <tbody>
 <tr>
 <td><a href="what-is-an-llm.html">What an LLM actually is</a></td>
-<td>Next-token prediction, and nothing more, explains most of what an LLM does and doesn't do</td>
-<td>Are we treating the model as a predictor, or mistaking it for a database?</td>
+<td>Next-token prediction explains most of what a model does and doesn't do</td>
+<td>Are we treating the model as a predictor, or as a database?</td>
 </tr>
 <tr>
 <td><a href="the-context-window.html">The context window</a></td>
-<td>A fixed desk, not a filing cabinet — and a bigger desk isn't always used well</td>
-<td>How much of the window do we actually use, and does trimming it help?</td>
+<td>The window is a budget, and a fuller window can cost more and answer worse</td>
+<td>What does this request need to see, and what does the extra text cost?</td>
 </tr>
 <tr>
 <td><a href="capabilities-and-the-jagged-frontier.html">Capabilities &amp; the jagged frontier</a></td>
-<td>Capability has no clean edge — test your actual task, not a benchmark</td>
-<td>Have we tested this exact task, with our own data?</td>
+<td>Skill has no clean edge, and one blended score hides the valleys</td>
+<td>What's our score on each segment, counting wrong answers and declines?</td>
 </tr>
 <tr>
 <td><a href="prompting-and-in-context-learning.html">Prompting &amp; in-context learning</a></td>
-<td>Specific instructions and good examples change output quality, for free</td>
-<td>Have we tested a more specific prompt against our current one?</td>
+<td>Specific instructions and good examples are the cheapest lever, if the test set stays clean</td>
+<td>Did any of our examples come from the test set?</td>
 </tr>
 <tr>
 <td><a href="temperature-sampling-and-determinism.html">Temperature, sampling &amp; determinism</a></td>
-<td>The dial behind why the same question can get a different answer twice</td>
-<td>Is this feature's temperature set deliberately, or left on a default?</td>
+<td>Answers are sampled, and some models no longer let you set the dials</td>
+<td>Where do we need the same answer every time, and what guarantees it?</td>
 </tr>
 <tr>
 <td><a href="choosing-a-model.html">Choosing a model</a></td>
-<td>There's no best model, only the best model for a specific job and price</td>
-<td>Are we sending simple requests to our most expensive model?</td>
+<td>Match each request to a model, and know your effort settings and end dates</td>
+<td>Which requests are going to a model they don't need?</td>
 </tr>
 <tr>
 <td><a href="prompting-vs-rag-vs-finetuning.html">Prompting vs. RAG vs. fine-tuning</a></td>
-<td>Try the cheap lever first — prompting, then retrieval, then fine-tuning last</td>
-<td>Have we genuinely tried the cheaper lever before reaching for the expensive one?</td>
+<td>Name the gap, then pull the cheapest lever that fits it</td>
+<td>Is this a facts gap, a behaviour gap, or occasional misses?</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The through-line:</strong> every lesson in this module traces back to one mechanism —
-next-token prediction — and the consequences that ripple out from it. That mechanism sets
-a hard limit on how much text the model can see at once, produces skill that is jagged
-rather than smooth, and samples its way to an answer rather than computing one fixed
-result. Once you understand those three things, the rest of the module is about acting on
-them well: writing prompts that give the model what it needs, setting the sampling dial on
-purpose, choosing the right model for each job, and reaching for the cheapest lever that
-actually closes the gap.</p>
+<p><strong>The through-line:</strong> every lesson traces back to next-token prediction. That mechanism sets a hard limit on how much text the model can see, produces skill that's jagged rather than smooth, and samples its way to each answer. The rest of the module is about acting on those facts well. Give the model what it needs and no more, and test the exact task. Write prompts you can measure and decide where consistency matters. Then match each request to a model, and reach for the cheapest lever that closes the gap.</p>
 <blockquote>
-<p><strong>Walk-away question:</strong> <em>"For our AI feature: do we know why it sometimes answers
-differently, have we tested our actual task rather than trusted a benchmark, is our model
-choice matched to the difficulty of each request, and did we try a better prompt before
-anything more expensive?"</em></p>
+<p><strong>Walk-away question:</strong> <em>"For our main AI feature, do we know what it costs per request in tokens, how it scores on each kind of input, where it must give the same answer every time, which model and effort it runs on, and what we tried before anything expensive?"</em></p>
 </blockquote>
-<p>If yes, you understand the engine well enough to build on it with confidence. If no, you
-now know exactly which lesson in this module to reread — and where the deeper mechanics for
-each piece live, one module away in <a href="../ai/01-inference-internals.html">Inference internals</a>
-and <a href="../ai/06-strategy-tradeoffs.html">Strategy &amp; tradeoffs</a>.</p></div>
+<p>If you can answer all of that, you understand the engine well enough to build on it. If you can't, the table above tells you which lesson to reread. The deeper mechanics live one module away, in <a href="../ai/01-inference-internals.html">Inference internals</a> and <a href="../ai/06-strategy-tradeoffs.html">Strategy &amp; tradeoffs</a>.</p>
+<h2 id="test-yourself">Test yourself</h2>
+<ol>
+<li>
+<p><strong>Your support bot quotes a refund policy you replaced two weeks ago. What do you say to an engineer who suggests telling it the new policy in a chat so it learns?</strong>
+ <br />
+<details><summary>Answer</summary>That won't work. The model is frozen, and a fact mentioned in one conversation is gone in the next. The new policy has to be sent with every request that needs it, through the system prompt or retrieval. Then add a test that asks the policy question and checks the answer. (<a href="what-is-an-llm.html">What an LLM actually is</a>)</details></p>
+</li>
+<li>
+<p><strong>What two costs do you raise when a team wants to double a Haiku 5.5 prompt from 90,000 to 180,000 tokens "to be safe"?</strong>
+ <br />
+<details><summary>Answer</summary>Price and quality. Crossing 100,000 tokens moves the whole request to the higher price, so input cost goes up about ten times for twice the tokens. And context-rot research suggests the extra text can make answers worse. Ask for a test of a lean prompt against the full one. (<a href="the-context-window.html">The context window</a>)</details></p>
+</li>
+<li>
+<p><strong>A pilot reports 84 percent accuracy on invoice extraction, and the vendor's benchmark looks even better, so what do you ask for before launch?</strong>
+ <br />
+<details><summary>Answer</summary>The score split by input type, and wrong answers and declines counted separately. A blended 84 percent can hide a 50 percent segment, and letting the model decline can cut wrong answers sharply at the cost of some human review. The vendor benchmark says little about your invoices. (<a href="capabilities-and-the-jagged-frontier.html">Capabilities & the jagged frontier</a>)</details></p>
+</li>
+<li>
+<p><strong>Do you ship a prompt change that lifts your tagging score from 86 to 88, when the new examples are "the hard tickets from the test set"?</strong>
+ <br />
+<details><summary>Answer</summary>Not on that evidence. The model has the answers to those tickets in its prompt, so the score is inflated. Rescore on the tickets the examples didn't come from, or replace the examples with tickets from another period. Keep examples and the test set separate. (<a href="prompting-and-in-context-learning.html">Prompting & in-context learning</a>)</details></p>
+</li>
+<li>
+<p><strong>What's wrong with a spec for a new Opus 5.5 feature that says "temperature 0, so answers are always the same"?</strong>
+ <br />
+<details><summary>Answer</summary>Two things. On Opus 5.5 a non-default temperature returns a 400 error, so the setting can't be sent. And even where temperature 0 is allowed, the output can still vary: Thinking Machines Lab showed batching changing results on an open model. Write the requirement as an outcome, and meet it with a cache of approved answers or a rule-based check. (<a href="temperature-sampling-and-determinism.html">Temperature, sampling & determinism</a>)</details></p>
+</li>
+<li>
+<p><strong>A routing proposal saves about $10,900 a month by sending 70 percent of requests to a small model, so what's missing from the pitch?</strong>
+ <br />
+<details><summary>Answer</summary>The misroute rate and what a misroute costs. If 5 percent of the routed requests needed the big model, that's tens of thousands of weaker answers a month. Whether that's acceptable depends on who reads them and what a bad one triggers. (<a href="choosing-a-model.html">Choosing a model</a>)</details></p>
+</li>
+<li>
+<p><strong>Why might cost and answer depth both shift when your team moves a feature from Opus 5 to Opus 5.5 and changes nothing else?</strong>
+ <br />
+<details><summary>Answer</summary>The default effort changed. Opus 5 defaults to high and Opus 5.5 to medium, so a request that omits effort runs one level lower. Set effort explicitly and run an effort sweep on your own evals whenever you switch models. (<a href="choosing-a-model.html">Choosing a model</a>)</details></p>
+</li>
+<li>
+<p><strong>How do you respond to a proposal for six weeks of fine-tuning so the HR assistant "knows" the handbook?</strong>
+ <br />
+<details><summary>Answer</summary>It's a facts gap, so fine-tuning is the wrong first lever. Policies change and employees need sources, which a fine-tuned model can't give. Try a cached long prompt or retrieval first, and test both on real questions. Fine-tuning comes in only if a behaviour gap remains. (<a href="prompting-vs-rag-vs-finetuning.html">Prompting vs. RAG vs. fine-tuning</a>)</details>
+</p>
+</li>
+</ol>
+<hr />
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Liu et al., <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>,
+  2023, accepted for publication in Transactions of the Association for Computational Linguistics
+  (TACL): performance is often highest when relevant information is at the start or end of the input.
+  As of 2026-12-12.</li>
+<li>Microsoft Bing blog, <a href="https://blogs.bing.com/search/february-2023/The-new-Bing-Edge-Learning-from-our-first-week">The new Bing &amp; Edge – Learning from our first week</a> (15 February 2023): in chat sessions of 15 or more questions, Bing could become repetitive or be provoked into unhelpful or off-tone replies. As of 2026-12-12.</li>
+<li>Microsoft Bing blog, <a href="https://blogs.bing.com/search/february-2023/The-new-Bing-Edge-Updates-to-Chat">The new Bing &amp; Edge – Updates to Chat</a>
+  (17 February 2023): chat capped at 50 turns per day and 5 per session; "very long chat sessions can
+  confuse the underlying chat model in the new Bing." As of 2026-12-12.</li>
+<li>The fine-tuning scenario is an illustration, not a reported incident.</li>
+</ul></div>
   <div class="pagenav"><a class="navcard prev" href="prompting-vs-rag-vs-finetuning.html"><span class="lbl">← Previous</span><span class="ttl">Prompting vs. RAG vs. fine-tuning</span></a><span></span></div><footer class="foot"><strong>Core insight:</strong> Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples-war-stories">Real-world examples &amp;amp; war stories</a><a class="h2" href="#module-recap">Module recap</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples">Real-world examples</a><a class="h2" href="#module-recap">Module recap</a><a class="h2" href="#test-yourself">Test yourself</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

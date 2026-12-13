@@ -59,21 +59,25 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <h1>Technical product sense for the AI PM</h1>
     <p class="lede">Reading systems like an engineer — architecture, data, latency, and failure — so you can build with them, not just around them.</p>
     <div class="index-insight"><span class="Badge" data-color="discovery" data-size="md" data-variant="soft" data-pill="">Core insight</span><p>See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.</p></div>
-    <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">7 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">for APMs &amp; PMs</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
+    <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">9 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">for APMs &amp; PMs</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
   </div>
-  <div class="intro MarkdownContent"><p>Product sense tells you <em>what</em> to build. <strong>Technical product sense</strong> tells you what it will
-take to build it. It also tells you what the system will and won't let you do. It means you
-can read an architecture, reason about data, latency, and failure, and hold a credible
-conversation with engineers about trade-offs. You don't need to write the code. You need to
-understand the <em>shape</em> of the system well enough to make good calls and earn engineers' trust.</p>
-<p>For APMs and PMs moving into <strong>AI product management</strong>, this skill is not optional. An AI
-feature is a distributed system with a probabilistic component bolted into it. Latency, cost,
-failure, and data flow are now <em>product</em> decisions, not back-end details. This module builds
-the mental models one system concept at a time. <strong>Each lesson ships a diagram</strong> you can
-redraw on a whiteboard.</p>
-<h2 id="the-knowledge-graph">The knowledge graph</h2>
-<p>A system is a request path, plus the contracts and data it moves through, and the forces
-that degrade it. The AI capstone bolts a probabilistic component into the middle:</p>
+  <div class="intro MarkdownContent"><!-- voice: human -->
+
+<p>Product sense tells you <em>what</em> to build. Technical product sense tells you what it will take to
+build it, and what the system will and won't let you do. You don't need to write the code. You need
+to understand the shape of the system well enough to make good calls, to hear "add a button" and
+see the queue behind it, and to hold an honest conversation with engineers about the tradeoffs.</p>
+<p>For a PM moving into AI product management, this matters more than it used to. An AI feature is a
+distributed system with a probabilistic part wired into the middle of it. Latency, cost, failure,
+security and data flow stop being back-end details and become product decisions. This module builds
+the mental models one system concept at a time. Each lesson opens with a situation, works one
+invented example through with the numbers shown, and ends with things to do next. Most include
+short, credited moments from practitioners who have been guests on The Growth Podcast with Aakash
+Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>).</p>
+<h2 id="how-the-lessons-fit-together">How the lessons fit together</h2>
+<p>A system is a request path, plus the contracts and data it moves through, the forces that degrade
+it, and the risks and costs it carries. The AI capstone puts a probabilistic component in the
+middle of all of it.</p>
 <style>
 .dgm-tp{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -104,8 +108,8 @@ that degrade it. The AI capstone bolts a probabilistic component into the middle
 </style>
 <div class="dgm-tp">
   <span class="dgm-tp-chip">Technical product sense for the AI PM</span>
-  <h4>A request path, plus the forces that degrade it · the AI capstone bolts in a probabilistic component</h4>
-  <p class="dgm-tp-sub">Each lesson ships a diagram you can redraw on a whiteboard.</p>
+  <h4>A request path, the forces that degrade it, and what it risks and costs · the AI capstone adds a probabilistic component</h4>
+  <p class="dgm-tp-sub">Nine lessons, each with a diagram you can redraw on a whiteboard.</p>
 
   <div class="dgm-tp-req">The request path — client → edge → services → data</div>
   <div class="dgm-tp-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
@@ -123,6 +127,10 @@ that degrade it. The AI capstone bolts a probabilistic component into the middle
       <div class="dgm-tp-f">Tech debt &amp; estimation</div>
     </div>
   </div>
+  <div class="dgm-tp-row">
+    <div class="dgm-tp-card">Security &amp; privacy — who can see what, and the blast radius</div>
+    <div class="dgm-tp-card">Economics of infrastructure — where the money goes</div>
+  </div>
   <div class="dgm-tp-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
 
   <div class="dgm-tp-ai">The AI capstone — a model in the request path: cost &amp; latency as UX, evals, observability, tenant boundaries</div>
@@ -130,36 +138,105 @@ that degrade it. The AI capstone bolts a probabilistic component into the middle
   <div class="dgm-tp-out">Credible technical conversations and better product calls</div>
 </div>
 
-<ul>
-<li><a href="how-systems-are-built.html"><strong>How systems are built</strong></a> — clients, servers, services, and
-  the path a request actually travels.</li>
-<li><a href="apis-and-contracts.html"><strong>APIs &amp; contracts</strong></a> — how components talk: requests,
-  idempotency, versioning, and webhooks.</li>
-<li><a href="data-and-the-data-model.html"><strong>Data &amp; the data model</strong></a> — entities, relationships, and
-  why "where does this data live?" is a product question.</li>
-<li><a href="latency-scale-performance.html"><strong>Latency, scale &amp; performance</strong></a> — where time goes,
-  caching, and what "it doesn't scale" really means.</li>
-<li><a href="reliability-and-failure.html"><strong>Reliability &amp; failure</strong></a> — retries, timeouts, graceful
-  degradation, and designing for the request that goes wrong.</li>
-<li><a href="tech-debt-and-estimation.html"><strong>Tech debt &amp; estimation</strong></a> — reading an estimate, pricing
-  trade-offs, and working with engineers on debt.</li>
-<li><a href="security-and-privacy.html"><strong>Security &amp; privacy sense</strong></a> — authn vs. authz, hostile
-  input, blast radius, and privacy as a product surface.</li>
-<li><a href="economics-of-infrastructure.html"><strong>The economics of infrastructure</strong></a> — where the money
-  goes, cost curves, and the unit-economics napkin every feature deserves.</li>
-<li><a href="technical-sense-for-ai.html"><strong>Technical sense for AI systems</strong></a> — the capstone: the
-  anatomy of an AI feature, evals and observability, and cost/latency as UX.</li>
-</ul>
-<p>Each lesson pairs the concept with a <strong>🎯 For the AI PM</strong> briefing. It explains why the
-concept matters when the system has a model in it, and includes a diagram to make it concrete.</p>
+<ol>
+<li><a href="how-systems-are-built.html"><strong>How systems are built</strong></a> covers clients, servers and services,
+   the path a request travels, and when the user should wait.</li>
+<li><a href="apis-and-contracts.html"><strong>APIs &amp; contracts</strong></a> covers requests and errors, idempotency,
+   versioning, webhooks and model APIs as contracts with end dates.</li>
+<li><a href="data-and-the-data-model.html"><strong>Data &amp; the data model</strong></a> covers entities and relationships,
+   live and analytical stores, consistency, and why "can we use this data?" is a product question.</li>
+<li><a href="latency-scale-performance.html"><strong>Latency, scale &amp; performance</strong></a> covers the latency budget,
+   the levers, scaling, overload and the tail.</li>
+<li><a href="reliability-and-failure.html"><strong>Reliability &amp; failure</strong></a> covers retries, timeouts, fallbacks,
+   the cost of nines and error budgets.</li>
+<li><a href="tech-debt-and-estimation.html"><strong>Tech debt &amp; estimation</strong></a> covers debt as interest, reading an
+   estimate, and how teams budget time for paying debt down.</li>
+<li><a href="security-and-privacy.html"><strong>Security &amp; privacy sense</strong></a> covers authentication and
+   authorization, hostile input, blast radius, privacy as a product surface and agents as
+   identities.</li>
+<li><a href="economics-of-infrastructure.html"><strong>The economics of infrastructure</strong></a> covers the four cost
+   families, cost curves, and the napkin every feature deserves.</li>
+<li><a href="technical-sense-for-ai.html"><strong>Technical sense for AI systems</strong></a> is the capstone. It covers
+   the anatomy of an AI feature, evals and observability, scoping, and the cost of a wrong answer.</li>
+</ol>
+<h2 id="where-the-depth-lives">Where the depth lives</h2>
+<p>This module stays at the altitude a PM needs. When you want the engineering depth behind an idea,
+go here.</p>
+<table>
+<thead>
+<tr>
+<th>Idea in this module</th>
+<th>Where it's covered in depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The boxes on the request path</td>
+<td><a href="../system-design/core-building-blocks.html">Core building blocks</a> (system design)</td>
+</tr>
+<tr>
+<td>Caches, queues and choosing a store</td>
+<td><a href="../system-design/traffic-caching-apis-and-storage-choice.html">Traffic, caching, APIs and storage choice</a> (system design)</td>
+</tr>
+<tr>
+<td>Consistency and the CAP theorem</td>
+<td><a href="../system-design/distributed-data-and-consistency.html">Distributed data and consistency</a> (system design)</td>
+</tr>
+<tr>
+<td>Retries, failover and operations</td>
+<td><a href="../system-design/reliability-and-operations.html">Reliability and operations</a> (system design)</td>
+</tr>
+<tr>
+<td>API contracts in engineering detail</td>
+<td><a href="../api-integrations/the-request-response-contract.html">The request-response contract</a> (API integrations)</td>
+</tr>
+<tr>
+<td>MCP servers and tool contracts</td>
+<td><a href="../api-integrations/mcp-and-standard-connectors.html">MCP and standard connectors</a> (API integrations)</td>
+</tr>
+<tr>
+<td>Authentication and authorization</td>
+<td><a href="../access-control/authentication-authorization-and-the-access-control-model.html">Authentication, authorization and the access control model</a> (access control)</td>
+</tr>
+<tr>
+<td>Prompt injection and AI guardrails</td>
+<td><a href="../ai-security-and-guardrails/the-threat-model-and-guardrails.html">The threat model and guardrails</a>, <a href="../ai-security-and-guardrails/red-teaming-and-proving-your-defenses.html">red-teaming</a> and <a href="../ai-security-and-guardrails/governance-audit-and-compliance.html">governance</a> (AI security and guardrails)</td>
+</tr>
+<tr>
+<td>Cost per user and margins</td>
+<td><a href="../business-acumen/unit-economics.html">Unit economics</a> (business acumen)</td>
+</tr>
+<tr>
+<td>AI costs, budgets and forecasting</td>
+<td><a href="../cost-optimization/index.html">Cost optimization</a></td>
+</tr>
+<tr>
+<td>Evals and observability</td>
+<td><a href="../evaluation-and-observability/index.html">Evaluation and observability</a></td>
+</tr>
+<tr>
+<td>Responding when it breaks</td>
+<td><a href="../technical-product-management/incidents-and-postmortems.html">Incidents &amp; postmortems</a> (technical product management)</td>
+</tr>
+<tr>
+<td>Model upgrades and retirements</td>
+<td><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a></td>
+</tr>
+<tr>
+<td>Estimates when agents write code</td>
+<td><a href="../ai-assisted-development/measuring-and-governing.html">Measuring and governing</a> (AI-assisted development)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="connects-to-other-tracks">Connects to other tracks</h2>
 <ul>
-<li><a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">Latency / quality / cost / reliability tradeoffs</a> — the same tradeoffs when the system has a model in it.</li>
-<li><a href="../harness/phases/09-reliability-evals-and-ops/README.html">Reliability, evals &amp; ops</a> — retries, budgets and degraded mode built by hand.</li>
-<li><a href="../flowable/phases/02-the-engine-state-and-transactions/04-job-executor/docs/en.html">The job executor (Flowable)</a> — durable async execution in a real engine.</li>
-<li><a href="../technical-product-management/index.html">Technical product management</a> — turning system understanding into delivery.</li>
+<li><a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">Latency / quality / cost / reliability tradeoffs</a>: the same tradeoffs when the system has a model in it.</li>
+<li><a href="../harness/phases/09-reliability-evals-and-ops/README.html">Reliability, evals &amp; ops</a>: retries, budgets and degraded mode built by hand.</li>
+<li><a href="../flowable/phases/02-the-engine-state-and-transactions/04-job-executor/docs/en.html">The job executor (Flowable)</a>: durable async execution in a real engine.</li>
+<li><a href="../technical-product-management/index.html">Technical product management</a>: turning system understanding into delivery.</li>
 </ul>
-<p><strong>📌 Close out the module:</strong> <a href="recap.html">Recap &amp; real-world examples</a>.</p></div>
+<p>When you've worked through the lessons, the <a href="recap.html">recap</a> pulls them together with a
+self-test.</p></div>
   <h2 class="sec">The lessons</h2>
   <div class="cards"><a class="card" href="how-systems-are-built.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">01</span><h3>How systems are built</h3><span class="card-go">Read lesson →</span></a><a class="card" href="apis-and-contracts.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">02</span><h3>APIs &amp; contracts</h3><span class="card-go">Read lesson →</span></a><a class="card" href="data-and-the-data-model.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">03</span><h3>Data &amp; the data model</h3><span class="card-go">Read lesson →</span></a><a class="card" href="latency-scale-performance.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">04</span><h3>Latency, scale &amp; performance</h3><span class="card-go">Read lesson →</span></a><a class="card" href="reliability-and-failure.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">05</span><h3>Reliability &amp; failure</h3><span class="card-go">Read lesson →</span></a><a class="card" href="tech-debt-and-estimation.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">06</span><h3>Tech debt &amp; estimation</h3><span class="card-go">Read lesson →</span></a><a class="card" href="security-and-privacy.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">07</span><h3>Security &amp; privacy sense</h3><span class="card-go">Read lesson →</span></a><a class="card" href="economics-of-infrastructure.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">08</span><h3>The economics of infrastructure</h3><span class="card-go">Read lesson →</span></a><a class="card" href="technical-sense-for-ai.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">09</span><h3>Technical sense for AI systems</h3><span class="card-go">Read lesson →</span></a><a class="card" href="recap.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">📌</span><h3>Recap &amp; real-world examples</h3><span class="card-go">Read recap →</span></a></div>
   <footer class="foot">Educational content. Use it, fork it, teach from it.</footer>

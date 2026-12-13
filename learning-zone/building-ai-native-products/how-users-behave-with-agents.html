@@ -59,18 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 09</span>
     <h1>How users behave with agents</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>People do not use an agent the way they use a button. A button does one known thing. An agent does something that depends on judgement, and the user must decide how far to trust it. That changes behaviour in predictable ways. Users <strong>delegate</strong> tasks and then check, or fail to check. They form a <strong>mental model</strong> of what the agent can do, and it is often wrong. Their <strong>trust</strong> swings: too high after a few good results, too low after one bad one.</p>
-<p>The aim is <strong>calibrated trust</strong>: the user relies on the agent about as much as it deserves. Two errors are common. <strong>Over-reliance</strong> means accepting output without checking it. <strong>Under-reliance</strong> means ignoring a good agent, or redoing its work. Research on automation has described both for decades. Your product can nudge users toward the middle, through what it shows, what it asks and how it fails.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — Even a very good agent fails if users trust it too little to use it, or too much to catch its mistakes. Behaviour decides the real outcome.</p>
-<p><strong>What it changes in your decisions</strong> — You study how people supervise, not only how they start. You design what the agent shows about its own confidence and work. You track behaviours such as checking, editing and overriding.</p>
-<p><strong>Ask your team</strong> — <em>"When the agent is wrong, how often do users notice, and what do they do next?"</em></p>
-<p><strong>Risk if ignored</strong> — A product that is accurate on paper and either unused or blindly trusted.</p>
-</blockquote>
-<h2 id="the-mental-model-delegation-supervision-calibration">The mental model: delegation, supervision, calibration</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Two support agents on the same team use the same AI drafting tool. One sends almost every draft without reading it, and the other rewrites every draft from scratch. The tool is identical, its accuracy is identical, and yet one person ships its mistakes while the other gets none of its value. Neither of them is behaving strangely, because this is what people do with an agent. This lesson is about those behaviours and the design choices that shape them.</p>
+<h2 id="delegation-changes-behaviour">Delegation changes behaviour</h2>
+<p>People don't use an agent the way they use a button. A button does one known thing, while an agent does something that depends on judgement, so the user has to decide how far to trust it. That changes behaviour in fairly predictable ways. Users delegate a task and then check it, or fail to. They form a mental model of what the agent can do, which is often wrong. And their trust swings, rising too high after a few good results and falling too low after one bad one.</p>
+<p>The aim this lesson uses is <strong>calibrated trust</strong>, where the user relies on the agent about as much as it deserves on each kind of task. Two errors pull away from it. <strong>Over-reliance</strong> means accepting output without checking it. <strong>Under-reliance</strong> means ignoring a good agent, or redoing its work. Your product can nudge users toward the middle through what it shows, what it asks and how it fails.</p>
 <style>
 .dgm-ub{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -105,56 +100,48 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <div class="dgm-ub-c dgm-ub-info"><h5><span class="dgm-ub-n">1</span>Delegate</h5><span class="dgm-ub-t">hand off a task</span><p>Low risk first.</p></div>
     <div class="dgm-ub-c dgm-ub-discovery"><h5><span class="dgm-ub-n">2</span>Supervise</h5><span class="dgm-ub-t">spot-check · rubber-stamp · redo</span><p>Attention fades as the agent proves reliable.</p></div>
     <div class="dgm-ub-c dgm-ub-caution"><h5><span class="dgm-ub-n">3</span>Judge</h5><span class="dgm-ub-t">accept · fix · redo</span><p>Do they notice errors?</p></div>
-    <div class="dgm-ub-c dgm-ub-success"><h5><span class="dgm-ub-n">4</span>Update trust</h5><span class="dgm-ub-t">up · down · calibrated</span><p>The goal is appropriate reliance.</p></div>
+    <div class="dgm-ub-c dgm-ub-success"><h5><span class="dgm-ub-n">4</span>Update trust</h5><span class="dgm-ub-t">up · down · calibrated</span><p>The goal is calibrated trust.</p></div>
   </div>
   <p class="dgm-ub-foot">Show sources, steps and uncertainty to help users calibrate.</p>
 </div>
 
-<p>Each cycle changes how the user delegates next time. A product shapes the loop through its signals: previews, sources, confidence cues, progress views and easy ways to correct.</p>
-<h2 id="mechanics">Mechanics</h2>
-<h3 id="how-users-delegate">How users delegate</h3>
-<p>Users choose tasks to hand off by risk and by effort. They start with low-risk tasks and test the agent. If it does well, they hand off more. They often delegate vague goals and expect the agent to fill in the details, so clarifying questions help. Some users never delegate the tasks where the agent would help most, because they do not know it can do them.</p>
-<h3 id="mental-models">Mental models</h3>
-<p>A mental model is the user's picture of what the agent knows and can do. It is built from the first few interactions and from what the product says. A model that is too generous ("it knows everything about my account") leads to over-reliance. One that is too narrow ("it only writes emails") leads to missed value. The interface shapes the model: it shows scope, sources and limits.</p>
-<h3 id="trust-is-calibrated-or-it-is-not">Trust is calibrated, or it is not</h3>
-<p>Trust moves with experience. A run of good results raises trust, sometimes past what the agent deserves. One memorable failure can drop it sharply. The aim is a trust level that matches reliability on each kind of task. Lee and See's work on automation names the goal "appropriate reliance". Parasuraman and Riley described misuse (over-reliance) and disuse (under-reliance). Both fit agents.</p>
-<h3 id="supervision-behaviours">Supervision behaviours</h3>
-<p>When a user supervises an agent, a few patterns appear.</p>
-<ul>
-<li><strong>Spot-checking.</strong> Reading a sample. Good, if the sample is random and the user stays alert.</li>
-<li><strong>Rubber-stamping.</strong> Approving without reading. Common when the agent is usually right.</li>
-<li><strong>Redoing.</strong> Repeating the agent's work to be sure. It removes the benefit.</li>
-<li><strong>Intervening early.</strong> Stopping the agent when it looks off. Needs visible progress.</li>
-<li><strong>Complacency.</strong> Attention fades as the agent proves reliable, just when a rare error hurts most.</li>
-</ul>
-<h3 id="what-the-product-can-do">What the product can do</h3>
-<ul>
-<li><strong>Show the work.</strong> Sources, steps and inputs let users check quickly.</li>
-<li><strong>Make errors visible.</strong> Mark uncertain parts. Do not hide failures.</li>
-<li><strong>Vary scrutiny with risk.</strong> Ask for closer review on high-impact actions.</li>
-<li><strong>Give honest feedback on reliability.</strong> "Correct on 92% of past tickets of this type" calibrates better than a confident tone.</li>
-<li><strong>Keep users able to do the task.</strong> Skills fade when the agent does everything.</li>
-</ul>
-<h3 id="human-ai-collaboration-patterns">Human-AI collaboration patterns</h3>
-<p>Users work with agents in a few recurring ways: the agent as an <strong>assistant</strong> (the user drives), as a <strong>delegate</strong> (the agent drives, the user checks), and as a <strong>collaborator</strong> (both iterate). Each needs different controls. An assistant needs fast suggestions. A delegate needs reports and checks. A collaborator needs shared state and easy back-and-forth.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>Show more vs. clutter.</strong> Visible work builds trust and adds noise.</li>
-<li><strong>Friction vs. attention.</strong> Some friction keeps users alert, and too much sends them away.</li>
-<li><strong>Confident tone vs. calibrated tone.</strong> Confidence feels good and fails badly.</li>
-<li><strong>Automation vs. skill retention.</strong> Doing more for the user can weaken their ability to catch errors.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>Over-reliance.</strong> Users send agent output unread.</li>
-<li><strong>Under-reliance.</strong> Users redo or ignore good output.</li>
-<li><strong>Trust cliffs.</strong> One visible error ends use.</li>
-<li><strong>Complacency.</strong> Review quality falls as the agent improves.</li>
-<li><strong>Wrong mental model.</strong> Users expect abilities the agent does not have.</li>
-<li><strong>Hidden failures.</strong> The agent fails quietly, so users never learn its limits.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>The template is the <strong>trust and supervision map</strong>. Fill it in for each task your agent does.</p>
+<p>Each cycle changes how the user delegates the next time. The product shapes that loop through its signals, such as previews, sources, confidence cues, progress views and easy ways to correct.</p>
+<h2 id="how-users-delegate-and-what-they-believe">How users delegate, and what they believe</h2>
+<p>Users tend to pick tasks to hand off by risk and by effort. They start with low-risk tasks to test the agent, and if it does well they hand off more. They often delegate vague goals and expect the agent to fill in the details, which is why a good clarifying question helps. Some users never delegate the tasks where the agent would help most, simply because nobody told them it could.</p>
+<p>Behind each choice is a mental model, meaning the user's picture of what the agent knows and can do. It's built from the first few interactions and from what the product says about itself. A model that's too generous ("it knows everything about my account") leads to over-reliance, while one that's too narrow ("it only writes emails") leads to missed value. The interface does much of the shaping, through what it shows about scope, sources and limits.</p>
+<p>Trust moves with experience. A run of good results raises it, sometimes past what the agent deserves, and one memorable failure can drop it sharply. The goal isn't high trust or low trust. It's trust that matches reliability, task by task.</p>
+<h2 id="what-supervision-looks-like">What supervision looks like</h2>
+<p>When users supervise an agent, a few patterns show up. Spot-checking means reading a sample, which works if the sample is random and the user stays alert. Rubber-stamping means approving without reading, and it's common when the agent is usually right. Redoing means repeating the agent's work to be sure, which removes the benefit entirely. Intervening early means stopping the agent when it looks off, and it needs visible progress to work at all. Complacency is the slow one, where attention fades as the agent proves reliable, just when a rare error would hurt most.</p>
+<p>Real usage data from coding agents shows these patterns at scale. Anthropic reported in March 2026 that users of Claude Code accept 93% of manual permission prompts. It describes the result as approval fatigue, where people stop paying close attention to what they approve. In a February 2026 study of Claude Code sessions, about 20% of new users' sessions used full auto-approve, rising to over 40% by around 750 sessions. Interruptions also rose, from 5% of turns for users with around 10 sessions to about 9% for experienced users.</p>
+<p>Anthropic's reading is that new users tend to approve each action before it runs. Experienced users let the agent work and step in when something goes wrong, which Anthropic describes as a form of active monitoring. It also notes that Claude Code's defaults require approving each action, so part of the shift may simply be users changing their settings. Treat this as one product's data rather than a law of behaviour. The design lesson this course draws is that a prompt on every action doesn't keep people alert. Give users visible progress and an easy way to interrupt, and keep approval for the few actions that carry real risk.</p>
+<h2 id="what-the-product-can-do">What the product can do</h2>
+<p>Show the work. Sources, steps and inputs let users check quickly, and checking that takes seconds actually happens. Make errors visible by marking uncertain parts instead of hiding failures. Vary scrutiny with risk, asking for closer review only on actions with real impact. Give honest feedback on reliability, because a line such as "correct on 92% of past tickets of this type" (an illustrative cue) calibrates better than a confident tone. And keep users able to do the task themselves, because skills fade when the agent does everything and faded skills can't catch errors.</p>
+<p>Users also work with agents in a few recurring ways. With an <strong>assistant</strong>, the user drives and the agent suggests. With a <strong>delegate</strong>, the agent drives and the user checks. With a <strong>collaborator</strong>, both iterate on the same thing. Each needs different controls: an assistant needs fast suggestions, a delegate needs reports and checks, and a collaborator needs shared state and easy back-and-forth.</p>
+<h2 id="the-tradeoffs">The tradeoffs</h2>
+<p>Showing more of the work builds trust and adds noise, so pick what to show by what users actually check. Some friction keeps users alert, and too much sends them away. A confident tone feels good, though it fails badly when the agent is wrong. And automation trades against skill, because doing more for the user can weaken their ability to catch the errors that remain.</p>
+<h2 id="from-the-show-trust-is-earned-and-easily-lost">From the show: trust is earned and easily lost</h2>
+<p>Matt Arbesfeld, whom the episode introduces as the founder and CEO of LogRocket, described what happens to trust after a few wrong answers.</p>
+<blockquote>
+<p>"And you start to lose trust in the data. [...] You don't really believe it unless it cites something for you."
+— Matt Arbesfeld, <a href="https://www.youtube.com/watch?v=LofdaeSJiLs"><em>15 Steps to Build a $100M+ AI Company</em></a>, The Growth Podcast, around 45:02</p>
+</blockquote>
+<p>Anthony Maggio, whom the episode introduces as Airtable's head of product when it was recorded, described the answer his team chose: show the plan, the tables it reads and the sources.</p>
+<blockquote>
+<p>"We really want our users to be able to trust the output. So we try to show a lot of the work."
+— Anthony Maggio, <a href="https://www.youtube.com/watch?v=vh-urCCJhTs"><em>We Built an AI Agent to Automate PM in 73 mins</em></a>, The Growth Podcast, around 15:37</p>
+</blockquote>
+<p>Meng To described where trust starts for a new user, which is the reason the first sessions matter so much.</p>
+<blockquote>
+<p>"This is when you're a new user you don't trust the ai yet you know your level of trust is like zero to 100 at the beginning is more like zero and then eventually you learn to trust"
+— Meng To, <a href="https://www.youtube.com/watch?v=tTTG1Nn-kkw"><em>The PM's Guide to AI Design that isn't Slop</em></a>, The Growth Podcast, around 28:15</p>
+</blockquote>
+<h2 id="worked-example-mossdraft-users-learn-to-trust-a-draft">Worked example: Mossdraft users learn to trust a draft</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. The behaviours, quotes and numbers are made up for teaching.</em></p>
+<p>The Mossdraft team studied how support agents used drafts, and within three weeks two patterns appeared. Some agents sent 95% of drafts unedited, and a reviewer found a wrong order detail in 4% of those. Other agents rewrote every draft from scratch and saved no time at all.</p>
+<p>The trust map showed the gap. Agents believed Mossdraft "knows the order system", while in fact it only saw the fields passed to it. The team made three changes. A source line under each factual sentence let agents check in seconds. A confidence cue marked drafts that relied on missing data. And a weekly note showed each agent how often a sent draft turned out to be wrong. A typical note read "In 12 of the 300 drafts you sent, we later found a wrong detail," which is the same 4% rate made personal.</p>
+<p>Rubber-stamping fell from 95% of drafts sent unedited to 71%, and the rewrite-everything agents began to accept clean drafts. The team kept one rule as well: refund approvals are never summarized. Each one shows the full card, because complacency around money is costly, and the cost of that rule is a slower approval on every refund.</p>
+<h2 id="the-trust-and-supervision-map">The trust and supervision map</h2>
+<p>Fill this in for each task your agent does. The gap line is the one that matters most.</p>
 <pre><code class="language-text">Task:                         Risk if wrong (L/M/H):
 What users believe the agent can do (from interviews / copy):
 What it can really do (from evals):          Gap:
@@ -164,37 +151,44 @@ How a wrong result becomes visible:
 Signals to track: edit rate ___ override rate ___ time to approve ___ undo rate ___
 Over-reliance risk (H/M/L) and control:        Under-reliance risk (H/M/L) and control:
 </code></pre>
-<h2 id="worked-example-relay-agents-learn-to-trust-a-draft">Worked example: Relay agents learn to trust a draft</h2>
-<p><em>Relay is invented. The numbers and quotes are made up for teaching.</em></p>
-<p>Relay's team studied how support agents used drafts. Within three weeks, two patterns appeared. Some agents sent 95% of drafts unedited, and a reviewer found a wrong order detail in 4% of those. Other agents rewrote every draft from scratch and saved no time.</p>
-<p>The map showed the gap. Agents believed Relay "knows the order system". In fact, it only saw the fields passed to it. The team made three changes. A <strong>source line</strong> under each factual sentence let agents check in seconds. A <strong>confidence cue</strong> marked drafts that used missing data. And a weekly note showed each agent how often their edits fixed a real error: "In 11 of the 300 drafts you sent, we later found a wrong detail." Rubber-stamping fell from 95% to 71%, and the rewrite-everything agents began to accept clean drafts. The team also kept a rule: refund approvals are never summarized. Each shows the full card, because complacency around money is costly.</p>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Do we know what users believe the agent can do, from interviews, not from our copy?</li>
-<li class="task todo">Is the gap between belief and ability written down?</li>
-<li class="task todo">Does the interface show sources, steps and uncertainty?</li>
-<li class="task todo">Do we track edit, override, undo and time to approve?</li>
-<li class="task todo">Is high-risk review kept deliberate, with more scrutiny for more impact?</li>
-<li class="task todo">Do users get feedback on the agent's real accuracy?</li>
-<li class="task todo">Do we watch for complacency over time, not only at launch?</li>
+<li><strong>Over-reliance.</strong> Users send agent output unread, and its errors reach customers under their name.</li>
+<li><strong>Under-reliance.</strong> Users redo or ignore good output, so the product costs money and saves no time.</li>
+<li><strong>Trust cliffs.</strong> One visible error ends use, often in the first week.</li>
+<li><strong>Complacency.</strong> Review quality falls as the agent improves, so the rare error gets through.</li>
+<li><strong>A wrong mental model.</strong> Users expect abilities the agent doesn't have, and blame it when it can't deliver.</li>
+<li><strong>Hidden failures.</strong> The agent fails quietly, so users never learn its limits.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Find out what users believe the agent can do from interviews, not from your own copy.</li>
+<li class="task todo">Write down the gap between belief and ability.</li>
+<li class="task todo">Make the interface show sources, steps and uncertainty.</li>
+<li class="task todo">Track edit, override, undo and time to approve.</li>
+<li class="task todo">Keep high-risk review deliberate, and drop approval prompts on low-risk actions.</li>
+<li class="task todo">Give users feedback on the agent's real accuracy.</li>
+<li class="task todo">Watch for complacency over months, not only at launch.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="researching-agent-interactions.html">Practice: researching agent interactions</a> — methods for finding these behaviours.</li>
-<li><a href="designing-agentic-flows.html">Designing agentic flows</a> — the controls the user sees.</li>
-<li><a href="../product-sense/user-research.html">User research</a> — the general craft.</li>
-<li><a href="../product-sense/cognitive-empathy.html">Cognitive empathy</a> — seeing the product as the user does.</li>
-<li><a href="../agentic-ai/agentic-ai-as-a-product.html">Agentic AI as a product</a> — the product view of agents.</li>
+<li><a href="researching-agent-interactions.html">Practice: researching agent interactions</a> gives methods for finding these behaviours.</li>
+<li><a href="designing-agentic-flows.html">Designing agentic flows</a> covers the controls the user sees.</li>
+<li><a href="agentic-flows-practice.html">Practice: the agent spec and risk register</a> covers approval design.</li>
+<li><a href="../product-sense/user-research.html">User research</a> is the general craft.</li>
+<li><a href="../product-sense/cognitive-empathy.html">Cognitive empathy</a> is about seeing the product as the user does.</li>
+<li><a href="../agentic-ai/agentic-ai-as-a-product.html">Agentic AI as a product</a> gives the product view of agents.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Raja Parasuraman and Victor Riley, <em>Humans and Automation: Use, Misuse, Disuse, Abuse</em>, Human Factors, 1997. Not re-opened.</li>
-<li>John Lee and Katrina See, <em>Trust in Automation: Designing for Appropriate Reliance</em>, Human Factors, 2004. The publisher's page could not be read, so this was not re-opened.</li>
-<li>Saleema Amershi et al., <em>Guidelines for Human-AI Interaction</em>, CHI 2019, and the HAX Toolkit library, read 2026-10: guidelines such as "Make clear how well the system can do what it can do" and "Make clear why the system did what it did".</li>
-<li>Relay and the behaviours, quotes and numbers above are invented for teaching. This track's fact-check is pending.</li>
+<li>Saleema Amershi and others, <a href="https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"><em>Guidelines for Human-AI Interaction</em></a>, Microsoft Research, 2019, and the <a href="https://www.microsoft.com/en-us/haxtoolkit/library/">HAX Toolkit guidelines library</a>, both as of 2026-12-08: guidelines such as "Make clear how well the system can do what it can do" and "Make clear why the system did what it did".</li>
+<li>Anthropic, <a href="https://www.anthropic.com/research/measuring-agent-autonomy">Measuring AI agent autonomy in practice</a>, 18 February 2026, as of 2026-12-08: auto-approve rising from roughly 20% of new users' sessions to over 40% by 750 sessions, interruptions rising from 5% to about 9% of turns, the default-settings caveat, and Anthropic's reading of active monitoring.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/claude-code-auto-mode">Claude Code auto mode</a>, 25 March 2026, as of 2026-12-08: users accept 93% of manual permission prompts, and approval fatigue.</li>
+<li>Mossdraft and the behaviours, quotes and numbers above are invented for teaching. "Calibrated trust" is the term this lesson uses.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="agentic-flows-practice.html"><span class="lbl">← Previous</span><span class="ttl">Practice: the agent spec and risk register</span></a><a class="navcard next" href="researching-agent-interactions.html"><span class="lbl">→ Next</span><span class="ttl">Practice: researching agent interactions</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-delegation-supervision-calibration">The mental model: delegation, supervision, calibration</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#how-users-delegate">How users delegate</a><a class="h3" href="#mental-models">Mental models</a><a class="h3" href="#trust-is-calibrated-or-it-is-not">Trust is calibrated, or it is not</a><a class="h3" href="#supervision-behaviours">Supervision behaviours</a><a class="h3" href="#what-the-product-can-do">What the product can do</a><a class="h3" href="#human-ai-collaboration-patterns">Human-AI collaboration patterns</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-relay-agents-learn-to-trust-a-draft">Worked example: Relay agents learn to trust a draft</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#delegation-changes-behaviour">Delegation changes behaviour</a><a class="h2" href="#how-users-delegate-and-what-they-believe">How users delegate, and what they believe</a><a class="h2" href="#what-supervision-looks-like">What supervision looks like</a><a class="h2" href="#what-the-product-can-do">What the product can do</a><a class="h2" href="#the-tradeoffs">The tradeoffs</a><a class="h2" href="#from-the-show-trust-is-earned-and-easily-lost">From the show: trust is earned and easily lost</a><a class="h2" href="#worked-example-mossdraft-users-learn-to-trust-a-draft">Worked example: Mossdraft users learn to trust a draft</a><a class="h2" href="#the-trust-and-supervision-map">The trust and supervision map</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

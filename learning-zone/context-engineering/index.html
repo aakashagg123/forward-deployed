@@ -61,28 +61,52 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <div class="index-insight"><span class="Badge" data-color="discovery" data-size="md" data-variant="soft" data-pill="">Core insight</span><p>Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.</p></div>
     <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">7 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">knowledge graph</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
   </div>
-  <div class="intro MarkdownContent"><p>For a decade, the default product question was "what data do we have?" AI features break
-that pattern: the model already has access to more raw text than any team could ever
-read manually, and it still gets decisions wrong. What it lacked was never data. It was
-the right slice of it, assembled for the moment — instructions, retrieved facts, memory
-of what happened before, live state from tools. <strong>Context engineering</strong> is the
-discipline of deciding what a model sees at the instant it has to act. Get it right, and
-an AI feature reasons over grounded, current, relevant information. Get it wrong, and the
-same feature reasons fluently over nothing in particular — and the failure reads as "the
-model is bad" when the model never had a chance.</p>
-<p><strong>A note on scope.</strong> This curriculum already covers context in real engineering depth:
-<a href="../ai/00-foundations.html#context-engineering">Context engineering</a> (the context
-window as a scarce, ordered resource) and <a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a>
-(an agent's working-memory hierarchy). <a href="../memory-and-context/index.html">Memory &amp; context</a>
-covers memory specifically as a product-trust decision. This module is the layer above
-all three: the strategic argument for context engineering as a product leader's
-discipline, how to spec it, audit it, govern it at scale, and evaluate it — not the
-mechanics of fitting things in a token budget, and not memory alone. Every lesson spokes
-out to the deeper engineering treatment behind the mechanic it names, rather than
-re-deriving it.</p>
+  <div class="intro MarkdownContent"><!-- voice: human -->
+
+<p>An AI feature gives a confident, fluent, wrong answer. The model had access to more text than your team could ever read, and it still got the decision wrong. What it lacked was the right slice of that text, put in front of it at the moment it had to act: its instructions, the facts fetched for this request, what it remembered from before, and the live state from your tools. <strong>Context engineering</strong> is deciding what a model sees at that moment. Get it right and the feature reasons over grounded, current information. Get it wrong and the failure reads as "the model is bad", when the model never had a chance.</p>
+<p><strong>A note on scope:</strong> Other parts of this curriculum already cover context in engineering depth. <a href="../ai/00-foundations.html#context-engineering">Context engineering</a> treats the context window as a scarce, ordered resource. <a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a> covers an agent's working memory and compaction. <a href="../memory-and-context/index.html">Memory &amp; context</a> treats memory as a decision about user trust. This module sits one level up. It is about context as a product leader's job: how to spec it, audit it, govern it across teams and evaluate it. Each lesson links out to the deeper treatment of any mechanism it names.</p>
+<h2 id="where-the-depth-lives">Where the depth lives</h2>
+<p>This module touches several ideas that other lessons cover in full. When you want the deeper version, go here.</p>
+<table>
+<thead>
+<tr>
+<th>Idea in this module</th>
+<th>Where it's covered in depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context window mechanics, context rot, lost in the middle</td>
+<td><a href="../ai/00-foundations.html#context-engineering">Context engineering (engineering depth)</a></td>
+</tr>
+<tr>
+<td>Compaction, notes, sub-agents and the agent memory hierarchy</td>
+<td><a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a></td>
+</tr>
+<tr>
+<td>Memory as a trust decision: scope, staleness, leakage, deletion</td>
+<td><a href="../memory-and-context/index.html">Memory &amp; context for the product leader</a></td>
+</tr>
+<tr>
+<td>Writing, sizing and pricing the context file a coding agent reads</td>
+<td><a href="../ai-assisted-development/specs-and-the-context-file.html">Specs and the context file</a></td>
+</tr>
+<tr>
+<td>Prompt wording, structure, examples and versioning</td>
+<td><a href="../prompt-engineering/index.html">Prompt engineering</a></td>
+</tr>
+<tr>
+<td>Retrieval design and retrieval quality</td>
+<td><a href="../ai/03-rag.html#rag-architecture">RAG architecture</a></td>
+</tr>
+<tr>
+<td>Output evals and eval-driven development</td>
+<td><a href="../evaluation-and-observability/index.html">Evaluation &amp; observability</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-knowledge-graph">The knowledge graph</h2>
-<p>Every lesson in this module hangs off one picture: the four things "context" actually
-means, and where the discipline sits at each stage of a product's life.</p>
+<p>Every lesson hangs off one picture: the four things "context" means, and where the work sits at each stage of a product's life.</p>
 <style>
 .dgm-cg{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -153,59 +177,29 @@ means, and where the discipline sits at each stage of a product's life.</p>
   </div>
 </div>
 
-<p>Read it in three passes. <strong>The shift:</strong> the question that predicts AI-feature quality
-changed from "what data do we have" to "what does this decision need," and prompt
-engineering alone can't answer that question at scale. <strong>The system:</strong> four distinct
-context sources feed every decision, each spec-able, each governable, each testable on
-its own. <strong>The loop:</strong> real usage becomes the raw material for better context on the
-next feature — the same compounding logic as any flywheel, aimed at what the model sees
-rather than just what it does.</p>
+<p>Read it in three passes. First the shift: the question to ask about an AI feature moved from "what data do we have?" to "what does this decision need?", and a prompt alone can't answer that at scale. Then the system: four separate context sources feed every decision, and each one can be specified, governed and tested on its own. Then the loop: real usage becomes the raw material for better context on the next feature, aimed at what the model sees rather than how it behaves.</p>
 <h2 id="the-lessons">The lessons</h2>
 <ul>
-<li><a href="what-is-context-engineering.html"><strong>What is context engineering, for a product leader?</strong></a>
-  — the data-first-to-context-first shift, the four things "context" actually means, and
-  why the goal is the smallest useful context, not the largest.</li>
-<li><a href="why-prompt-engineering-doesnt-scale.html"><strong>Why prompt engineering doesn't scale</strong></a> —
-  fragility, no reuse across use cases, and no memory, as a diagnostic, not a lecture.
-  Also what the prompt still owns.</li>
-<li><a href="the-anatomy-of-a-context-pipeline.html"><strong>The anatomy of a context pipeline</strong></a> —
-  auditing who owns each stage, the unowned seams where quality actually leaks, and what
-  changes when an agent assembles its own context.</li>
-<li><a href="context-as-a-spec-able-requirement.html"><strong>Context as a spec-able requirement</strong></a> — the
-  context contract: what a PRD should name before an engineer has to guess, including a
-  size budget.</li>
-<li><a href="context-governance-at-scale.html"><strong>Context governance at scale</strong></a> — keeping shared
-  policy, corpora, and org memory consistent across many features and teams, and deciding
-  which content is trusted and who may retrieve it.</li>
-<li><a href="evaluating-context-quality.html"><strong>Evaluating context quality</strong></a> — grading whether the
-  context was right, separately and faster than grading whether the answer was good.</li>
-<li><a href="context-across-the-product-lifecycle.html"><strong>Context engineering across the product lifecycle</strong></a>
-  — the different job context work does at discovery, delivery, and launch.</li>
+<li><a href="what-is-context-engineering.html"><strong>What is context engineering, for a product leader?</strong></a> covers the shift from data-first to context-first, the four things "context" means, and why the goal is the smallest useful context. It prices a handbook against three paragraphs.</li>
+<li><a href="why-prompt-engineering-doesnt-scale.html"><strong>Why prompt engineering doesn't scale</strong></a> is a diagnostic for fragility, no reuse and no memory, and says what the prompt still owns.</li>
+<li><a href="the-anatomy-of-a-context-pipeline.html"><strong>The anatomy of a context pipeline</strong></a> audits who owns each stage, finds the unowned seams, and shows what changes when an agent builds its own context. It also sets out the disagreement over compaction and bigger windows.</li>
+<li><a href="context-as-a-spec-able-requirement.html"><strong>Context as a spec-able requirement</strong></a> gives the context contract: what a PRD should name before an engineer has to guess, including a size budget.</li>
+<li><a href="context-governance-at-scale.html"><strong>Context governance at scale</strong></a> keeps shared policy, corpora and team memory consistent across features. It covers trust and permissions, and a shared repository as a team's memory.</li>
+<li><a href="evaluating-context-quality.html"><strong>Evaluating context quality</strong></a> grades whether the context was right, separately from whether the answer was good.</li>
+<li><a href="context-across-the-product-lifecycle.html"><strong>Context engineering across the product lifecycle</strong></a> covers the different job context work does at discovery, delivery and launch.</li>
 </ul>
-<p>Each lesson pairs the strategic framing with a <strong>🎯 For the product leader</strong> briefing —
-why it matters, the decision it changes, the question to ask your team, and the risk if
-ignored — plus a diagram, and spokes out to the engineering-depth lesson behind every
-mechanic it names.</p>
+<p>Each lesson opens with a situation, works through an invented example step by step, and ends with things to do next. Several include short, credited moments from practitioners who have been guests on The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>).</p>
 <h2 id="connects-to-other-tracks">Connects to other tracks</h2>
 <ul>
-<li><a href="../prompt-engineering/index.html">Prompt engineering</a> — the craft layer inside
-  context engineering. The prompt is one component of the context; that module covers
-  how to write it, from ChatGPT productivity through Claude Code agentic patterns, and
-  how to version and test it in production.</li>
-<li><a href="../ai/00-foundations.html#context-engineering">Context engineering (engineering depth)</a>
-  and <a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a> — the mechanics behind
-  every context source this module names.</li>
-<li><a href="../memory-and-context/index.html">Memory &amp; context for the product leader</a> — the
-  product-trust treatment of memory specifically, one of this module's four context types.</li>
-<li><a href="../technical-product-management/tpm-for-ai-products.html">TPM for AI products</a> — the
-  eval-driven operating loop and data flywheel this module's context evals and lifecycle
-  lesson connect to.</li>
-<li><a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a>
-  — the full request pipeline this module's audit lesson is aimed at.</li>
-<li><a href="../knowledge-graphs/index.html">Knowledge graphs</a> — a structured, governed knowledge
-  asset is one of the richest possible retrieval sources a context pipeline can draw on.</li>
+<li><a href="../prompt-engineering/index.html">Prompt engineering</a> is the craft inside context engineering. The prompt is one part of the context, and that module covers how to write, version and test it.</li>
+<li><a href="../ai/00-foundations.html#context-engineering">Context engineering (engineering depth)</a> and <a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a> cover the mechanics behind every context source this module names.</li>
+<li><a href="../memory-and-context/index.html">Memory &amp; context for the product leader</a> covers memory, one of this module's four context types, as a trust decision.</li>
+<li><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management (TPM) for AI products</a> covers the eval-driven operating loop and the data flywheel that the evals and lifecycle lessons connect to.</li>
+<li><a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a> maps the full request pipeline that the audit lesson examines.</li>
+<li><a href="../ai-assisted-development/index.html">AI-assisted development</a> applies the same ideas to the context file a coding agent reads.</li>
+<li><a href="../knowledge-graphs/index.html">Knowledge graphs</a> shows how a structured, governed knowledge asset can serve as a retrieval source.</li>
 </ul>
-<p><strong>📌 Close out the module:</strong> <a href="recap.html">Recap &amp; real-world examples</a>.</p></div>
+<p><strong>Close out the module:</strong> <a href="recap.html">Recap, examples and a self-test</a>.</p></div>
   <h2 class="sec">The lessons</h2>
   <div class="cards"><a class="card" href="what-is-context-engineering.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">01</span><h3>What is context engineering, for a product leader?</h3><span class="card-go">Read lesson →</span></a><a class="card" href="why-prompt-engineering-doesnt-scale.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">02</span><h3>Why prompt engineering doesn&#x27;t scale</h3><span class="card-go">Read lesson →</span></a><a class="card" href="the-anatomy-of-a-context-pipeline.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">03</span><h3>The anatomy of a context pipeline</h3><span class="card-go">Read lesson →</span></a><a class="card" href="context-as-a-spec-able-requirement.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">04</span><h3>Context as a spec-able requirement</h3><span class="card-go">Read lesson →</span></a><a class="card" href="context-governance-at-scale.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">05</span><h3>Context governance at scale</h3><span class="card-go">Read lesson →</span></a><a class="card" href="evaluating-context-quality.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">06</span><h3>Evaluating context quality</h3><span class="card-go">Read lesson →</span></a><a class="card" href="context-across-the-product-lifecycle.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">07</span><h3>Context engineering across the product lifecycle</h3><span class="card-go">Read lesson →</span></a><a class="card" href="recap.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">📌</span><h3>Recap &amp; real-world examples</h3><span class="card-go">Read recap →</span></a></div>
   <footer class="foot">Educational content. Use it, fork it, teach from it.</footer>

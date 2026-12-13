@@ -59,50 +59,21 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Recap</span>
     <h1>Evaluation &amp; observability — recap &amp; real-world examples</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="real-world-examples-war-stories">Real-world examples &amp; war stories</h2>
-<p><strong>A model provider's silent weight update changing production behavior.</strong> Providers change
-what runs behind an endpoint, and behavior can shift with no code change on the customer's
-side. Two documented cases show both sides. In 2023, Chen, Zaharia and Zou reported large
-shifts in GPT-4 and GPT-3.5 between March and June (for example, prime-number accuracy
-falling from 84% to 51%) and called for continuous monitoring. Narayanan and Kapoor
-replied that much of this was behavior drift and test design, not lost capability: every
-test number was prime, and extra explanatory text counted as a code failure. In 2025,
-Anthropic's postmortem of three infrastructure bugs said its own evals were too noisy to
-catch the degradation, and it added continuous production checks. The lesson holds either
-way: a balanced, repeatable regression suite is how you tell real change from a
-measurement artifact. 🎯 <em>Takeaway:</em>
-<a href="why-eval-investment-is-the-job.html">a regression gate</a> is what turns an invisible
-provider-side change into something a team can actually detect.</p>
-<p><strong>Support and coding assistants graded only on final answers, not the path taken.</strong> An
-outcome-only eval cannot see an agent that reaches the right answer through a wasteful
-path and burns far more cost and time than a clean run. This is a common risk, not a
-single documented incident. Anthropic's guidance adds a limit: grade the outcome, because
-rigid checks on an exact step sequence punish valid solutions. Track cost and step budgets,
-and read the first wrong step in failing traces. 🎯 <em>Takeaway:</em>
-<a href="building-the-eval-stack-in-the-right-order.html">trajectory evals, not just outcome evals</a>,
-are what catch a path quietly degrading before the destination does.</p>
-<p><strong>Teams that built eval dashboards nobody trusted.</strong> A recurring failure pattern in
-early AI eval tooling adoption: a team invests in a polished scoring dashboard early,
-skipping the unglamorous work of reading real traces first, and ends up with metrics
-nobody on the team actually believes reflect real quality. 🎯 <em>Takeaway:</em>
-<a href="building-the-eval-stack-in-the-right-order.html">reading real traces before scoring them</a>
-is the step that makes every later investment trustworthy — skipping it doesn't save
-time, it just moves the real work later and adds a layer of false confidence on top.</p>
-<p><strong>A quantization or infrastructure change that quietly hurt one task category.</strong> A
-peer-reviewed study of quantized multilingual models (Marchisio et al., EMNLP 2024
-Findings) found that automatic metrics understate the harm. In Japanese, a 1.7% average
-drop on automatic tasks matched a 16.0% drop in human ratings on realistic prompts.
-Harder tasks such as math reasoning degraded fastest. The same pattern applies to any
-serving change: an averaged score can hide a task category falling off a cliff. 🎯 <em>Takeaway:</em>
-<a href="why-eval-investment-is-the-job.html">an aggregate number can hide a category falling off a cliff</a>;
-only a stratified eval catches it before users do.</p>
-<p><strong>LLM-as-judge grading systems found to favor their own model family.</strong> LLM judges show
-position, verbosity and self-enhancement bias (Zheng et al., 2023). Panickssery et al.
-(2024) found that a model's ability to recognize its own output tracks how strongly it
-favors that output. Such bias only surfaces when judge scores are checked against human
-labels. 🎯 <em>Takeaway:</em> <a href="building-the-eval-stack-in-the-right-order.html">an uncalibrated judge</a>
-produces confident, biased numbers that look exactly like real measurement until someone
-checks them against ground truth.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>This page pulls the module together. It starts with stories, most of them documented and one labelled an illustration, then a table with one idea and one question per lesson. It ends with a self-test you can use to check what stuck.</p>
+<h2 id="real-world-examples-war-stories">Real-world examples &amp; war stories</h2>
+<p><strong>A provider's model changes, and nobody on your side touched the code.</strong> Providers change what runs behind an endpoint, so behaviour can shift with no change in your code. In 2023, Chen, Zaharia and Zou reported large shifts in OpenAI's generative pre-trained transformer (GPT) models between March and June, and called for continuous monitoring. The first version of their paper had GPT-4's accuracy at spotting prime numbers falling from 97.6% to 2.4%. Arvind Narayanan and Sayash Kapoor replied that every number in that test was prime. The March model almost always guessed "prime" and the June model "composite", which they read as behaviour drift rather than lost capability. On the authors' revised, balanced test, accuracy still fell from 84% to 51%. In September 2025, Anthropic's postmortem of three infrastructure bugs said it had relied too heavily on noisy evaluations, and it described plans to run quality evaluations continuously on production systems. Either way, a balanced, repeatable regression suite is how you tell a real change from a measurement artifact. 🎯 <em>Takeaway:</em> <a href="why-eval-investment-is-the-job.html">a regression gate on a balanced set</a> turns an invisible provider-side change into something a team can detect.</p>
+<p><strong>An agent graded only on its final answer (an illustration).</strong> Say a support agent reaches the right answer through a wasteful path, calling tools it didn't need and taking three times as long as a clean run. An outcome-only eval scores it as a pass every time, while cost and latency creep up. Anthropic's agent-evals guide adds a limit on the fix: grade what the agent produced, because checks on an exact step sequence are too rigid. It suggests tracking turns, tokens, cost and latency as metrics, and this module adds reading the first wrong step in failing traces. 🎯 <em>Takeaway:</em> <a href="building-the-eval-stack-in-the-right-order.html">trajectory evals alongside outcome evals</a> catch a path that degrades before the destination does.</p>
+<p><strong>Dashboards nobody looks at.</strong> Hamel Husain, who co-teaches an evals course with Shreya Shankar, describes what happens when a team puts generic evals on a dashboard before anyone trusts them. In his telling, the scores stay up and people quietly stop reading them.</p>
+<blockquote>
+<p>"And then people stop looking at them because they're like, oh, we have these evals, but you know what? The product doesn't really work."
+— Hamel Husain, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 19:16</p>
+</blockquote>
+<p>That's his view of a pattern, not a measured result, but it matches the order this module argues for. 🎯 <em>Takeaway:</em> <a href="building-the-eval-stack-in-the-right-order.html">reading real traces, and checking the judge against a named owner's labels</a>, is what makes a later dashboard worth looking at.</p>
+<p><strong>A serving change that quietly hurt one kind of task.</strong> A peer-reviewed study of quantized multilingual models (Marchisio et al., Findings of EMNLP 2024) found that automatic metrics understated the harm. In Japanese, a 1.7% average drop across automatic tasks matched a 16.0% drop in human ratings on realistic prompts, and hard tasks such as mathematical reasoning degraded fastest. The same risk applies to any serving change, because an averaged score can hide one category falling off a cliff. 🎯 <em>Takeaway:</em> <a href="why-eval-investment-is-the-job.html">an aggregate number can hide a category in trouble</a>, so score each high-risk category on its own and give it enough cases to notice.</p>
+<p><strong>A judge that favours its own family.</strong> Model judges show position, verbosity and self-preference biases, summarised in <a href="../building-ai-native-products/from-pixels-to-evals.html">From pixels to evals</a>. Panickssery, Bowman and Feng (2024) found that the better a model recognises its own output, the more it favours it. Such bias shows up only when someone checks the judge's grades against human labels. 🎯 <em>Takeaway:</em> <a href="building-the-eval-stack-in-the-right-order.html">an unchecked judge</a> produces confident numbers that look like measurement until someone compares them with ground truth.</p>
 <h2 id="module-recap">Module recap</h2>
 <table>
 <thead>
@@ -115,39 +86,70 @@ checks them against ground truth.</p>
 <tbody>
 <tr>
 <td><a href="why-eval-investment-is-the-job.html">Why eval investment is the job</a></td>
-<td>The eval set is the closest thing a non-deterministic system has to a spec</td>
-<td>If a change quietly regressed 5% of cases, would we find out from a dashboard or from a customer?</td>
+<td>The eval set is the closest thing a system with no exact answer has to a spec, and it has to be big enough where the risk is</td>
+<td>If a change quietly broke 5% of our riskiest requests, would our set notice, or would a customer?</td>
 </tr>
 <tr>
 <td><a href="building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a></td>
-<td>Reading real traces earns every later stage of the stack; skipping ahead produces tooling nobody trusts</td>
-<td>Has anyone actually read real traces, or did we go straight to building a scoring pipeline?</td>
+<td>Reading traces, a named owner and a checked judge make every later stage trustworthy</td>
+<td>Who owns the pass or fail call, and what is the judge's corrected failure rate?</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The through-line:</strong> an AI system's biggest risk is that it fails quietly, and the only
-real defense is measurement built in the right order — starting with reading real
-failures, not with sophisticated tooling. This module deliberately stayed at that
-decision altitude rather than re-deriving the mechanics already developed in full depth
-in <a href="../ai/04-evals-observability.html#evals">Evals</a>,
-<a href="../ai/04-evals-observability.html#observability">Observability</a>, and
-<a href="../agentic-ai/reliability-and-evals.html">Reliability &amp; evals</a>, because the mistake that
-actually sinks eval investment is rarely a wrong technique. It's the wrong order — a
-dashboard built before anyone read a trace, or a judge trusted before anyone calibrated
-it.</p>
+<p><strong>The through-line:</strong> an AI system's biggest risk is that it fails quietly. The defence is measurement built in the right order, starting with someone who knows the users reading real failures, and only then adding tooling. This module stays at that decision level and leaves the mechanics to <a href="../ai/04-evals-observability.html#evals">Evals</a>, <a href="../ai/04-evals-observability.html#observability">Observability</a> and <a href="../agentic-ai/reliability-and-evals.html">Reliability &amp; evals</a>. The mistake that sinks eval work is more often the order than the technique: a dashboard built before anyone read a trace, or a judge trusted before anyone checked it.</p>
 <blockquote>
-<p><strong>Walk-away question:</strong> <em>"For this AI feature: has anyone read real failures before we
-built anything to score them, does a regression gate actually block a bad change from
-shipping, and would we know about a quiet regression from our own system before a user
-tells us?"</em></p>
+<p><strong>Walk-away question:</strong> <em>"For this AI feature, who owns the pass or fail call, and has that person read real failures? Does a regression gate block a bad change, and would we hear about a quiet regression from our own system before a user does?"</em></p>
 </blockquote>
-<p>If yes, this feature's quality is something the team can actually stand behind. If no,
-you now know exactly which lesson in this module to reread — and where the deeper
-engineering lives, one module away in
-<a href="../ai/04-evals-observability.html#evals">Evals</a> and
-<a href="../ai/04-evals-observability.html#observability">Observability</a>.</p></div>
+<p>If the answer to all four is yes, the team can stand behind this feature's quality. If not, you know which lesson to reread, and the engineering depth is one module away in <a href="../ai/04-evals-observability.html#evals">Evals</a> and <a href="../ai/04-evals-observability.html#observability">Observability</a>.</p>
+<h2 id="test-yourself">Test yourself</h2>
+<p>Six questions, at least one per lesson. The answers fold out, and each links back to its lesson.</p>
+<ol>
+<li>
+<p><strong>An engineer says a prompt change "felt better" in ten manual tries. Do you ship it?</strong>
+ <br />
+<details><summary>Answer</summary>Not on that evidence alone. Ten tries is a vibe check, which is a fine first eval and a poor launch gate. Ask what the tries noticed, add those cases to the set, and ship when the change passes the regression suite. (<a href="why-eval-investment-is-the-job.html">Why eval investment is the job</a>)</details></p>
+</li>
+<li>
+<p><strong>Your 50-case set has 5 refund cases. How likely is it to catch a change that breaks 5% of refund answers?</strong>
+ <br />
+<details><summary>Answer</summary>About 22.6%, assuming each case fails independently with a 5% chance: 1 − 0.95⁵ ≈ 0.226. Growing only the refund slice to 40 cases lifts it to about 87.1%. Size the set by the riskiest category, not the total. (<a href="why-eval-investment-is-the-job.html">Why eval investment is the job</a>)</details></p>
+</li>
+<li>
+<p><strong>Three reviewers label the same 40 traces and split on 9 of them. Do you average their votes?</strong>
+ <br />
+<details><summary>Answer</summary>No. Name one domain expert as owner of the pass or fail call. The owner settles each disagreement and writes it down as a rule with a passing and a failing example, and a second labeller checks a sample of the owner's labels. In the lesson's invented example, one written rule took agreement from 77.5% to 92.5%. (<a href="building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a>)</details></p>
+</li>
+<li>
+<p><strong>A model judge flags 15% of live traces. On held-out labels its TPR is 0.80 and its TNR is 0.90. Do you report a 15% failure rate?</strong>
+ <br />
+<details><summary>Answer</summary>No. The corrected rate is (0.15 + 0.90 − 1) ÷ (0.80 + 0.90 − 1) ≈ 7.1%. Report it beside the raw rate, with its uncertainty, because a small change in TNR moves it a lot: at a TNR of 0.95 it would be about 13.3%, and the 10% bar flips at a TNR of about 0.92. (<a href="building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a>)</details></p>
+</li>
+<li>
+<p><strong>The team wants to build an eval dashboard before anyone has read a trace. What do you ask for first?</strong>
+ <br />
+<details><summary>Answer</summary>A named owner who annotates at least 30 real traces, then at least 100 overall, until new traces stop showing new failure types. The dashboard comes after there's a golden set and a regression gate to put on it. (<a href="building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a>)</details></p>
+</li>
+<li>
+<p><strong>Is a vibe check an eval or an anti-pattern?</strong>
+ <br />
+<details><summary>Answer</summary>It depends on the stage. Early on it's the first eval, and Ankur Goyal argues on [*Evals are the new PRD*](https://www.youtube.com/watch?v=71qvIkO9d_A) that it is a form of eval. OpenAI's guide calls "vibe-based evals" an anti-pattern when they are the strategy or when evals wait until you ship. Write down what the vibe check notices so it becomes the first rows of a real set. (<a href="why-eval-investment-is-the-job.html">Why eval investment is the job</a>)</details>
+</p>
+</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Lingjiao Chen, Matei Zaharia and James Zou, <em>How is ChatGPT's behavior changing over time?</em>, arXiv 2307.09009, as of 2026-12-11: <a href="https://arxiv.org/abs/2307.09009v1">version 1</a> (18 July 2023, abstract, 97.6% to 2.4%) and <a href="https://arxiv.org/html/2307.09009v3">version 3</a> (31 October 2023, 500 primes and 500 composites, 84% to 51%).</li>
+<li>Arvind Narayanan and Sayash Kapoor, <a href="https://www.normaltech.ai/p/is-gpt-4-getting-worse-over-time"><em>Is GPT-4 getting worse over time?</em></a>, 19 July 2023, as of 2026-12-11.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues"><em>A postmortem of three recent issues</em></a>, 17 September 2025, as of 2026-12-11.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"><em>Demystifying evals for AI agents</em></a>, 9 January 2026, as of 2026-12-11.</li>
+<li>Kelly Marchisio and others, <a href="https://aclanthology.org/2024.findings-emnlp.935/"><em>How Does Quantization Affect Multilingual LLMs?</em></a>, Findings of EMNLP 2024, abstract as of 2026-12-11.</li>
+<li>Arjun Panickssery, Samuel R. Bowman and Shi Feng, <a href="https://arxiv.org/abs/2404.13076"><em>LLM Evaluators Recognize and Favor Their Own Generations</em></a>, arXiv preprint, 2024, abstract as of 2026-12-11.</li>
+<li>OpenAI, <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices"><em>Evaluation best practices</em></a>, as of 2026-12-11.</li>
+<li>The agent story is an illustration. The test-yourself numbers come from the invented worked examples in the two lessons.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
+</ul></div>
   <div class="pagenav"><a class="navcard prev" href="building-the-eval-stack-in-the-right-order.html"><span class="lbl">← Previous</span><span class="ttl">Building the eval stack in the right order</span></a><span></span></div><footer class="foot"><strong>Core insight:</strong> An AI system&#x27;s biggest risk is failing quietly. The defence is measurement built in the right order, starting with reading real failures.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples-war-stories">Real-world examples &amp;amp; war stories</a><a class="h2" href="#module-recap">Module recap</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples-war-stories">Real-world examples &amp;amp; war stories</a><a class="h2" href="#module-recap">Module recap</a><a class="h2" href="#test-yourself">Test yourself</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

@@ -59,29 +59,18 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 09</span>
     <h1>Technical sense for AI systems</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>An AI feature is a normal distributed system — everything in this module still applies. It has
-one unusual component wired in: a <strong>probabilistic model</strong>, often a third-party API, that's
-slow, priced per token, and occasionally confidently wrong. Technical sense for AI means
-knowing the <strong>anatomy</strong> of that system (guardrails → retrieval → prompt → model → validate →
-tools), where its latency and cost live, how it fails, and how you'd ever <em>know</em> it's working.
-That's why <strong>evals and observability</strong> aren't optional extras — they are the reliability of the
-feature. The model is the easy part to add. The system around it is the product.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — This is where every prior lesson converges. Architecture, APIs, data,
-latency, reliability, and debt all take on an AI-specific twist at once. Miss the system and
-you've shipped a demo, not a product.</p>
-<p><strong>What it changes in your decisions</strong> — Scope the feature to what the system can make
-<em>reliable and affordable</em>, not just what the model can do in a demo. Fund the unglamorous
-parts — retrieval quality, evals, observability, guardrails — as the feature itself.</p>
-<p><strong>Ask yourself</strong> — <em>"What's the full path around the model call, and which part — not the
-model — is most likely to make this feature fail?"</em></p>
-<p><strong>Risk if ignored</strong> — The classic AI-product failure: magical in the demo, untrustworthy,
-unobservable, and unaffordable in production.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>The support team wants an AI feature that drafts replies to tickets, and the demo is lovely (an
+invented proposal we'll put numbers on below). Before it goes on the roadmap, someone has to answer
+three questions the demo can't. What will it cost at real volume, how will you know it's working,
+and what happens when it's wrong? An AI feature is an ordinary distributed system with one unusual
+part wired in, a model that's slow, priced per token and sometimes confidently wrong. This lesson
+pulls the other eight together around that part. Those eight cover the request path, contracts,
+data, latency, reliability, debt, security and the cost curves.</p>
 <h2 id="the-anatomy-of-an-ai-feature">The anatomy of an AI feature</h2>
-<p>The model call is one box in a pipeline. The product lives in the boxes around it:</p>
+<p>The model call is one box in a pipeline, and the product lives mostly in the boxes around it.</p>
 <style>
 .dgm-ts{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -128,102 +117,168 @@ unobservable, and unaffordable in production.</p>
 </div>
 
 <ul>
-<li><strong>Guardrails (in)</strong> — Check and sanitize input. Block prompt injection and
-  out-of-scope requests before they reach the model.</li>
-<li><strong>Retrieval</strong> — Fetch the right context (documents, data) so the model answers from
-  <em>your</em> facts, not its memory. Quality here caps answer quality — see the AI
-  Engineering track's <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a>.</li>
-<li><strong>Prompt assembly</strong> — Combine instructions, context, and input within the model's
-  token limit. This is
+<li><strong>Guardrails</strong> check the input first and block prompt injection and out-of-scope requests before
+  they reach the model.</li>
+<li><strong>Retrieval</strong> fetches the right context, documents or data, so the model answers from <em>your</em>
+  facts rather than its memory. Retrieval quality puts a ceiling on answer quality, as the AI
+  engineering track's <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> lesson explains.</li>
+<li><strong>Prompt assembly</strong> combines instructions, context and the user's input within the model's
+  token limit, which is the work of
   <a href="../ai/00-foundations.html#context-engineering">context engineering</a>.</li>
-<li><strong>Model call</strong> — The probabilistic step: slow, per-token cost, non-deterministic.</li>
-<li><strong>Validate / parse</strong> — Check the output is well-formed and safe. Loop back to repair
-  if it isn't. Never trust raw model output downstream.</li>
-<li><strong>Tools / actions</strong> — The model triggers real operations, which must be
+<li><strong>The model call</strong> is the probabilistic step. It's slow, it costs money per token, and it won't
+  give the same answer every time.</li>
+<li><strong>Validation</strong> checks that the output is well-formed and safe, and loops back for a repair if it
+  isn't. Raw model output shouldn't flow downstream unchecked.</li>
+<li><strong>Tools and actions</strong> let the model trigger real operations, which need to be
   <a href="apis-and-contracts.html">idempotent and bounded</a>.</li>
-<li><strong>Observability + evals</strong> — Every step emits traces, tokens, cost, and latency, and
-  evals grade quality continuously. Without this, you are flying blind.</li>
+<li><strong>Observability and evals</strong> record traces, tokens, cost and latency at every step, and grade
+  quality continuously. Without them, you can't tell why anything changed.</li>
 </ul>
-<h2 id="the-four-technical-dimensions-ai-flavoured">The four technical dimensions, AI-flavoured</h2>
+<h2 id="the-earlier-lessons-with-a-model-in-them">The earlier lessons, with a model in them</h2>
 <ul>
-<li><strong>Latency &amp; cost</strong> — The model call costs seconds and per-token dollars, and it's
-  usually the dominant hop. Levers: <a href="latency-scale-performance.html">streaming</a> for
-  perceived speed, a smaller or quantized model, caching, and retrieving less. Cost
-  per call times volume is a unit-economics decision, not an afterthought.</li>
-<li><strong>Reliability</strong> — The model API rate-limits, times out, and returns bad answers with
-  a 200. You need the whole <a href="reliability-and-failure.html">reliability toolkit</a> <em>plus</em>
-  a plan for wrong-but-well-formed output: validation, "I don't know," and a non-AI
+<li><strong>Latency and cost.</strong> The model call is often the slowest hop and the priciest line. The levers
+  are <a href="latency-scale-performance.html">streaming</a> for perceived speed, a smaller model, caching and
+  retrieving less. Reasoning models add a hidden line, because thinking tokens are billed as output
+  tokens and add waiting time before the first visible word. Ask for the thinking-token share of
+  each call, and set the reasoning effort per task rather than leaving the default everywhere.</li>
+<li><strong>Reliability.</strong> The model API rate-limits, times out and returns wrong answers with a success
+  code. You need the whole <a href="reliability-and-failure.html">reliability toolkit</a>, plus a plan for
+  output that's well-formed but wrong, such as validation, an honest "I don't know" and a non-AI
   fallback.</li>
-<li><strong>Data</strong> — The feature is only as good as its retrieval corpus, its examples, and
-  its permission model.
-  <a href="data-and-the-data-model.html">Where the data lives and who can see it</a> is the
+<li><strong>Data.</strong> The feature is only as good as its retrieval corpus, its examples and its permission
+  model, so <a href="data-and-the-data-model.html">where the data lives and who can see it</a> is part of the
   product.</li>
-<li><strong>Debt</strong> — Prompt spaghetti, no evals, untracked model/prompt versions, and a
-  fragile data pipeline are the <a href="tech-debt-and-estimation.html">debt</a> unique to AI.
-  It's invisible until quality regresses and nobody can say why.</li>
+<li><strong>Security.</strong> Every input the model reads is an input surface, and every tool it holds is a
+  permission. The <a href="security-and-privacy.html">lethal-trifecta test</a> belongs in the design review.</li>
+<li><strong>Debt.</strong> Prompts nobody can safely edit, missing evals, untracked model and prompt versions and
+  a fragile pipeline are the <a href="tech-debt-and-estimation.html">debt</a> particular to AI. It stays
+  invisible until quality slips and nobody can say why.</li>
 </ul>
-<h2 id="measuring-is-it-working">Measuring "is it working?"</h2>
-<p>With deterministic software, correct is correct. With a model, quality is a distribution, so
-you have to measure it. An <strong>eval</strong> is a graded set of representative and adversarial cases
-the feature must pass, run continuously so regressions surface before users find them. Pair it
-with <strong>observability</strong> — traces of each step's tokens, cost, latency, and errors — so when
-quality drops you can see <em>which box</em> caused it. Together these are the AI Engineering track's
+<h2 id="measuring-whether-it-works">Measuring whether it works</h2>
+<p>With ordinary software, a correct result is correct every time. With a model, quality is a
+distribution, so you have to measure it. An <strong>eval</strong> is a graded set of typical and adversarial
+cases the feature must pass, run continuously so regressions surface before users find them. Pair
+it with <strong>observability</strong>, meaning traces of each step's tokens, cost, latency and errors, so that
+when quality drops you can see which box caused it. The AI engineering track's
 <a href="../ai/04-evals-observability.html#evals">evals</a> and
-<a href="../ai/04-evals-observability.html#observability">observability</a> lessons. For an AI feature
-they <em>are</em> its reliability.</p>
-<h2 id="scope-to-the-reliable-frontier">Scope to the reliable frontier</h2>
-<p>Model capability is <strong>jagged</strong> — brilliant at some tasks, unreliable at adjacent ones. The
-highest-leverage technical-product decision is <strong>scoping</strong>: point the model at the jobs it does
-reliably and inside your cost/latency budget, and use a deterministic path (or a human) for the
-jobs where a wrong answer is costly. Often the best AI product uses the model for the delightful
-20% and boring, correct machinery for the 80% that must not fail.</p>
-<h2 id="a-worked-pass-the-napkin-for-ai-answers-support-tickets">A worked pass: the napkin for "AI answers support tickets"</h2>
-<p>Before the roadmap, do the arithmetic. Proposal: draft answers for inbound support
-tickets. Volume: 60,000 tickets/month. Per ticket, the context is the ticket thread
-plus retrieved help-center passages — call it 4,000 input tokens at p50. But check p95
-too: long threads run 12,000, and cost scales with usage, so price the distribution,
-not the average. Output is about 500 tokens. At list prices for a mid-tier model,
-that's roughly a few cents per ticket — say $2–4k/month before caching. The system
-prompt and help-center boilerplate are identical across tickets, so prompt caching
-should cut real input cost hard. Verify the hit rate; don't assume it.</p>
-<p>Against what baseline? If a drafted answer saves an agent 2 minutes at a loaded
-$40/hour, that's about $1.33 saved per ticket used — but only for tickets where the
-draft is <em>accepted</em>. Now the number that rules them all: acceptance rate. At 70%
-acceptance the feature prints money. At 25% it's a cost line plus an annoyance. That's
-why the first build artifact isn't the prompt — it's the eval: 100 real tickets,
-graded drafts, a pass bar agreed with the support lead. The napkin tells you whether to
-start. The eval tells you whether to ship. Neither requires writing a line of code, and
-both are the PM's job.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<a href="../ai/04-evals-observability.html#observability">observability</a> lessons go deeper. For an AI
+feature, these two together are what reliability means.</p>
+<h2 id="scope-to-what-the-model-does-reliably">Scope to what the model does reliably</h2>
+<p>Model capability is uneven, strong on some tasks and unreliable on neighbouring ones, which
+<a href="../product-sense/product-sense-for-ai.html">product sense for AI</a> describes as the jagged frontier.
+That makes scoping a central technical-product decision. Point the model at the jobs it does
+reliably within your cost and latency budget. Use a deterministic path or a person for jobs where
+a wrong answer is expensive. In this lesson's judgment, many good AI products use the model
+for a small part of the experience, say a fifth, and plain, correct machinery for the rest. Treat
+that split as a way of thinking, not a measured ratio.</p>
+<h2 id="from-the-show-thinking-in-probabilities">From the show: thinking in probabilities</h2>
+<p>Jayesh Govindarajan describes the data science teams at Salesforce that he calls "eval native".</p>
+<blockquote>
+<p>"They look at a system probabilistically. They understand that it's not going to work all the time."
+— Jayesh Govindarajan, <a href="https://www.youtube.com/watch?v=_jBa_YEobGI"><em>What an AI-Native Product Team Actually Looks Like at Salesforce</em></a>, The Growth Podcast, around 17:56</p>
+</blockquote>
+<p>Jack Hirsch, Okta's vice president (VP) of product management and AI when the episode was
+recorded, draws the line on the other side, for work where a person needs to know exactly what
+will happen.</p>
+<blockquote>
+<p>"If you're a security professional, you want deterministic steps. to be taken in an incident. [...] You do not want to outsource that to a non-deterministic system."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 57:30</p>
+</blockquote>
+<p>Those two views make the scoping decision concrete. And when someone shows you an eval score that
+looks too good, Shreya Shankar's warning applies.</p>
+<blockquote>
+<p>"anytime you see a metric that is suspiciously too high, like I achieved 99% alignment or 95% or 100% or whatever, Immediate smell warning flags that something is off."
+— Shreya Shankar, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 35:15</p>
+</blockquote>
+<p>Her point is about leakage, where test cases have crept into what the system was tuned on. A
+near-perfect score is a reason to check the eval before you celebrate it.</p>
+<h2 id="worked-example-the-napkin-for-drafted-support-replies">Worked example: the napkin for drafted support replies</h2>
+<p>This example is invented. The volume, token counts, wage and times are assumptions, and only the
+model prices come from Anthropic's price list. Prices change often, so redo the sums with the
+current price sheet before you rely on them.</p>
+<p><strong>The cost side.</strong> Assume 60,000 tickets a month. Each ticket sends about 4,000 input tokens (the
+thread plus retrieved help-centre passages) at p50 and gets back about 500 output tokens. Claude
+Sonnet 5.5 costs $2 per million input tokens and $10 per million output tokens. So one ticket costs
+4,000 × $2 / 1,000,000 = $0.008 for input plus 500 × $10 / 1,000,000 = $0.005 for output. That's
+$0.013, or about 1.3 cents, a ticket. Across 60,000 tickets it's $780 a month before caching.</p>
+<p>Long threads matter too. Assume the p95 thread is 12,000 input tokens. Then the input share
+triples to $0.024, and that ticket costs $0.029. Price the distribution, not only the average.</p>
+<p>The model tier moves the answer more than the volume does. On Claude Fable 5.2, at $8 and $40, a
+ticket costs $0.032 + $0.020 = $0.052, which is $3,120 a month. On Claude Haiku 5.5, at $0.10 and
+$0.50 for prompts up to 100,000 tokens, it costs $0.0004 + $0.00025 = $0.00065, which is $39 a
+month. The system prompt and help-centre boilerplate repeat across tickets, so prompt caching
+should cut the input cost further, though you should measure the hit rate rather than assume it.</p>
+<p><strong>The value side.</strong> Assume an accepted draft saves an agent 2 minutes, at a loaded cost of $40 an
+hour, which is $40 × 2 / 60 ≈ $1.33 a ticket. A rejected draft isn't free, though. Assume the agent
+spends 1 minute reading it before writing their own reply, which costs $0.67. Call the acceptance
+rate <em>a</em>. Then the net value of each ticket on Sonnet 5.5 is as follows.</p>
+<blockquote>
+<p>net per ticket = 1.33 × <em>a</em> − 0.67 × (1 − <em>a</em>) − 0.013</p>
+</blockquote>
+<p>Setting that to zero gives 2.00 × <em>a</em> = 0.68, so the feature breaks even at an acceptance rate of
+about 34%. At 25% acceptance, each ticket loses about 0.33 − 0.50 − 0.013 = −$0.18, which is
+roughly −$11,000 a month across 60,000 tickets. At 70% it gains about 0.93 − 0.20 − 0.013 = $0.72 a
+ticket, or roughly $43,000 a month.</p>
+<p>Look at what drove that. The model cost is about a penny a ticket, while the acceptance rate swings
+the answer from a loss to a large gain. So the first thing to build isn't the prompt, it's the eval
+that measures acceptance. This lesson's suggestion is to start with about 100 real tickets, graded
+drafts and a pass bar agreed with the support lead. The right size depends on how varied your
+tickets are. The napkin tells you whether to start, and the eval tells you whether to ship.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Model-shaped thinking</strong> — Treating "the model" as the product and ignoring the
-  pipeline that makes it trustworthy.</li>
-<li><strong>No evals / no observability</strong> — You can't tell if the feature works or why it
-  regressed.</li>
-<li><strong>Unbounded cost/latency</strong> — A feature that's delightful at demo scale and
-  unaffordable or too slow in production.</li>
-<li><strong>Trusting raw output</strong> — No validation, so a malformed or wrong answer flows
-  straight to the user or an action.</li>
-<li><strong>Over-scoping</strong> — Pointing the model at jobs outside its reliable frontier, where
-  failure is costly and invisible.</li>
+<li><strong>Model-shaped thinking</strong> treats "the model" as the product and ignores the pipeline that makes
+  it trustworthy.</li>
+<li><strong>No evals and no observability</strong> leave you unable to tell whether the feature works, or why it
+  got worse.</li>
+<li><strong>Unbounded cost or latency</strong> makes a feature that's delightful in the demo too slow or too
+  expensive in production.</li>
+<li><strong>Trusting raw output</strong> lets a malformed or wrong answer flow straight to a user or an action.</li>
+<li><strong>Over-scoping</strong> points the model at jobs outside what it does reliably, where failure is costly
+  and hard to see.</li>
+<li><strong>Ignoring the cost of a wrong answer</strong> prices only the model call, while the time people spend
+  reading bad drafts decides whether the feature pays.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Can I draw the full pipeline around the model call, not just the call?</li>
-<li class="task todo">Do I know the cost and latency per call at expected volume?</li>
-<li class="task todo">Is there validation, a wrong-answer path, and a non-AI fallback?</li>
-<li class="task todo">Are evals and observability in place — can we tell if it works and why it broke?</li>
-<li class="task todo">Is the feature scoped to the model's reliable frontier, with the risky parts guarded?</li>
+<li class="task todo">Draw the full pipeline around the model call for one AI feature, not just the call.</li>
+<li class="task todo">Price one call at p50 and p95 on the current price sheet, and multiply by expected volume.</li>
+<li class="task todo">Write the value side of the napkin, including what a wrong answer costs, and find the
+      break-even quality bar.</li>
+<li class="task todo">Check there's validation, a wrong-answer path and a non-AI fallback.</li>
+<li class="task todo">Build the eval before the prompt, and agree its pass bar with the people who'll use the
+      output.</li>
+<li class="task todo">Decide which jobs the model does and which stay deterministic or human.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="how-systems-are-built.html">How systems are built</a></li>
-<li><a href="reliability-and-failure.html">Reliability &amp; failure</a></li>
-<li><a href="tech-debt-and-estimation.html">Tech debt &amp; estimation</a></li>
-<li><a href="recap.html">Recap &amp; real-world examples</a></li>
+<li><a href="how-systems-are-built.html">How systems are built</a>,
+  <a href="apis-and-contracts.html">APIs &amp; contracts</a>,
+  <a href="data-and-the-data-model.html">Data &amp; the data model</a>,
+  <a href="latency-scale-performance.html">Latency, scale &amp; performance</a>,
+  <a href="reliability-and-failure.html">Reliability &amp; failure</a>,
+  <a href="tech-debt-and-estimation.html">Tech debt &amp; estimation</a>,
+  <a href="security-and-privacy.html">Security &amp; privacy sense</a> and
+  <a href="economics-of-infrastructure.html">The economics of infrastructure</a>: the eight lessons this one
+  builds on.</li>
+<li><a href="../product-sense/product-sense-for-ai.html">Product sense for AI</a>: the jagged frontier and trust
+  design.</li>
+<li><a href="../evaluation-and-observability/why-eval-investment-is-the-job.html">Why eval investment is the job</a>
+  (evaluation and observability): the case for funding evals first.</li>
+<li><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a>:
+  eval-driven development and model upgrades.</li>
+<li><a href="recap.html">Recap &amp; real-world examples</a>.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/about-claude/pricing"><em>Pricing</em></a> (Claude Sonnet
+  5.5 at $2 and $10, Claude Fable 5.2 at $8 and $40, Claude Haiku 5.5 at $0.10 and $0.50 per
+  million input and output tokens for prompts up to 100,000 tokens) (as of 2026-12-06).</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"><em>Steering thinking</em></a>
+  (thinking tokens billed as output tokens, and effort as the control) (as of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="economics-of-infrastructure.html"><span class="lbl">← Previous</span><span class="ttl">The economics of infrastructure</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-anatomy-of-an-ai-feature">The anatomy of an AI feature</a><a class="h2" href="#the-four-technical-dimensions-ai-flavoured">The four technical dimensions, AI-flavoured</a><a class="h2" href="#measuring-is-it-working">Measuring &quot;is it working?&quot;</a><a class="h2" href="#scope-to-the-reliable-frontier">Scope to the reliable frontier</a><a class="h2" href="#a-worked-pass-the-napkin-for-ai-answers-support-tickets">A worked pass: the napkin for &quot;AI answers support tickets&quot;</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-anatomy-of-an-ai-feature">The anatomy of an AI feature</a><a class="h2" href="#the-earlier-lessons-with-a-model-in-them">The earlier lessons, with a model in them</a><a class="h2" href="#measuring-whether-it-works">Measuring whether it works</a><a class="h2" href="#scope-to-what-the-model-does-reliably">Scope to what the model does reliably</a><a class="h2" href="#from-the-show-thinking-in-probabilities">From the show: thinking in probabilities</a><a class="h2" href="#worked-example-the-napkin-for-drafted-support-replies">Worked example: the napkin for drafted support replies</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

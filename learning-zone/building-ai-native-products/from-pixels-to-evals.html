@@ -59,18 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 05</span>
     <h1>From pixels to evals</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>In an AI product, the screen and the model are linked. A change to the interface changes what users do, which changes what the model sees and how good the result is. A change to the model changes what the interface should show. You need a chain that connects <strong>pixels</strong> (what the user sees and does) to <strong>evals</strong> (measurements of model quality), so that each side can improve the other.</p>
-<p>Two kinds of measurement make the chain. <strong>Offline evals</strong> run the model on a fixed set of cases, and tell you quickly whether a change helped. <strong>Product signals</strong> come from real use: whether users accept, edit, regenerate or abandon. Classic A/B tests help, and they fall short alone. Output is probabilistic, so the same input can give different answers, and a small gain on a small test is hidden by noise. You need both kinds, and a habit of going from one to the other: this is <strong>hill climbing</strong>.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — Without evals, every change is an argument. With them, you can improve a product step by step, and you can tell a real gain from luck.</p>
-<p><strong>What it changes in your decisions</strong> — You design the interface to produce signals you can use. You fund the eval set as part of the feature. You decide with numbers that include their uncertainty.</p>
-<p><strong>Ask your team</strong> — <em>"Which user action tells us the model was right, which tells us it was wrong, and how do those show up in our eval set?"</em></p>
-<p><strong>Risk if ignored</strong> — A product that is "improved" for months with no proof, or that drifts worse while a dashboard says it is fine.</p>
-</blockquote>
-<h2 id="the-mental-model-two-loops-that-feed-each-other">The mental model: two loops that feed each other</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Picture this (an illustration, with made-up numbers). A designer moves the "regenerate" button from a menu to the main toolbar. A week later, regenerations are up by a third, and someone posts in the team channel that the new model is worse. Is it? Nobody can say, because the same chart would rise if the model got worse or if the button simply got easier to find. In an AI product, the screen and the model are tied together, and this lesson is about building the chain that lets you tell those two stories apart.</p>
+<h2 id="two-kinds-of-measurement-one-chain">Two kinds of measurement, one chain</h2>
+<p>A change to the interface changes what users do, which changes what the model sees and how good the result is. A change to the model changes what the interface should show. So you need a chain that connects pixels, meaning what the user sees and does, to evals, meaning measurements of model quality, so each side can improve the other.</p>
+<p>Two kinds of measurement make the chain. <strong>Offline evals</strong> run the system on a fixed set of cases and tell you quickly whether a change helped. <strong>Product signals</strong> come from real use, such as whether users accept, edit, regenerate or abandon. You need both, and a habit of moving between them, which the next lesson calls hill climbing.</p>
 <style>
 .dgm-pe{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -111,10 +106,9 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-pe-foot">Offline picks the change. The A/B test confirms it.</p>
 </div>
 
-<p>The fast loop runs offline, many times a day. The slow loop runs through real users, over days. Each cycle adds failures to the eval set, so the set keeps matching what users really do.</p>
-<h2 id="mechanics">Mechanics</h2>
-<h3 id="product-signals-are-weak-labels">Product signals are weak labels</h3>
-<p>A user's action says something about quality, with caution.</p>
+<p>Think of it as two loops that feed each other. The fast loop runs offline, many times a day. The slow loop runs through real users, over days, and each cycle adds new failures to the eval set so the set keeps matching what users actually do.</p>
+<h2 id="product-signals-are-weak-labels">Product signals are weak labels</h2>
+<p>A user's action says something about quality, though never as much as it seems to. Read the table below as clues and cautions rather than verdicts.</p>
 <table>
 <thead>
 <tr>
@@ -156,76 +150,93 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </tr>
 </tbody>
 </table>
-<p>Treat signals as clues. They point at cases to inspect, and they do not replace a rubric.</p>
-<h3 id="offline-evals">Offline evals</h3>
-<p>An eval is a set of inputs, a way to run the system and a way to score each output. Scoring can be exact match, a check rule, a human rating, or a model acting as judge. Start with the cheapest scoring that works, and check any model-judge against human ratings. <a href="../evaluation-and-observability/index.html">Evaluation and observability</a> covers the stack.</p>
-<h3 id="why-classic-ab-tests-fall-short">Why classic A/B tests fall short</h3>
-<p>An A/B test compares behaviour between two groups of users. It remains the best test of real value. For AI features it has limits.</p>
-<ul>
-<li><strong>Noise per case.</strong> The same input can give different outputs, so each result has variance.</li>
-<li><strong>Small effects.</strong> Prompt tweaks move quality by a few points, and a test needs many users to see that.</li>
-<li><strong>Slow.</strong> A test takes days or weeks, and you need many changes per day.</li>
-<li><strong>Hidden failures.</strong> Averages hide rare severe errors.</li>
-</ul>
-<p>An offline eval is fast and controlled, and it can miss what users really do. So use the eval to choose what to test, and the A/B test to confirm what ships.</p>
-<h3 id="noise-in-a-small-eval">Noise in a small eval</h3>
-<p>A pass rate on a small set has an error band. With 200 cases and a true pass rate of 80%, a rough 95% band is about plus or minus 5.5 points. A change from 80% to 82% on that set is inside the noise. To see small gains, use more cases, or run both versions on the same cases and compare the pairs.</p>
-<h3 id="pixels-in-the-loop">Pixels in the loop</h3>
-<p>Interface choices change the signals. A visible "regenerate" button makes regeneration easy, so a rise in regenerations may mean the button works, not that quality fell. An "edit" mode creates edit data. Design the screen so that the signals you need are easy to capture and hard to misread.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>Offline speed vs. real-world fit.</strong> Offline evals are fast and can drift from real use.</li>
-<li><strong>Human vs. model judging.</strong> Humans are slow and trusted. Model judges are fast and need checking.</li>
-<li><strong>Wide vs. deep sets.</strong> Wide sets catch variety. Deep sets on one failure catch regressions.</li>
-<li><strong>Signals vs. rubric.</strong> Signals show what users do. A rubric shows what you want.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>Metrics that move with the UI.</strong> A redesign changes the signal, not the quality.</li>
-<li><strong>Small-sample wins.</strong> Celebrating a 2-point gain on 100 cases.</li>
-<li><strong>A frozen eval set.</strong> The set no longer matches real use.</li>
-<li><strong>Teaching to the test.</strong> The prompt is tuned on the eval cases until the score means little.</li>
-<li><strong>Unchecked model judge.</strong> The judge prefers long answers.</li>
-<li><strong>Average-only reporting.</strong> A rare harmful failure is lost in the mean.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>The template is the <strong>signal-to-eval map</strong>. Fill it in for each user action in your feature.</p>
+<p>Signals point you at cases worth reading. They don't replace a rubric, because a rubric says what you want while a signal only says what users did.</p>
+<h2 id="offline-evals-and-the-judges-that-score-them">Offline evals and the judges that score them</h2>
+<p>An eval is a set of inputs, a way to run the system and a way to score each output. Scoring can be an exact match, a check rule, a human rating, or a model acting as a judge. Start with the cheapest scoring that works, and check any model judge against human ratings before you trust it.</p>
+<p>Judges have known biases. The paper behind MT-Bench, a multi-turn (MT) question set, names position bias, verbosity bias and self-enhancement bias, and it reports that strong judges agreed with human preferences over 80% of the time. That's useful, and it also means some judgements are wrong. So read the judge's grades on many cases, because that's how you tell a bad answer from a bad grader. <a href="../evaluation-and-observability/index.html">Evaluation and observability</a> covers the full stack.</p>
+<h2 id="online-evals-close-the-gap">Online evals close the gap</h2>
+<p>An offline set is a guess about what users will do, made before they do it. <strong>Online evals</strong> are the other half: scorers that run on live production logs, flagging outputs that look wrong as real traffic flows through. The low scorers are the cases you didn't think to write, so the habit is to pull them into the offline set each week. Over time, that keeps the offline score honest about the product people actually use.</p>
+<p>The gap between the two never fully closes. A change can lift the offline score and leave users no happier, because the set no longer describes their requests, or because the score measures something users don't care about. When offline and online numbers disagree, trust the disagreement as information and go read the cases behind it.</p>
+<h2 id="why-classic-ab-tests-fall-short-alone">Why classic A/B tests fall short alone</h2>
+<p>An A/B test compares behaviour between two groups of users. It measures what real people do, which an offline eval can't, so it stays the way to confirm what ships. For AI features it has limits, though. The same input can give different outputs, so every result carries noise. A prompt tweak often has a small effect, and a small effect needs a large sample of users to see. A test also takes days or weeks while you want to try several changes a day, and averages can hide a rare but severe error.</p>
+<p>The working split is to use the offline eval to choose what to test, and the A/B test to confirm what ships. The cost is running two systems of measurement and keeping them in step.</p>
+<h2 id="noise-in-a-small-eval">Noise in a small eval</h2>
+<p>A pass rate on a small set has an error band. With 200 cases and a true pass rate of 80%, a rough 95% band is about plus or minus 5.5 points. That comes from the normal approximation, 1.96 × √(0.8 × 0.2 ÷ 200) ≈ 0.055. So a change from 80% to 82% on that set sits inside the noise. To see small gains, use more cases, or run both versions on the same cases and compare them pair by pair. Evan Miller's paper on error bars argues that evaluations are experiments and should be reported that way.</p>
+<p>Agents add a second kind of noise, because one case can pass on one run and fail on the next. Anthropic's engineering team separates <strong>pass@k</strong>, the chance that at least one of k tries succeeds, from <strong>pass^k</strong>, the chance that all k succeed. With a 75% success rate per run, the chance of passing three runs in a row is 0.75³, about 42%. For a feature users rely on every day, pass^k is usually the more honest number.</p>
+<p>It also helps to split evals by job. <strong>Capability evals</strong> start at a low pass rate and show room to climb. <strong>Regression evals</strong> sit near 100% and catch backsliding. When a capability eval saturates, so that the system passes nearly everything it can, move it into the regression suite and make sure the new problems are hard enough to show progress.</p>
+<h2 id="pixels-in-the-loop">Pixels in the loop</h2>
+<p>Interface choices change the signals. A visible "regenerate" button makes regeneration easy, so a rise in regenerations may mean the button works rather than that quality fell. An "edit" mode creates edit data you didn't have before. Design the screen so that the signals you need are easy to capture and hard to misread, and when the screen changes, mark the date on every chart that depends on it.</p>
+<h2 id="from-the-show-offline-is-a-bet-on-online">From the show: offline is a bet on online</h2>
+<p>Daniel McKinnon, whom the episode introduces as having written evals for Gemini, Llama and Ray-Ban Meta, described the offline set as a bet that it predicts what users will feel, and he's candid that the bet doesn't always pay.</p>
+<blockquote>
+<p>"[...] performance on that offline eval set will reflect the satisfaction of the user in the online eval. This obviously doesn't always happen, but that's the idea."
+— Daniel McKinnon, <a href="https://www.youtube.com/watch?v=ztN6bE_FuQQ"><em>How to Build Frontier-Lab Quality Evals</em></a>, The Growth Podcast, around 04:26</p>
+</blockquote>
+<p>Ankur Goyal, whom the show introduces as the founder and CEO of Braintrust, a company that sells eval tooling, described the online half on the show: run the scorers on live logs, filter to the low scorers, and add them to the dataset.</p>
+<blockquote>
+<p>"It becomes a really good flywheel for you to find examples that are worth including in your offline eval."
+— Ankur Goyal, <a href="https://www.youtube.com/watch?v=71qvIkO9d_A"><em>Evals are the new PRD</em></a>, The Growth Podcast, around 46:20</p>
+</blockquote>
+<p>On judges, Hamel Husain frames the job as trust you earn by checking. Shreya Shankar adds why you can't simply keep doing it all by hand.</p>
+<blockquote>
+<p>"How do I make this judge a proxy of me? [...] And so the only way to do that is to check it."
+— Hamel Husain, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 18:20</p>
+<p>"Your vibe checks are very important, but they don't scale because they involve you, the human."
+— Shreya Shankar, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 07:47</p>
+</blockquote>
+<h2 id="worked-example-mossdraft-reads-its-own-signals">Worked example: Mossdraft reads its own signals</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. All numbers are made up for teaching.</em></p>
+<p>In the first week, 61% of drafts were sent with no edit, and the team was pleased. Then a reviewer read 40 of the no-edit drafts and found 6 with a wrong detail the agent hadn't noticed, so "no edit" partly meant "didn't look". The team added a rule to its signal-to-eval map, <em>no-edit sends are sampled weekly and read</em>, and those 6 cases went into the eval set labelled "wrong order detail".</p>
+<p>Heavy edits turned out to be more useful. The team read 30 and found 11 where the agent had replaced the whole opening, and the cause was tone, because drafts began too formally. That became a fix and a test case. The team also set up an online scorer that flags drafts quoting an order number not in the record, and its weekly flags go into the offline set.</p>
+<p>The team now tracks the offline pass rate daily and the real-world "light edit" rate weekly. A prompt change that lifted the offline rate from 80% to 82% on 200 cases was not treated as a win, because the noise band is about 5.5 points. They grew the set to 600 cases before comparing again, which narrows the band to about 3.2 points (1.96 × √(0.8 × 0.2 ÷ 600) ≈ 0.032). A 2-point gain still needs the paired comparison to be believed.</p>
+<h2 id="the-signal-to-eval-map">The signal-to-eval map</h2>
+<p>Fill this in for each user action in your feature. It forces you to say how each signal could fool you.</p>
 <pre><code class="language-text">User action:                       Where captured (event name):
 What it suggests (good / bad / unclear):
 How we confirm (sample and read n = ___ cases per week):
+Online scorer on live logs (if any):
 Goes into the eval set as:         input ___  expected ___  failure cause ___
 Chance this signal misleads (why):
 </code></pre>
-<h2 id="worked-example-relay-reads-its-own-signals">Worked example: Relay reads its own signals</h2>
-<p><em>Relay is invented. All numbers are made up for teaching.</em></p>
-<p>In the first week, 61% of drafts were sent with no edit. The team was pleased. Then a reviewer read 40 of the no-edit drafts and found 6 with a wrong detail that the agent had not noticed. So "no edit" was partly "did not look". The team added a rule to its signal-to-eval map: <em>no-edit sends are sampled weekly and read.</em> Those 6 cases went into the eval set, labelled "wrong order detail".</p>
-<p>Heavy edits were more useful. The team read 30 and found 11 where the agent replaced the whole opening. The cause was tone: drafts began too formally. That became a fix and a test case. The team now tracks the offline pass rate daily and the real-world "light edit" rate weekly. A prompt change that lifted the offline rate from 80% to 82% on 200 cases was <strong>not</strong> treated as a win, because the noise band is about 5.5 points. They added 400 cases before comparing again.</p>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Is every user action mapped to a signal, with a caution about its limits?</li>
-<li class="task todo">Is there an offline eval set that includes real failures?</li>
-<li class="task todo">Are no-edit and thumbs-up cases sampled and read, not trusted?</li>
-<li class="task todo">Is the noise band known for each comparison?</li>
-<li class="task todo">Is any model judge checked against human ratings?</li>
-<li class="task todo">Is the offline eval used to pick changes, and an A/B test used to confirm them?</li>
-<li class="task todo">Is the eval set refreshed from production failures?</li>
+<li><strong>Metrics that move with the UI.</strong> A redesign changes the signal, not the quality, and the team chases a problem that isn't there.</li>
+<li><strong>Small-sample wins.</strong> The team celebrates a 2-point gain on 100 cases, and it vanishes on the next run.</li>
+<li><strong>A frozen eval set.</strong> The set stops matching real use, so the offline score climbs while users drift away.</li>
+<li><strong>Teaching to the test.</strong> The prompt is tuned on the eval cases until the score means little.</li>
+<li><strong>An unchecked model judge.</strong> The judge prefers long answers, and the product gets wordier every week.</li>
+<li><strong>Average-only reporting.</strong> A rare harmful failure disappears into the mean.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Map every user action to a signal, with a note on how it can mislead.</li>
+<li class="task todo">Build an offline eval set that includes real failures, not only written examples.</li>
+<li class="task todo">Sample and read no-edit and thumbs-up cases instead of trusting them.</li>
+<li class="task todo">Add at least one online scorer on live logs, and feed its flags into the offline set.</li>
+<li class="task todo">Know the noise band for each comparison, and use paired comparisons for small gains.</li>
+<li class="task todo">Check any model judge against human ratings before relying on it.</li>
+<li class="task todo">Use the offline eval to pick changes, and an A/B test to confirm them.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="hill-climbing-in-practice.html">Practice: hill climbing</a> — the working loop.</li>
-<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a> — where the first examples come from.</li>
-<li><a href="../evaluation-and-observability/why-eval-investment-is-the-job.html">Why eval investment is the job</a> — the case for evals.</li>
-<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a> — the engineering view.</li>
-<li><a href="../technical-product-management/metrics-and-experimentation.html">Metrics and experimentation</a> — classic A/B testing.</li>
+<li><a href="hill-climbing-in-practice.html">Practice: hill climbing</a> is the working loop.</li>
+<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a> is where the first examples come from.</li>
+<li><a href="../evaluation-and-observability/why-eval-investment-is-the-job.html">Why eval investment is the job</a> makes the case for evals.</li>
+<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a> covers the build order, who owns pass or fail, and how far to trust a model judge.</li>
+<li><a href="../technical-product-management/metrics-and-experimentation.html">Metrics and experimentation</a> covers classic A/B testing.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Hamel Husain, writing on evals for LLM products (hamel.dev): the practice of reading failures and building evals from them. Not re-opened.</li>
-<li>The 95% band is the normal approximation: 1.96 × √(0.8 × 0.2 ÷ 200) ≈ 5.5 points. It is a rough guide.</li>
-<li>Relay and its numbers are invented for teaching. This track's fact-check is pending.</li>
+<li>Hamel Husain and Shreya Shankar, <a href="https://hamel.dev/blog/posts/evals-faq/"><em>AI Evals: Everything You Need to Know</em></a>, as of 2026-12-08: reading traces and building evals from failures, and validating a model judge against human labels.</li>
+<li>Lianmin Zheng and others, <a href="https://arxiv.org/abs/2306.05685"><em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em></a>, 2023, abstract as of 2026-12-08: position, verbosity and self-enhancement biases, and over 80% agreement with human preferences for strong judges.</li>
+<li>Evan Miller, <a href="https://arxiv.org/abs/2411.00640"><em>Adding Error Bars to Evals</em></a>, 2024, abstract as of 2026-12-08: evaluations are experiments. The abstract does not name paired comparisons, so the lesson cites it only for that framing.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, 9 January 2026, as of 2026-12-08: pass@k and pass^k, the 0.75³ ≈ 42% example, capability versus regression evals, saturation, and production monitoring after launch.</li>
+<li>The 95% bands are the normal approximation, 1.96 × √(p × (1 − p) ÷ n), and are a rough guide.</li>
+<li>Mossdraft and its numbers are invented for teaching.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="model-intuition-practice.html"><span class="lbl">← Previous</span><span class="ttl">Practice: probing and choosing models</span></a><a class="navcard next" href="hill-climbing-in-practice.html"><span class="lbl">→ Next</span><span class="ttl">Practice: hill climbing</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-two-loops-that-feed-each-other">The mental model: two loops that feed each other</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#product-signals-are-weak-labels">Product signals are weak labels</a><a class="h3" href="#offline-evals">Offline evals</a><a class="h3" href="#why-classic-ab-tests-fall-short">Why classic A/B tests fall short</a><a class="h3" href="#noise-in-a-small-eval">Noise in a small eval</a><a class="h3" href="#pixels-in-the-loop">Pixels in the loop</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-relay-reads-its-own-signals">Worked example: Relay reads its own signals</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#two-kinds-of-measurement-one-chain">Two kinds of measurement, one chain</a><a class="h2" href="#product-signals-are-weak-labels">Product signals are weak labels</a><a class="h2" href="#offline-evals-and-the-judges-that-score-them">Offline evals and the judges that score them</a><a class="h2" href="#online-evals-close-the-gap">Online evals close the gap</a><a class="h2" href="#why-classic-ab-tests-fall-short-alone">Why classic A/B tests fall short alone</a><a class="h2" href="#noise-in-a-small-eval">Noise in a small eval</a><a class="h2" href="#pixels-in-the-loop">Pixels in the loop</a><a class="h2" href="#from-the-show-offline-is-a-bet-on-online">From the show: offline is a bet on online</a><a class="h2" href="#worked-example-mossdraft-reads-its-own-signals">Worked example: Mossdraft reads its own signals</a><a class="h2" href="#the-signal-to-eval-map">The signal-to-eval map</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

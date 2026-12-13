@@ -59,34 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 07</span>
     <h1>Prompting vs. RAG vs. fine-tuning</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>You now know the pieces: tokens, the context window, the jagged frontier, prompting, and
-sampling. This closing lesson answers the question they all lead to — when a model doesn't
-do what you need, which lever do you actually pull? There is a real order, cheapest and
-fastest first. Try <strong>a better prompt</strong> before anything else — more specific instructions,
-better examples, reasoning steps — because it costs nothing but time and ships in minutes.
-If the gap is about <strong>facts</strong> the model doesn't have — private, current, or too large to
-paste into a prompt — reach for <strong>retrieval</strong>, not fine-tuning, because facts baked into a
-model go stale and can't be cited. If the gap is about <strong>behavior</strong> — a tone, a format, a
-narrow skill the prompt can't reliably produce even after real effort — consider
-<strong>fine-tuning</strong>, which is slower and costlier than the first two options and should be the
-last one you try, not the first. This lesson is intentionally short. The full depth of each
-comparison already lives in three places this module points you to, and repeating it here
-would only get in the way of the one thing worth adding: the order to try them in.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — Teams reach for fine-tuning far more often than the problem actually
-calls for it, because it feels like the "serious" engineering answer. In most cases, a
-better prompt or a retrieval step solves the same problem faster and cheaper.</p>
-<p><strong>What it changes in your decisions</strong> — Before approving a fine-tuning project, you ask
-whether a genuinely well-tested prompt, or a retrieval step, was tried first and found
-insufficient — not assumed insufficient.</p>
-<p><strong>Ask yourself</strong> — <em>"Have we actually tried the cheap lever hard, or did we skip straight
-to the expensive one because it felt more serious?"</em></p>
-<p><strong>Risk if ignored</strong> — A team spends weeks and a real budget fine-tuning a model to fix a
-problem a rewritten prompt would have solved in an afternoon.</p>
-</blockquote>
-<h2 id="the-mental-model-three-levers-three-different-costs">The mental model: three levers, three different costs</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>An engineer brings you a proposal: fine-tune a model on the company's HR handbook so the internal assistant "just knows" the policies. It sounds serious and thorough, and it comes with a training budget and a six-week timeline. Before you approve it, ask two questions. What, exactly, is the model getting wrong today? And has anyone tried the cheaper fixes properly?</p>
+<p>You now know the pieces: tokens, the context window, the jagged frontier, prompting and sampling. This closing lesson answers the question they lead to. When a model doesn't do what you need, which lever do you pull first? The full depth of each option lives in other lessons, linked below. What this lesson adds is the order to try them in, and a way to tell which kind of gap you have.</p>
+<h2 id="three-levers-three-different-costs">Three levers, three different costs</h2>
+<p>A better prompt costs time and ships in minutes. Retrieval, also called <strong>RAG</strong> (retrieval-augmented generation), fetches the relevant facts at request time and puts them in the prompt. It takes real engineering, but it keeps facts current without touching the model. <strong>Fine-tuning</strong> retrains a model on your examples; it takes the longest, costs the most, and leaves you with a model version you now have to manage. That gives a default order: prompt, then retrieval, then fine-tuning.</p>
 <style>
 .dgm-lv{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -134,7 +113,7 @@ problem a rewritten prompt would have solved in an afternoon.</p>
   <div class="dgm-lv-q">Q1 · Have we tried a genuinely specific, well-tested prompt?</div>
   <div class="dgm-lv-loop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 019-9 9 9 0 016.4 2.6L21 8M21 3v5h-5"/></svg>
-    <span><strong>Not yet →</strong> try prompting first — minutes to try, free to iterate, loop back and re-check.</span>
+    <span><strong>Not yet →</strong> try prompting first — quick to try, cheap to iterate, loop back and re-check.</span>
   </div>
 
   <div class="dgm-lv-q2">Q2 · yes, gap remains — is it about facts the model doesn't have?</div>
@@ -144,82 +123,95 @@ problem a rewritten prompt would have solved in an afternoon.</p>
       <span class="dgm-lv-tag">Yes — facts</span>
       <svg class="dgm-lv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
       <h6>Reach for retrieval</h6>
-      <p>Hours to days · keeps facts current and citable</p>
+      <p>Slower to build · keeps facts current and citable</p>
     </div>
     <div class="dgm-lv-lever tune">
       <span class="dgm-lv-tag">No — behavior</span>
       <svg class="dgm-lv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3l3 3-9 9-4 1 1-4z"/></svg>
       <h6>Consider fine-tuning</h6>
-      <p>Days to weeks · most expensive, least reversible</p>
+      <p>Slowest to build · most expensive, least reversible</p>
     </div>
   </div>
 </div>
 
-<h2 id="why-this-order-specifically">Why this order, specifically</h2>
-<p>Each step up this ladder costs more and locks in more. A prompt change ships in minutes and
-costs nothing to reverse if it doesn't help. A retrieval step takes real engineering — the
-pipeline covered in the <a href="../rag-vector-databases/index.html">RAG &amp; vector databases module</a>
-— but it keeps facts current without touching the model itself, and it can be turned off or
-adjusted without retraining anything. Fine-tuning takes the longest, costs the most, and
-produces a model version you now have to manage, evaluate, and potentially retrain again
-when your needs shift. Trying them in this order means you only pay for the more expensive,
-less reversible option when the cheaper ones have genuinely been tried and have genuinely
-fallen short — not skipped because they felt too simple to be the "real" answer.</p>
-<h2 id="the-one-question-that-routes-you-correctly">The one question that routes you correctly</h2>
-<p>Ask what kind of gap you actually have. <strong>"The model doesn't know something"</strong> is a facts
-problem — reach for retrieval. <strong>"The model knows the right facts but writes them in the
-wrong voice, format, or style"</strong> is a behavior problem — fine-tuning is a legitimate
-candidate, once prompting alone has been genuinely tested and found short. <strong>"The model
-does fine most of the time but occasionally misses"</strong> is often still a prompting problem —
-more specific instructions or better examples close more of that gap than teams expect
-before trying it seriously.</p>
-<h2 id="where-the-full-depth-lives">Where the full depth lives</h2>
-<p>This lesson deliberately stays at the decision layer. Three lessons elsewhere in this
-curriculum go deep on the mechanics behind each comparison, and are worth reading in full
-before committing real budget to fine-tuning or a large retrieval build:</p>
+<h2 id="why-this-order">Why this order</h2>
+<p>Each step up the ladder costs more and locks in more. A prompt change costs nothing to undo if it doesn't help. A retrieval pipeline, covered in the <a href="../rag-vector-databases/index.html">RAG &amp; vector databases module</a>, can be adjusted or turned off without retraining anything. A fine-tuned model has to be evaluated, hosted and possibly retrained again when your needs or the base model change. Trying the levers in order means you pay for the expensive one only when the cheap ones were really tried and fell short. Too often they're skipped because they felt too simple.</p>
+<h2 id="the-one-question-that-routes-you">The one question that routes you</h2>
+<p>Ask what kind of gap you have. If the model doesn't know something, such as a private policy or this week's prices, that's a <strong>facts</strong> problem, and retrieval is the usual answer. If the model has the right facts but writes them in the wrong voice, format or style, that's a <strong>behaviour</strong> problem. Fine-tuning becomes a fair candidate there, once prompting has been tested properly. If the model does fine most of the time but occasionally misses, it's often still a prompting problem. More specific instructions or better examples close more of that gap than teams expect.</p>
+<p>The HR handbook is a facts problem. Policies change, employees need to see where an answer came from, and a fine-tuned model can't cite a page or forget last year's rule. That points away from the six-week proposal.</p>
+<h2 id="a-fourth-option-for-small-stable-knowledge-a-cached-long-prompt">A fourth option for small, stable knowledge: a cached long prompt</h2>
+<p>If the facts are few and change rarely, you may not need retrieval at all. Current Claude models accept up to 1M tokens, and <strong>prompt caching</strong> bills a repeated prefix at a fraction of the base price. The rate is a tenth on most Claude models, 5 percent on Opus 5.5 and Sonnet 5.5, and 2.5 percent on Fable 5.2. A handbook of a few hundred thousand tokens can sit in a cached prompt.</p>
+<p>The catch is quality, because accuracy can fall as the input grows (see <a href="the-context-window.html">The context window</a>). A cache entry also lasts five minutes or an hour, so the saving needs steady traffic. Test it against retrieval on your own questions. The <a href="../rag-vector-databases/rag-vs-long-context-vs-finetuning.html">RAG vs. long-context comparison</a> goes deeper.</p>
+<h2 id="worked-example-the-handbook-in-a-cached-prompt">Worked example: the handbook in a cached prompt</h2>
+<p><em>An invented example. The handbook size, question volume and number of cache writes are assumed. The prices are Anthropic's list prices for Sonnet 5.5 as of December 2026. Only the handbook's input cost is counted.</em></p>
+<p>Say the HR handbook is 300,000 tokens and the assistant answers 10,000 questions a month on Sonnet 5.5.</p>
+<ol>
+<li><strong>No caching.</strong> Each question resends the handbook at $2 per million input tokens: 0.3 × $2 = <strong>$0.60</strong> a question, or 10,000 × $0.60 = <strong>$6,000</strong> a month.</li>
+<li><strong>A cache read.</strong> When the handbook is already cached, it's billed at $0.10 per million: 0.3 × $0.10 = <strong>$0.03</strong> a question.</li>
+<li><strong>A cache write.</strong> Writing it to the 5-minute cache costs $2.50 per million: 0.3 × $2.50 = <strong>$0.75</strong>, a little more than an uncached call.</li>
+<li><strong>The month.</strong> Questions come in bursts, so assume the cache expires and is rewritten 300 times. That's 300 × $0.75 = $225 for writes, plus 9,700 × $0.03 = $291 for reads, so <strong>$516</strong> a month.</li>
+</ol>
+<p>That's less than a tenth of the uncached cost, with no retrieval pipeline to build. It's still not free of tradeoffs. Every question now carries 300,000 tokens through the model, which affects latency and, by the context-rot research, maybe accuracy. And if the handbook grows to several million tokens, it won't fit at all, and retrieval comes back into the picture. The cheapest test is to run your real questions both ways and compare the answers.</p>
+<h2 id="from-the-show-the-order-and-where-people-disagree">From the show: the order, and where people disagree</h2>
+<p>Jyothi Nookula, a former AI PM at Netflix, Amazon and Meta, gives the same ladder in her fundamentals episode.</p>
+<blockquote>
+<p>"A practical hierarchy that I recommend is before you go and start with fine tuning is to first start with prompt optimizations to see if you can get better results."
+— Jyothi Nookula, <a href="https://www.youtube.com/watch?v=RlsOGvrpEsw"><em>AI PM at Netflix, Amazon and Meta - Here's How to Become an AI PM (Fundamentals + Job Search)</em></a>, The Growth Podcast, around 51:55</p>
+</blockquote>
+<p>Shreya Shankar names a cost of fine-tuning that teams tend to discover late. You have to keep retraining as you get new data and learn more about what your customers want, and then there's the base model.</p>
+<blockquote>
+<p>"They don't just automatically update if the base model updates."
+— Shreya Shankar, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM’s Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 49:30</p>
+</blockquote>
+<p>Pawel Huryn pushes back on treating RAG and fine-tuning as rivals at all. In his view, retrieval is the default when answers must be based on documents or quote them, and you can add fine-tuning on top for other reasons.</p>
+<blockquote>
+<p>"Those are two different use cases and there is no contradiction between them."
+— Pawel Huryn, <a href="https://www.youtube.com/watch?v=IfW1FMDkw4k"><em>Complete Course: AI Product Management</em></a>, The Growth Podcast, around 31:44</p>
+</blockquote>
+<p>Huryn's point sharpens the routing question rather than replacing it. The ladder tells you what to try first for one gap. A mature product can have two gaps at once, a facts gap that retrieval fixes and a behaviour gap that fine-tuning fixes. Then you use both, and you accept the extra cost of managing a fine-tuned model alongside a retrieval pipeline. These are the guests' views, not findings.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><a href="../ai/06-strategy-tradeoffs.html#finetune-vs-icl-vs-rag">Fine-tuning vs. ICL vs. RAG vs. distillation</a>
-  — the engineering-depth comparison of all four approaches, including distillation for
-  high-volume narrow tasks.</li>
-<li><a href="../rag-vector-databases/rag-vs-long-context-vs-finetuning.html">RAG vs. long-context vs. fine-tuning</a>
-  — the same decision from the retrieval side, including when a large context window is
-  the simpler answer.</li>
-<li><a href="../generative-ai/build-buy-or-fine-tune.html">Build, buy, or fine-tune</a> — the same choice
-  at the level of an entire product, rather than a single feature.</li>
+<li><strong>Skipping straight to fine-tuning:</strong> it's treated as the serious default answer, with no well-tested attempt at prompting first.</li>
+<li><strong>Fine-tuning to fix a facts problem:</strong> a knowledge base is baked into a model's weights when retrieval would keep the same facts current and citable.</li>
+<li><strong>Giving up on prompting too early:</strong> one vague prompt fails, and the team moves to a costlier lever without testing a specific one.</li>
+<li><strong>Treating RAG and fine-tuning as either-or:</strong> a product with both a facts gap and a behaviour gap picks one lever and lives with the other gap.</li>
+<li><strong>Never revisiting the choice:</strong> the pipeline or fine-tune is built once, and nobody checks whether a newer base model now closes the gap with prompting alone.</li>
 </ul>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li><strong>Skipping straight to fine-tuning</strong> — treating it as the serious, default engineering
-  answer, without a genuine, well-tested attempt at prompting first.</li>
-<li><strong>Fine-tuning to fix a facts problem</strong> — baking a knowledge base into a model's weights
-  when retrieval would keep the same facts current and citable, for less effort.</li>
-<li><strong>Giving up on prompting too early</strong> — trying one vague version of a prompt, calling it
-  insufficient, and moving to a more expensive lever without testing a genuinely specific
-  version first.</li>
-<li><strong>No plan to revisit the choice</strong> — fine-tuning or building a retrieval pipeline once and
-  never re-checking whether a newer, more capable base model would now close the gap with
-  prompting alone.</li>
-</ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
-<ul>
-<li class="task todo">Before approving fine-tuning, can we point to a specific, well-tested prompt attempt
-      that still fell short?</li>
-<li class="task todo">Is the actual gap about facts the model lacks, or about behavior and format it can't
-      reliably produce?</li>
-<li class="task todo">Have we read the deeper comparison lessons this one points to, before committing
-      budget to the more expensive option?</li>
-<li class="task todo">Do we revisit this choice periodically, rather than treating it as decided forever?</li>
+<li class="task todo">For any fine-tuning proposal, ask to see the best prompt attempt and its scores on a held-out set.</li>
+<li class="task todo">Write one sentence naming the gap: facts, behaviour or occasional misses.</li>
+<li class="task todo">For small, stable knowledge, price a cached long prompt against retrieval, and test both on real questions.</li>
+<li class="task todo">If you fine-tune, budget for retraining when the data changes and for retesting when the base model updates.</li>
+<li class="task todo">Put a date on the calendar to revisit the choice after the next major model release.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
+<p>These lessons go deep on the mechanics behind each comparison. Read them before committing real budget to fine-tuning or a large retrieval build.</p>
 <ul>
-<li><a href="prompting-and-in-context-learning.html">Prompting &amp; in-context learning</a> — the first,
-  cheapest lever, in full.</li>
-<li><a href="../rag-vector-databases/why-rag.html">Why RAG?</a> — the second lever, for facts problems.</li>
-<li><a href="../generative-ai/build-buy-or-fine-tune.html">Build, buy, or fine-tune</a> — the same
-  decision, one altitude higher.</li>
+<li><a href="../ai/06-strategy-tradeoffs.html#finetune-vs-icl-vs-rag">Fine-tuning vs. ICL vs. RAG vs. distillation</a>: the engineering-depth comparison, including distillation for high-volume narrow tasks.</li>
+<li><a href="../rag-vector-databases/rag-vs-long-context-vs-finetuning.html">RAG vs. long context vs. fine-tuning</a>: the same decision from the retrieval side.</li>
+<li><a href="../fine-tuning/deciding-costing-and-checking-a-fine-tune.html">Deciding, costing and checking a fine-tune</a> in the Fine-tuning track: what a fine-tune really costs and how to check it worked.</li>
+<li><a href="../generative-ai/build-buy-or-fine-tune.html">Build, buy, or fine-tune</a>: the same choice at the level of a whole product.</li>
+<li><a href="prompting-and-in-context-learning.html">Prompting &amp; in-context learning</a>: the first and cheapest lever, in full.</li>
+<li><a href="../rag-vector-databases/why-rag.html">Why RAG?</a>: the second lever, for facts problems.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, Claude documentation,
+  <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>: Sonnet 5.5 at $2 per million
+  input tokens, $2.50 for 5-minute cache writes and $0.10 for cache hits; cache-hit multipliers by
+  model (0.1x most, 0.05x Opus 5.5 and Sonnet 5.5, 0.025x Fable 5.2); 5-minute and 1-hour cache
+  durations; the full 1M window at standard pricing on Claude 4.6 and later models except Haiku 5.5.
+  As of 2026-12-12.</li>
+<li>Anthropic, Claude documentation,
+  <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a>:
+  context rot; cached prefixes still occupy the window. As of 2026-12-12.</li>
+<li>The HR handbook, its size, the question volume and the number of cache writes are invented for
+  the worked example.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="choosing-a-model.html"><span class="lbl">← Previous</span><span class="ttl">Choosing a model</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-three-levers-three-different-costs">The mental model: three levers, three different costs</a><a class="h2" href="#why-this-order-specifically">Why this order, specifically</a><a class="h2" href="#the-one-question-that-routes-you-correctly">The one question that routes you correctly</a><a class="h2" href="#where-the-full-depth-lives">Where the full depth lives</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#three-levers-three-different-costs">Three levers, three different costs</a><a class="h2" href="#why-this-order">Why this order</a><a class="h2" href="#the-one-question-that-routes-you">The one question that routes you</a><a class="h2" href="#a-fourth-option-for-small-stable-knowledge-a-cached-long-prompt">A fourth option for small, stable knowledge: a cached long prompt</a><a class="h2" href="#worked-example-the-handbook-in-a-cached-prompt">Worked example: the handbook in a cached prompt</a><a class="h2" href="#from-the-show-the-order-and-where-people-disagree">From the show: the order, and where people disagree</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

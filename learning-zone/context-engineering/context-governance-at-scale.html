@@ -59,31 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 05</span>
     <h1>Context governance at scale</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>One AI feature's context pipeline is a product-design problem. Twenty AI features'
-context pipelines, sharing policies, retrieval corpora, and memory stores across teams,
-is a governance problem — and it fails in ways a single-feature review never catches.
-The same refund policy gets encoded three different ways in three different prompts. A
-retrieval corpus gets updated for one feature and silently goes stale for another that
-shares it. Nobody can answer, after an incident, exactly what a specific model call saw
-six weeks ago. <strong>Context governance</strong> is the organizational layer that keeps context
-consistent and auditable <em>across</em> features, not just correct <em>within</em> one.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — At small scale, context problems are a support ticket. At
-multi-team scale, an inconsistent or stale shared context source is a compliance
-exposure, a legal discovery problem, or a customer-facing contradiction between two
-different AI features.</p>
-<p><strong>What it changes in your decisions</strong> — You treat shared context sources — policy
-documents, retrieval corpora, org-level memory — as owned, versioned assets with a
-single source of truth, the same way you'd govern a shared database, instead of letting
-each feature team maintain its own copy.</p>
-<p><strong>Ask yourself</strong> — <em>"If two of our AI features gave a customer contradictory answers
-about the same policy today, could we find out why within an hour?"</em></p>
-<p><strong>Risk if ignored</strong> — Every team's AI feature quietly drifts from every other team's,
-until a customer notices the contradiction before anyone internally does.</p>
-</blockquote>
-<h2 id="the-mental-model-one-source-many-consumers">The mental model: one source, many consumers</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>A customer asks your web assistant about refunds and gets one answer. They ask the in-app helper the same question and get a different one. Both features belong to your company, and both read the refund policy. One team updated its copy in January, and the other never heard about the change. Could you find out why within an hour?</p>
+<p>One AI feature's context is a design problem. Twenty features sharing policies, retrieval corpora and memory stores across teams is a governance problem, and it fails in ways a single-feature review never catches. The same refund rule ends up encoded three ways in three prompts. A corpus updated for one feature goes stale for another that shares it. After an incident, nobody can say what a specific model call saw six weeks ago. <strong>Context governance</strong> is the organisational layer that keeps shared context consistent and traceable across features.</p>
+<h2 id="one-source-many-consumers">One source, many consumers</h2>
 <style>
 .dgm-gv{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -127,85 +108,113 @@ until a customer notices the contradiction before anyone internally does.</p>
   <div class="dgm-gv-q">…who re-syncs each of the three features above — and how do we know when they haven't?</div>
 </div>
 
-<p>The failure isn't the source going stale — sources always eventually change. It's that
-each consumer copied the source at a different point in time, with no mechanism telling
-them a newer version exists. Governance is the answer to "who re-syncs, and how do we
-know when they haven't?"</p>
-<h2 id="what-this-covers-and-what-it-deliberately-doesnt">What this covers, and what it deliberately doesn't</h2>
-<p>This lesson is scoped to <strong>shared context sources across features and teams</strong>: policy
-documents, retrieval corpora, and org-level memory stores that more than one AI feature
-draws from. Two adjacent governance questions already have dedicated, deeper treatments
-elsewhere, and this lesson spokes out to them rather than restating them:
-<strong>user-facing memory trust</strong> — staleness, leakage, and the right to be forgotten for an
-individual user's data — is covered in
-<a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a>.
-<strong>Knowledge-asset governance</strong> — provenance, permissions, and quality metrics for a
-structured knowledge graph specifically — is covered in
-<a href="../knowledge-graphs/governance-quality-and-trust.html">Governance, quality &amp; trust</a>.</p>
-<h2 id="the-three-governance-moves-that-actually-scale">The three governance moves that actually scale</h2>
+<p>Sources always change eventually, so a source changing is not the failure. The failure is that each consumer copied it at a different time, and nothing tells them a newer version exists. Governance answers two questions: who re-syncs, and how do you know when they haven't?</p>
+<p>This lesson covers shared sources that more than one feature draws on. Two neighbouring questions have their own lessons. Trust in an individual user's memory, including staleness, leakage and the right to be forgotten, is in <a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a>. Provenance and quality for a structured knowledge graph are in <a href="../knowledge-graphs/governance-quality-and-trust.html">Governance, quality &amp; trust</a>.</p>
+<h2 id="three-moves-that-scale">Three moves that scale</h2>
 <ul>
-<li><strong>A single source of truth, versioned.</strong> Every shared policy or corpus lives in one
-  place with a version and a changelog, not copy-pasted into each feature's prompt. A
-  policy change becomes one edit, not a hunt across every team's codebase.</li>
-<li><strong>A registry of consumers.</strong> For every shared source, know which features read from
-  it. Without this, "we updated the refund policy" can't be followed by "so we notified
-  the three features that use it" — because nobody knows there are three.</li>
-<li><strong>A staleness SLA.</strong> Decide, per source, how old is too old — a policy doc reviewed
-  quarterly, a retrieval corpus refreshed daily — and alert when a consumer falls behind
-  its source's SLA, not just when the source itself goes untouched.</li>
+<li><strong>One source of truth, versioned:</strong> Each shared policy or corpus lives in one place, with a version and a changelog, rather than being pasted into each feature's prompt. A policy change becomes one edit instead of a hunt across every team's code.</li>
+<li><strong>A registry of consumers:</strong> For each shared source, you know which features read it. Without the list, "we updated the refund policy" can't be followed by "so we told the three features that use it", because nobody knows there are three.</li>
+<li><strong>A staleness rule:</strong> Decide, per source, how old is too old: a policy doc reviewed quarterly, say, or a corpus refreshed daily. Then alert when a consumer falls behind, as well as when the source itself goes untouched.</li>
 </ul>
+<h2 id="a-repo-as-the-teams-memory">A repo as the team's memory</h2>
+<p>Some teams now apply these three moves to the context they give their own AI assistants, and they do it with an ordinary shared code repository. The idea comes up on The Growth Podcast more than once.</p>
+<p>Hannah Stulberg, whom the episode title introduces as a PM at DoorDash, walks through her team's repository in <a href="https://www.youtube.com/watch?v=0UArKLQ6bXA"><em>How to build a Team OS in Claude Code</em></a>. Around 05:58 she argues that the top-level instruction file should stay very lean, because it loads in every session, while each folder carries its own small file that loads only when the work reaches that folder. Around 10:38 her test for what belongs in such a file is whether it's needed in most sessions. Around 21:28 she describes one person owning one area: the data scientist she works with owns the analytics folder. Jiaona Zhang, whom her episode title introduces as CPO at Laurel, shows a larger version in <a href="https://www.youtube.com/watch?v=qsDX0PMKcaE"><em>How to Build a Company OS in Claude Code</em></a>: around 02:04, a company-wide repository with a folder for each function, from customer success to legal. Both are described here rather than quoted.</p>
+<p>At Together AI the same question came up as a design choice for the whole team.</p>
+<blockquote>
+<p>"That led us to a bunch of decisions about what we wanted to do centrally and what we wanted to leave people to be free to do individually."
+— Charles Zedlewski, <a href="https://www.youtube.com/watch?v=8TgxUPSuvNQ"><em>Inside the AI Stack of an $8.3B AI Company's Product Team | Together AI</em></a>, The Growth Podcast, around 03:15</p>
+</blockquote>
+<p>When the host asks who keeps the shared context current, Necoline Hubner, who says on the episode that she's a product manager at Together, answers by area.</p>
+<blockquote>
+<p>"I think for the areas that, you know, the sandboxes or the customer intelligence that I own, it would be my responsibility."
+— Necoline Hubner, <a href="https://www.youtube.com/watch?v=8TgxUPSuvNQ"><em>Inside the AI Stack of an $8.3B AI Company's Product Team | Together AI</em></a>, The Growth Podcast, around 09:23</p>
+</blockquote>
+<p>These are one team's practices and the guests' views, not a standard. They do map neatly onto the three moves.</p>
+<ul>
+<li><strong>One owner per folder</strong> is the registry of consumers turned around. Each area of shared context has a person who answers for it.</li>
+<li><strong>A lean root file, with folder files that load on demand,</strong> is the size budget. Claude Code's documentation describes this loading behaviour: CLAUDE.md files in the directories above where you start load at launch, and those in subdirectories load once Claude reads, writes or edits a file in that subdirectory. The project file is shared with the team through version control.</li>
+<li><strong>Updates through review</strong> is the staleness rule. In Hubner's description, a change from someone else arrives as a pull request like any other. This lesson recommends that every change to shared context go that way, so there's a record of who changed what and when.</li>
+</ul>
+<p>How to write the file itself, how long it should be and what it costs per session are covered in <a href="../ai-assisted-development/specs-and-the-context-file.html">Specs and the context file</a>. This section is about who owns it.</p>
+<h2 id="worked-example-what-loads-in-a-session">Worked example: what loads in a session</h2>
+<p><em>An invented repository. The line counts and the tokens per line are assumed.</em></p>
+<p>Say a product team keeps its shared context in a repo with a root file and six area folders: customers, analytics, roadmap, research, support and engineering. Assume about 12 tokens per line.</p>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>What loads</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lean root, folder files on demand</td>
+<td>Root file of 120 lines, every session</td>
+<td>120 × 12 = 1,440</td>
+</tr>
+<tr>
+<td></td>
+<td>Two folder files of 60 lines each, for a session that touches two areas</td>
+<td>2 × 60 × 12 = 1,440</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Total for that session</strong></td>
+<td><strong>2,880</strong></td>
+</tr>
+<tr>
+<td>Everything in the root</td>
+<td>120 + 6 × 60 = 480 lines, every session</td>
+<td>480 × 12 = 5,760</td>
+</tr>
+</tbody>
+</table>
+<p>The lean design loads half as much for this session, and the saving grows with the number of areas a session doesn't touch. The governance gain matters more than the tokens, though. With six folder files there are six owners, and a stale customer list is one person's job to fix. With one 480-line file, everyone edits it and nobody owns it. The cost is real: a fact that belongs to two areas needs a home, and someone has to decide where.</p>
 <h2 id="trust-and-permissions-what-may-enter-the-context">Trust and permissions: what may enter the context</h2>
-<p>Governance also decides which content is allowed into the context, and how much the
-model may trust it. Two problems come with scale.</p>
+<p>Governance also decides which content may enter the context, and how far the model may trust it. Scale brings two problems.</p>
 <ul>
-<li><strong>Not all context is equally trusted.</strong> Your own instructions are trusted. A retrieved
-  web page, a customer email, or a tool result is not. Any of them can contain text
-  written to look like an instruction. That is <em>indirect prompt injection</em>. Keep
-  untrusted content clearly separated from instructions, and never let it grant new
-  permissions. Delimiters help but do not solve it. The layered defence is in the
-  <a href="../ai-security-and-guardrails/the-threat-model-and-guardrails.html">security module</a>.</li>
-<li><strong>Retrieval must respect access rules.</strong> If the retrieval step can fetch a document
-  the current user may not read, the model can repeat it. Apply the user's permissions
-  when you <em>retrieve</em>, not after the model has answered. Shared corpora make this
-  harder, because one index may hold content for many audiences.</li>
+<li><strong>Not all context is equally trusted:</strong> Your own instructions are trusted. A retrieved web page, a customer email or a tool result is not, and any of them can contain text written to look like an instruction. That is <em>indirect prompt injection</em>, described by Greshake et al. (2023). Keep untrusted content clearly separated from instructions, and never let it grant new permissions. The layered defence is in the <a href="../ai-security-and-guardrails/the-threat-model-and-guardrails.html">security module</a>.</li>
+<li><strong>Retrieval must respect access rules:</strong> If the retrieval step can fetch a document the current user may not read, the model can repeat it. Apply the user's permissions when you retrieve, not after the model has answered. Shared corpora make this harder, because one index may hold content for many audiences.</li>
 </ul>
-<p>Add both to the source registry. For each shared source, record who may read it and
-whether its content is trusted or untrusted. Then a review can ask a concrete question:
-<em>which untrusted sources reach which features, and what can those features do?</em></p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Add both to the registry. For each shared source, record who may read it and whether its content is trusted. Then a review can ask a concrete question: which untrusted sources reach which features, and what can those features do?</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Policy drift</strong> — the same rule encoded independently in multiple features, updated
-  in one and silently left stale in the others.</li>
-<li><strong>The untraceable answer</strong> — after an incident or a compliance request, nobody can
-  reconstruct what a specific past model call actually saw.</li>
-<li><strong>Governance theater</strong> — a governance document exists, but no registry connects a
-  shared source to the features that consume it, so the document can't actually be acted
-  on when something changes.</li>
-<li><strong>The over-permissive index</strong> — retrieval searches everything and filters later, so a
-  user's question can surface a document they should never see.</li>
-<li><strong>Untrusted text with authority</strong> — a retrieved page or tool output is placed next to
-  the instructions with no separation, so text inside it is treated as a command.</li>
+<li><strong>Policy drift:</strong> The same rule is encoded in several features, updated in one, and left stale in the others.</li>
+<li><strong>The untraceable answer:</strong> After an incident or a compliance request, nobody can reconstruct what a past model call saw.</li>
+<li><strong>Governance theatre:</strong> A governance document exists, but no registry links a source to its consumers, so nobody can act on it when something changes.</li>
+<li><strong>The ownerless shared file:</strong> A team context file grows with everyone's additions, nobody prunes it, and it slowly fills with stale and conflicting lines.</li>
+<li><strong>The over-permissive index:</strong> Retrieval searches everything and filters later, so a question can surface a document the user should never see.</li>
+<li><strong>Untrusted text with authority:</strong> A retrieved page or tool output sits next to the instructions with no separation, and text inside it is treated as a command.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">For each shared context source (policy, corpus, org memory): do we have a version,
-      a changelog, and a list of which features consume it?</li>
-<li class="task todo">If a shared policy changed today, is there a step that notifies every consuming
-      feature, or does each team have to notice on its own?</li>
-<li class="task todo">Could we reconstruct, for a specific past model call, exactly what context it was
-      given — for an audit, an incident review, or a legal request?</li>
-<li class="task todo">For each shared source: is it marked trusted or untrusted, and does retrieval apply
-      the current user's access rights before anything reaches the model?</li>
+<li class="task todo">For each shared context source, check there's a version, a changelog and a list of the features that consume it.</li>
+<li class="task todo">Make sure a policy change notifies every consuming feature, rather than relying on each team to notice.</li>
+<li class="task todo">Test whether you could reconstruct exactly what a specific past model call was given.</li>
+<li class="task todo">Mark each shared source trusted or untrusted, and check that retrieval applies the user's access rights first.</li>
+<li class="task todo">If your team shares a context repository, give each folder a named owner and route changes through review.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a></li>
+<li><a href="../ai-assisted-development/specs-and-the-context-file.html">Specs and the context file</a> covers writing and sizing the file a coding agent reads.</li>
+<li><a href="../memory-and-context/session-user-and-organizational-memory.html">Session, user &amp; organizational memory</a></li>
 <li><a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a></li>
 <li><a href="../knowledge-graphs/governance-quality-and-trust.html">Governance, quality &amp; trust (knowledge graphs)</a></li>
 <li><a href="evaluating-context-quality.html">Evaluating context quality</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Claude Code documentation, <a href="https://code.claude.com/docs/en/memory"><em>How Claude remembers your project</em></a>, as of 2026-12-11: CLAUDE.md files in the directory hierarchy above the working directory load at launch; files in subdirectories load once Claude reads, writes or edits a file in that subdirectory; the project file is shared through version control.</li>
+<li>Hannah Stulberg's views, <a href="https://www.youtube.com/watch?v=0UArKLQ6bXA"><em>How to build a Team OS in Claude Code with Hannah Stulberg, PM @ DoorDash</em></a>, The Growth Podcast, around 05:58, 10:38 and 21:28. They are described here, not quoted, because the episode's speaker labels were inferred by machine.</li>
+<li>Jiaona Zhang's company repository, <a href="https://www.youtube.com/watch?v=qsDX0PMKcaE"><em>How to Build a Company OS in Claude Code with Jiaona Zhang, CPO at Laurel</em></a>, The Growth Podcast, around 02:04. Described, not quoted.</li>
+<li>Kai Greshake et al., <a href="https://arxiv.org/abs/2302.12173"><em>Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</em></a>, arXiv 2302.12173, submitted 23 February 2023: attackers place prompts in data an application is likely to retrieve, and applications blur the line between data and instructions.</li>
+<li>The worked example is invented. Its line counts and the 12 tokens per line are assumptions.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="context-as-a-spec-able-requirement.html"><span class="lbl">← Previous</span><span class="ttl">Context as a spec-able requirement</span></a><a class="navcard next" href="evaluating-context-quality.html"><span class="lbl">→ Next</span><span class="ttl">Evaluating context quality</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-one-source-many-consumers">The mental model: one source, many consumers</a><a class="h2" href="#what-this-covers-and-what-it-deliberately-doesnt">What this covers, and what it deliberately doesn&#x27;t</a><a class="h2" href="#the-three-governance-moves-that-actually-scale">The three governance moves that actually scale</a><a class="h2" href="#trust-and-permissions-what-may-enter-the-context">Trust and permissions: what may enter the context</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#one-source-many-consumers">One source, many consumers</a><a class="h2" href="#three-moves-that-scale">Three moves that scale</a><a class="h2" href="#a-repo-as-the-teams-memory">A repo as the team&#x27;s memory</a><a class="h2" href="#worked-example-what-loads-in-a-session">Worked example: what loads in a session</a><a class="h2" href="#trust-and-permissions-what-may-enter-the-context">Trust and permissions: what may enter the context</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

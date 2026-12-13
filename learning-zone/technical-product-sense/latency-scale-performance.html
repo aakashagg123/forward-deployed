@@ -59,30 +59,21 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 04</span>
     <h1>Latency, scale &amp; performance</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p><strong>Latency</strong> is how long one request takes. <strong>Throughput/scale</strong> is how many requests the
-system can handle at once. They're different problems with different fixes. Latency is a
-<em>budget</em> — the total is the sum of every hop. You speed it up by finding the slow hop, usually
-a database read or an external call, and cutting or caching it. Scale is about handling load,
-usually by running more copies of a service behind a load balancer (<strong>horizontal scaling</strong>).
-"It's slow" and "it falls over under load" are not the same complaint, and confusing them
-wastes months.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — Model calls are the slowest, most expensive hop most products have ever
-added — often <em>seconds</em>, not milliseconds, and priced per token. Latency and cost stop being
-back-end concerns. They become the core UX and unit economics of the feature.</p>
-<p><strong>What it changes in your decisions</strong> — You decide up front which the user's job actually
-needs — speed or quality — and reach for the right lever: streaming, a smaller model,
-caching, or moving the work async so the user isn't blocked.</p>
-<p><strong>Ask yourself</strong> — <em>"What's the latency budget for this interaction, and which hop eats most
-of it?"</em></p>
-<p><strong>Risk if ignored</strong> — A feature that's delightful in the demo turns out unusably slow or
-unaffordable at real scale.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: stable</em></p>
+<!-- voice: human -->
+
+<p>Users keep saying search "feels slow", and the team proposes a month of work tuning the search
+service (an invented case we'll work through below). It sounds reasonable, because search is the
+thing that's slow. Before you agree to the month, though, you want to know where the time actually
+goes, and that question has a habit of pointing somewhere nobody expected. This lesson gives you
+two ideas that make the conversation precise: latency is a budget, and scale is a different
+problem.</p>
 <h2 id="latency-is-a-budget">Latency is a budget</h2>
-<p>Total latency is the sum of every hop the request makes. Set a target — "feels instant" is
-under ~200 ms, "acceptable" is under ~1 s — and you're spending against a budget:</p>
+<p><strong>Latency</strong> is how long one request takes, and the total is the sum of every hop the request
+makes. Start with a target. Jakob Nielsen's three response-time limits still frame it well. About
+0.1 seconds feels instant, about 1 second keeps the user's flow of thought unbroken, and about 10
+seconds is the limit for holding their attention on the task. Once you have a target, every hop
+spends from it. The hop times in the diagram below are illustrative figures, not measurements.</p>
 <style>
 .dgm-lt{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -106,7 +97,7 @@ under ~200 ms, "acceptable" is under ~1 s — and you're spending against a budg
 <div class="dgm-lt">
   <span class="dgm-lt-chip">Latency is a budget</span>
   <h4>The sum of every hop · find the biggest bar first</h4>
-  <p class="dgm-lt-sub">Optimizing a 5ms hop while a 300ms hop sits next to it is wasted effort.</p>
+  <p class="dgm-lt-sub">Illustrative figures. Optimizing a 5ms hop while a 300ms hop sits next to it is wasted effort.</p>
 
   <div class="dgm-lt-row"><span class="dgm-lt-lbl">Client / network</span><div class="dgm-lt-track"><div class="dgm-lt-bar" style="width:6.7%"></div></div><span class="dgm-lt-ms">+20 ms</span></div>
   <div class="dgm-lt-row"><span class="dgm-lt-lbl">Edge</span><div class="dgm-lt-track"><div class="dgm-lt-bar" style="width:1.7%"></div></div><span class="dgm-lt-ms">+5 ms</span></div>
@@ -116,81 +107,169 @@ under ~200 ms, "acceptable" is under ~1 s — and you're spending against a budg
   <div class="dgm-lt-row"><span class="dgm-lt-lbl">DB read</span><div class="dgm-lt-track"><div class="dgm-lt-bar" style="width:13.3%"></div></div><span class="dgm-lt-ms">+40 ms</span></div>
   <div class="dgm-lt-row"><span class="dgm-lt-lbl">External API</span><div class="dgm-lt-track"><div class="dgm-lt-bar hot" style="width:100%"></div></div><span class="dgm-lt-ms">+300 ms</span></div>
 
-  <div class="dgm-lt-note"><strong>The dominant hop:</strong> the usual culprits are database reads, external API calls, and serial work that could run in parallel. Cache, precompute, parallelize, move async, or stream — in that order of leverage.</div>
+  <div class="dgm-lt-note"><strong>The dominant hop:</strong> the usual culprits are database reads, external API calls, and serial work that could run in parallel. Then pick the lever that fits that hop: cache, precompute, parallelize, move async, or stream.</div>
 </div>
 
-<p>The lesson is visual: one hop usually dominates. Optimizing the +5 ms cache while a +300 ms
-external call sits next to it is wasted effort. <strong>Find the biggest bar first.</strong> The usual
-culprits are database reads (fix with indexes or caching), external API calls (cache, or move
-async), and work done serially that could run in parallel.</p>
-<h2 id="the-main-latency-levers">The main latency levers</h2>
+<p>In a budget like this illustrative one, a single hop tends to dominate. Shaving the 5 ms cache while a 300 ms
+external call sits next to it is wasted effort, so find the biggest bar first. The usual suspects
+are database reads, calls to other services or outside APIs, and work done one step after another
+that could have run side by side.</p>
+<h2 id="the-levers">The levers</h2>
 <ul>
-<li><strong>Caching</strong> — keep a fast copy of a slow result. This is the highest-leverage lever, at the
-  cost of possible staleness.</li>
-<li><strong>Do less / do it ahead of time</strong> — precompute results, paginate, fetch only what's shown.</li>
-<li><strong>Parallelize</strong> — fire independent calls at once instead of one after another.</li>
-<li><strong>Move it async</strong> — if work is slow and the user doesn't strictly need to wait, <a href="how-systems-are-built.html">queue
-  it</a> and return immediately.</li>
-<li><strong>Stream</strong> — show partial results as they arrive so <em>perceived</em> latency drops even if total
-  time doesn't. This is exactly why chat UIs stream tokens.</li>
+<li><strong>Caching</strong> keeps a fast copy of a slow result. It's often the first lever teams reach for, and
+  its cost is that the copy can be stale.</li>
+<li><strong>Doing less, or doing it earlier</strong> means precomputing results, paginating, and fetching only
+  what's on screen.</li>
+<li><strong>Parallelising</strong> fires independent calls at the same time instead of one after another.</li>
+<li><strong>Moving work async</strong> applies when the user doesn't need to wait. You <a href="how-systems-are-built.html">queue
+  it</a> and return straight away.</li>
+<li><strong>Streaming</strong> shows partial results as they arrive, so the wait <em>feels</em> shorter even when the
+  total time doesn't change. That's why chat interfaces stream their answers word by word.</li>
 </ul>
+<p>For model calls, track <em>time to first token</em> separately from total time. A reasoning model can
+think for a while before it shows its first word, so streaming alone may not fix the wait. You can
+lower the reasoning effort for tasks that don't need it, or show progress while the model works.</p>
 <h2 id="scale-is-a-different-axis">Scale is a different axis</h2>
-<p>Making one request fast (latency) is separate from handling a million requests (scale). There
-are two ways to scale:</p>
-<ul>
-<li><strong>Vertical</strong> — a bigger machine. Simple, but there's a ceiling, and it gets expensive fast.</li>
-<li><strong>Horizontal</strong> — more machines behind a <a href="how-systems-are-built.html">load balancer</a>. This is
-  how large systems scale. But it only works if the service is <strong>stateless</strong> (any instance can
-  handle any request), which is why architecture choices upstream constrain scaling downstream.</li>
-</ul>
-<p>The usual scale bottleneck is the <strong>database</strong>, because it's the one thing all those instances
-share. "It doesn't scale" almost always means "something shared is saturated."</p>
+<p>Making one request fast is a separate problem from handling a million of them. <strong>Scale</strong>, or
+throughput, is how many requests the system can handle at once, and there are two ways to add it.
+<strong>Vertical scaling</strong> means a bigger machine, which is simple but hits a ceiling and gets expensive.
+<strong>Horizontal scaling</strong> means more machines behind a <a href="how-systems-are-built.html">load balancer</a>,
+and it's how large systems grow. It only works if the service is <strong>stateless</strong>, meaning any copy
+can handle any request, which is why architecture choices made early limit how you can scale
+later.</p>
+<p>Under load, the bottleneck is often the database, because it's the one thing all those copies
+share. When an engineer says "it doesn't scale", it usually means something shared is full.</p>
+<p>When more requests arrive than a service can handle, it needs a way to push back instead of
+falling over. <strong>Backpressure</strong> is that push-back, such as a queue that stops accepting new work
+when it's full, so the senders slow down. <strong>Load shedding</strong> goes further and deliberately rejects
+some requests with a quick "try again shortly", so the rest stay healthy. Both are product
+decisions in disguise, because someone has to choose which requests get turned away and what those
+users see.</p>
 <h2 id="measure-the-tail-not-the-average">Measure the tail, not the average</h2>
-<p>Averages lie. Say the average response is 200 ms, but the <strong>p95</strong> — the slowest 5% of
-requests — is 4 seconds. One user in twenty has a terrible time, and it's often your
-highest-value power users with the most data. Always ask for <strong>percentiles (p95, p99)</strong>, not
-the mean. A good average with a bad tail is a common, invisible failure.</p>
-<h2 id="a-worked-pass-the-search-box-that-feels-slow">A worked pass: the search box that "feels slow"</h2>
-<p>Users say search feels slow. The team proposes "optimize the search service." Budget it
-instead. The target is results within 500 ms of the typing pause. The measured p95 is
-1,900 ms. Where does it go? Client debounce 300 ms · network 80 ms · API layer 20 ms ·
-search service 250 ms · <strong>a permissions check that calls another service per result row:
-1,100 ms</strong> · serialization 60 ms. The "slow search service" is only a quarter of the
-budget. The dominant hop is a chatty authorization call nobody mentioned, doing 40
-sequential lookups that a single batch call could do instead.</p>
-<p>Fix the biggest bar first: batch the permission lookups (1,100 ms drops to 90 ms), cache
-the user's permission set for the session, and drop the debounce to 150 ms since results
-are now cheap. The new p95 is about 600 ms, and it took an afternoon of work — versus the
-proposed month of tuning a component that was never the problem. The discipline
-generalizes: <em>never accept "X is slow" without the hop-by-hop budget</em>. Intuition reliably
-points at the famous component, while the milliseconds hide in the boring one.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Averages hide pain. Say the average response is 200 ms, but the <strong>p95</strong>, the time that 95% of
+requests beat, is 4 seconds. That means one request in twenty takes 4 seconds or more, and the
+slow ones often belong to the users with the most data, who are frequently your most valuable. Ask
+for <strong>percentiles</strong> (p95 and p99), not the mean. A good average with a bad tail is a common
+failure, and it's invisible on a dashboard that only shows the mean.</p>
+<h2 id="from-the-show-where-is-the-time-going">From the show: where is the time going?</h2>
+<p>Shuhao Zhang, talking about using traces to find bottlenecks across services, frames the first
+question in a way you can borrow word for word.</p>
+<blockquote>
+<p>"if the overall latency is high, but where? Is it the login? Is it the database?"
+— Shuhao Zhang, <a href="https://www.youtube.com/watch?v=-xQPRlk7VRE"><em>How to Ship to Production with AI Agents</em></a>, The Growth Podcast, around 32:04</p>
+</blockquote>
+<p>Ankit Shukla makes the same point about averages when he describes monitoring an AI feature after
+launch.</p>
+<blockquote>
+<p>"we will have the latency so p50 p95 p99 means that whenever we do averaging averaging is not going to give you the right kind of results"
+— Ankit Shukla, <a href="https://www.youtube.com/watch?v=Raa3qjEBvKE"><em>AI Evals Explained Simply by Ankit Shukla</em></a>, The Growth Podcast, around 50:28</p>
+</blockquote>
+<p>Claire Vo adds the design side. With AI features some waits can't be engineered away, so the
+interface has to carry them.</p>
+<blockquote>
+<p>"So you really have to work with how long is somebody going to have to wait, set expectations? How do you create feedback that the AI is thinking or working for?"
+— Claire Vo, <a href="https://www.youtube.com/watch?v=EZQUrQzd280"><em>PM is Dead. So Now What? | The Claire Vo Episode</em></a>, The Growth Podcast, around 01:01:38</p>
+</blockquote>
+<h2 id="worked-example-the-search-box-that-feels-slow">Worked example: the search box that "feels slow"</h2>
+<p>This example is invented, and so are its numbers. The target is results within 500 ms of the
+user's last keystroke, so the wait for typing to pause counts against it. The measured p95, timed
+the same way, is 1,900 ms. Instead of tuning the search service
+straight away, you ask for the hop-by-hop budget, and it looks like this.</p>
+<table>
+<thead>
+<tr>
+<th>Hop</th>
+<th>Time at p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client debounce (waiting for the user to stop typing)</td>
+<td>300 ms</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>80 ms</td>
+</tr>
+<tr>
+<td>API layer</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>Search service</td>
+<td>250 ms</td>
+</tr>
+<tr>
+<td>Permissions check, one call per result row</td>
+<td>1,190 ms</td>
+</tr>
+<tr>
+<td>Serialisation (packing the response)</td>
+<td>60 ms</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>1,900 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The search service is 250 of 1,900 ms, which is about 13%, or roughly an eighth of the budget. The
+permissions check is 1,190 ms, nearly two-thirds of the total. It makes 40 lookups to another
+service one after another, about 30 ms each, when a single batched call could do the same job.
+Nobody mentioned it because nobody thought of it as part of search.</p>
+<p>So you fix the biggest bar first. Batching the lookups takes the permissions check from 1,190 ms
+to 90 ms. With results now cheap, the team also halves the debounce from 300 ms to 150 ms. The new
+p95 is 150 + 80 + 20 + 250 + 90 + 60 = 650 ms.</p>
+<p>That's a large improvement for an afternoon's work, and it still misses the 500 ms target by 150
+ms. Now look at the budget again. The biggest bar left is the search service itself, at 250 ms, so
+the team's original idea has become the right next step. The difference is that it's now aimed at
+a known 150 ms gap, with the cheap fix already banked. The habit to keep is never accepting
+"X is slow" without the hop-by-hop budget, because intuition points at the famous component while
+the milliseconds often sit in a dull one.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Optimizing the wrong hop</strong> — you shave milliseconds off a fast step while a slow one
-  dominates.</li>
-<li><strong>Confusing latency with scale</strong> — you buy a bigger box (scale) to fix a slow query
-  (latency), or vice versa.</li>
-<li><strong>Averages only</strong> — you ship on a good mean while the p95 tail is quietly awful.</li>
-<li><strong>Synchronous heavy work</strong> — you block the user on something that should have been async or
+<li><strong>Optimising the wrong hop</strong> shaves milliseconds off a fast step while a slow one dominates.</li>
+<li><strong>Confusing latency with scale</strong> means buying bigger machines to fix a slow query, or tuning a
+  query when the real problem is a shared database that's full.</li>
+<li><strong>Watching only the average</strong> lets you ship on a good mean while the p95 tail is awful.</li>
+<li><strong>Heavy work in the request path</strong> blocks the user on something that should have been queued or
   streamed.</li>
+<li><strong>No plan for overload</strong> means a traffic spike takes everything down, when shedding some
+  requests would have kept most users served.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Do I have a latency <em>target</em> for this interaction, and do I know which hop dominates?</li>
-<li class="task todo">Have I reached for the right lever (cache / precompute / parallelize / async / stream)?</li>
-<li class="task todo">Is this a latency problem or a scale problem — and am I fixing the right one?</li>
-<li class="task todo">Am I looking at p95/p99, not just the average?</li>
-<li class="task todo">For an AI feature, do I know the cost <em>and</em> latency per call at expected volume?</li>
+<li class="task todo">Set a latency target for your most important interaction, using Nielsen's limits as a
+      starting point.</li>
+<li class="task todo">Ask for the hop-by-hop budget at p95, and check which hop dominates before anyone starts
+      tuning.</li>
+<li class="task todo">Decide whether the complaint is about latency or about scale, because the fixes differ.</li>
+<li class="task todo">Make sure your dashboards show p95 and p99, not only the mean.</li>
+<li class="task todo">For an AI feature, find out the time to first token and the total time per call at your
+      expected volume, and design what the user sees while they wait.</li>
+<li class="task todo">Ask what the service does when it's overloaded, and who chose which requests get turned away.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="how-systems-are-built.html">How systems are built</a></li>
-<li><a href="reliability-and-failure.html">Reliability &amp; failure</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
-<li><a href="../agentic-ai/agentic-ai-as-a-product.html">Agentic AI: unit economics</a> — latency and cost as the agent's business model</li>
+<li><a href="how-systems-are-built.html">How systems are built</a>: the path the budget is spent along.</li>
+<li><a href="reliability-and-failure.html">Reliability &amp; failure</a>: what happens when a slow hop becomes a
+  failed one.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: the model call as the expensive
+  hop.</li>
+<li><a href="../system-design/traffic-caching-apis-and-storage-choice.html">Traffic, caching, APIs and storage choice</a>
+  (system design): caching and scaling in engineering depth.</li>
+<li><a href="../agentic-ai/agentic-ai-as-a-product.html">Agentic AI as a product</a>: latency and cost as an
+  agent's business model.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Jakob Nielsen, <a href="https://www.nngroup.com/articles/response-times-3-important-limits/"><em>Response Times: The 3 Important Limits</em></a>,
+  Nielsen Norman Group, originally from <em>Usability Engineering</em>, 1993 (the 0.1, 1 and 10 second
+  limits) (as of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="data-and-the-data-model.html"><span class="lbl">← Previous</span><span class="ttl">Data &amp; the data model</span></a><a class="navcard next" href="reliability-and-failure.html"><span class="lbl">→ Next</span><span class="ttl">Reliability &amp; failure</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#latency-is-a-budget">Latency is a budget</a><a class="h2" href="#the-main-latency-levers">The main latency levers</a><a class="h2" href="#scale-is-a-different-axis">Scale is a different axis</a><a class="h2" href="#measure-the-tail-not-the-average">Measure the tail, not the average</a><a class="h2" href="#a-worked-pass-the-search-box-that-feels-slow">A worked pass: the search box that &quot;feels slow&quot;</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#latency-is-a-budget">Latency is a budget</a><a class="h2" href="#the-levers">The levers</a><a class="h2" href="#scale-is-a-different-axis">Scale is a different axis</a><a class="h2" href="#measure-the-tail-not-the-average">Measure the tail, not the average</a><a class="h2" href="#from-the-show-where-is-the-time-going">From the show: where is the time going?</a><a class="h2" href="#worked-example-the-search-box-that-feels-slow">Worked example: the search box that &quot;feels slow&quot;</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

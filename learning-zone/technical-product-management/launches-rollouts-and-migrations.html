@@ -59,35 +59,19 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 07</span>
     <h1>Launches, rollouts &amp; migrations</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Modern shipping separates two things that used to be one: <strong>deploy</strong> (code reaches
-production, dark, behind a feature flag) and <strong>release</strong> (users actually see it, at a
-percentage you control). That separation enables <strong>progressive delivery</strong> — internal
-users, then beta, then 1%, 10%, 50%, 100% — with metrics checked at every stage and a
-rollback plan that's a flag-flip, not a fire drill. Launch is the <em>marketing</em> moment, and
-needs its own machinery: support enablement, docs, comms, and a go/no-go that someone
-actually owns. The least glamorous, highest-risk work in the discipline is the
-<strong>migration</strong> — moving users and data off the old thing. The rule there: the effort
-lives in the transition, not the destination, and you're not done until the old thing is
-<em>off</em>.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — AI features fail in ways staged rollouts are built to catch:
-quality problems that only appear on real-user inputs, costs that only appear at real
-volume, and abuse that only appears in public. And the riskiest recurring change isn't
-your code — it's the <strong>model or prompt upgrade</strong>, which can silently regress behaviour
-that worked yesterday.</p>
-<p><strong>What it changes in your decisions</strong> — Every AI rollout stage gates on <em>quality</em>
-signals (acceptance rate, eval spot-checks) alongside crashes and latency. Model or
-prompt swaps get the full migration treatment — offline eval diff, side-by-side
-shadow run, staged ramp with rollback — never a quiet Tuesday config change.</p>
-<p><strong>Ask yourself</strong> — <em>"At 1%, what signal tells me quality is wrong — and can I get back
-to yesterday's behaviour in one action?"</em></p>
-<p><strong>Risk if ignored</strong> — A model upgrade that improves the average and breaks a top
-customer's workflow ships to 100% in one step, and the rollback path turns out to be
-"re-deploy last month's build under pressure."</p>
-</blockquote>
-<h2 id="progressive-delivery">Progressive delivery</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-11 · Volatility: medium</em></p>
+<!-- voice: human -->
+
+<p>It's Thursday, and the new AI drafting feature is ready. Marketing has a blog post scheduled for
+Monday, and someone suggests turning the feature on for everyone on Friday so it's "live" in time.
+Before you agree, there are a few questions to answer. If something is wrong, how many people will
+see it before you know? What's the one action that puts things back the way they were, and has
+anyone tried it? This lesson is about the machinery that makes those questions easy to answer.</p>
+<h2 id="deploy-is-not-release">Deploy is not release</h2>
+<p>Modern shipping separates two things that used to be one. <strong>Deploy</strong> means the code reaches
+production, switched off behind a feature flag. <strong>Release</strong> means users actually see it, at a
+percentage you control. That split is what makes <strong>progressive delivery</strong> possible. You go from internal users to a beta, then to a small slice of traffic, and then wider, checking
+metrics at each stage. The rollback is a flag flip rather than a fire drill.</p>
 <style>
 .dgm-lr{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-warning-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -120,9 +104,9 @@ customer's workflow ships to 100% in one step, and the rollback path turns out t
     <div class="dgm-lr-arr">→</div>
     <div class="dgm-lr-node">Beta<br/>opted-in users</div>
     <div class="dgm-lr-arr">→</div>
-    <div class="dgm-lr-node canary">Canary<br/>1–5% traffic</div>
+    <div class="dgm-lr-node canary">Canary<br/>small slice, e.g. 1–5%</div>
     <div class="dgm-lr-arr">→</div>
-    <div class="dgm-lr-node">Ramp<br/>25→50→100%</div>
+    <div class="dgm-lr-node">Ramp<br/>in steps, e.g. 25→50→100%</div>
     <div class="dgm-lr-arr">→</div>
     <div class="dgm-lr-node ga">GA<br/>flag removed</div>
   </div>
@@ -131,100 +115,181 @@ customer's workflow ships to 100% in one step, and the rollback path turns out t
   <div class="dgm-lr-note"><strong>Rollback is a product requirement:</strong> what's the one action that restores yesterday's behavior, who can take it, and does new data still work under the old version?</div>
 </div>
 
-<p>Each stage exists to catch a different class of problem:</p>
+<p>Each stage exists to catch a different kind of problem.</p>
 <ul>
-<li><strong>Dark / deployed-off</strong> — integration verified in production with zero user exposure.</li>
-<li><strong>Internal (dogfooding)</strong> — the cheapest honest users you'll ever have. If your own
-  team routes around the feature, users will too. Listen <em>before</em> beta.</li>
-<li><strong>Beta</strong> — opted-in users who expect rough edges and give real-workflow feedback. Set
-  expectations explicitly. A beta user surprised by instability is a churn story.</li>
-<li><strong>Canary (1–5%)</strong> — the money stage. Enough traffic for real signal on crashes,
-  latency, cost, and (for AI) quality proxies. Small enough that a disaster is an
-  apology, not a headline. Define the <strong>abort criteria before you start</strong> — "flag off if
-  error rate exceeds X or acceptance rate drops Y%" — because mid-incident is the worst
-  time to negotiate thresholds.</li>
-<li><strong>Ramp</strong> — watch the <a href="metrics-and-experimentation.html">guardrail metrics</a> at each
-  step. Costs and tail latencies that looked fine at 5% have opinions at 50%.</li>
-<li><strong>GA and cleanup</strong> — the flag comes <em>out</em>. A codebase of permanent flags is
-  <a href="../technical-product-sense/tech-debt-and-estimation.html">tech debt</a> with a countdown
-  attached. Set a cleanup date at the same time you create the flag — two sprints after
-  full ramp is a healthy default. Track live flags like an inventory: each one has an
-  owner, a purpose, and a removal date. A flag audit that finds stale entries nobody
-  can explain is a sign the release process is drifting from discipline to habit.</li>
+<li><strong>Dark</strong> checks the integration in production with nobody exposed.</li>
+<li><strong>Internal use</strong> (dogfooding) gives you the cheapest honest users you'll ever have. If your own
+  team routes around the feature, customers will too.</li>
+<li><strong>Beta</strong> users opted in and expect rough edges. Set expectations explicitly, because a beta user
+  surprised by instability is a churn story.</li>
+<li><strong>Canary</strong> is a small slice of real traffic, say 1 to 5% as an example. It gives you real signal on
+  crashes, latency, cost and, for AI, quality, while a disaster is still an apology rather than a
+  headline. Write the <strong>abort criteria before you start</strong>, such as "flag off if the error rate passes X or
+  acceptance drops by Y points". The middle of an incident is the worst time to negotiate a
+  threshold.</li>
+<li><strong>Ramp</strong> watches the <a href="metrics-and-experimentation.html">guardrail metrics</a> at each step. Costs
+  and slow-request tails that looked fine at 5% can behave very differently at 50%.</li>
+<li><strong>General availability</strong> (GA) means the flag comes <em>out</em>. A codebase full of permanent flags is
+  <a href="../technical-product-sense/tech-debt-and-estimation.html">tech debt</a> on a timer, so set a removal
+  date when you create the flag and give each flag an owner.</li>
 </ul>
-<p><strong>Rollback is a product requirement you own.</strong> Before any stage: what's the one action
-that restores yesterday's behaviour, who can take it, and does data written by the new
-version still work under the old one? That last question is the sneaky one — a feature
-that writes a new data format can make "just turn it off" impossible. If rollback is
-hard, you find out now, not at 2 a.m.</p>
-<h2 id="launch-release">Launch ≠ release</h2>
-<p>Release is traffic percentages. <strong>Launch</strong> is the coordinated moment the world is told.
-The launch machinery PMs own:</p>
+<p><strong>Rollback is a product requirement you own.</strong> Before any stage, ask what single action restores
+yesterday's behaviour, who can take it, and whether data written by the new version still works
+under the old one. That last question is the sneaky one. A feature that writes a new data format
+can make "just turn it off" impossible, and you want to find that out now rather than at 2 a.m.</p>
+<h2 id="worked-example-what-a-canary-buys-you">Worked example: what a canary buys you</h2>
+<p>This example is invented, and so are its numbers. Your drafting feature will reach 200,000 daily
+users, each with about one session a day. Assume, for the illustration, that it ships with a bug
+that gives a bad draft in 1 session in 200, or 0.5%, which no offline test caught.</p>
+<table>
+<thead>
+<tr>
+<th>Exposure</th>
+<th>Users per day</th>
+<th>Bad sessions per day (0.5%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canary at 1%</td>
+<td>2,000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>10,000</td>
+<td>50</td>
+</tr>
+<tr>
+<td>25%</td>
+<td>50,000</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Everyone at once</td>
+<td>200,000</td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<p>Each row is the share of 200,000 users, times 0.5%. Say the canary's abort criterion catches the
+problem after two days. By then 2 × 10 = 20 sessions have gone wrong. Turn it on for everyone on Friday instead, and the same two days produce 2 × 1,000 = 2,000 bad
+sessions. That's a hundred times as many, landing in the same weekend as the blog post.</p>
+<p>The canary also changes who finds the bug. At 10 bad sessions a day, your acceptance-rate monitor
+or a beta customer finds it. At 1,000 a day, social media probably finds it first. The cost of
+going slowly is real, too. A one-week canary means the blog post either waits a week or announces
+a feature most readers can't see yet, and that's the trade you're choosing.</p>
+<h2 id="launch-is-not-release-either">Launch is not release either</h2>
+<p>Release is traffic percentages, while <strong>launch</strong> is the coordinated moment you tell the world.
+You own the machinery for it.</p>
 <ul>
-<li><strong>Tiering</strong> — not everything deserves fireworks. A tier-1 launch (press, exec
-  visibility) needs weeks of coordination. A tier-3 (changelog note) needs a paragraph.
-  Deciding the tier early prevents both over-production and under-communication.</li>
-<li><strong>Support enablement</strong> — support sees the surge first. They get docs, known-issues
-  lists, and escalation paths <em>before</em> the announcement, or launch day becomes their
-  worst day and their opinion of product durably drops.</li>
-<li><strong>The go/no-go</strong> — a real checkpoint with a named owner (usually you), a checklist
-  (feature complete, evals green, support ready, comms staged, rollback rehearsed), and
-  the genuine option of "no." A go/no-go that has never said no-go is a ceremony.</li>
-<li><strong>The post-launch review</strong> — 2–4 weeks after: metrics vs. the PRD's predictions,
-  honest deltas, lessons written down. This closes the
-  <a href="discovery-to-delivery.html">discovery loop</a>. Skipping it means every launch teaches
-  nothing.</li>
+<li><strong>Tiering.</strong> Not everything deserves fireworks. A top-tier launch with press and executive
+  attention needs weeks of coordination, while a changelog note needs a paragraph. Deciding the
+  tier early prevents both over-production and under-communication.</li>
+<li><strong>Support enablement.</strong> Support sees the surge first, so they get docs, known-issues lists and
+  escalation paths <em>before</em> the announcement.</li>
+<li><strong>The go/no-go.</strong> This is a real checkpoint with a named owner, usually you, and a checklist
+  covering feature complete, evals green, support ready, comms staged and rollback rehearsed. It
+  also needs a genuine option of "no", since a go/no-go that has never said no is a ceremony.</li>
+<li><strong>The post-launch review.</strong> A few weeks after launch is a reasonable time to book it. Compare the results
+  with what the PRD predicted. <a href="discovery-to-delivery.html">Discovery to delivery</a> covers why that
+  review is what closes the loop.</li>
 </ul>
 <h2 id="migrations-the-transition-is-the-project">Migrations: the transition is the project</h2>
-<p>Sooner or later you'll run a migration — new billing system, v2 API, re-platformed
-search, swapped model provider. The pattern that survives contact with reality is
-<strong>expand → migrate → contract</strong>:</p>
+<p>Sooner or later you'll run a migration, such as a new billing system, a v2 API, re-platformed
+search or a swapped model provider. The pattern that survives contact with reality is <strong>expand,
+migrate, contract</strong>.</p>
 <ol>
-<li><strong>Expand</strong> — stand up the new path alongside the old. Often both run simultaneously
-   (dual-write; or <strong>shadow mode</strong>, where the new system processes real traffic but its
-   output is only logged and compared).</li>
-<li><strong>Migrate</strong> — move traffic/users in cohorts, easiest first, watching comparisons. For
-   external users this is where deprecation comms, timelines, and incentives live — you
-   are changing <em>someone else's</em> roadmap, and goodwill is spent or earned here.</li>
-<li><strong>Contract</strong> — turn the old path off and delete it. The step everyone skips, leaving
-   two systems to run, secure, and reconcile forever. <strong>A migration is done when the old
-   thing is off</strong> — track that as the milestone, not "new thing launched."</li>
+<li><strong>Expand.</strong> Stand up the new path alongside the old one. Often both run at once, through
+   dual writes or <strong>shadow mode</strong>, where the new system processes real traffic but its output is
+   only logged and compared.</li>
+<li><strong>Migrate.</strong> Move users in cohorts, easiest first, watching the comparisons. For external users
+   this is where deprecation notices, timelines and incentives live. You're changing <em>someone
+   else's</em> roadmap, and goodwill is spent or earned here.</li>
+<li><strong>Contract.</strong> Turn the old path off and delete it. Everyone wants to skip this step, which
+   leaves two systems to run, secure and reconcile forever. A migration is done when the old thing
+   is off, so track that as the milestone rather than "new thing launched".</li>
 </ol>
-<p>PM-owned migration questions: What breaks for which cohort, and do they know? What's the
-comparison that proves the new path matches the old (for an AI swap: the eval diff and
-shadow-run comparison)? What's the rollback at each cohort? And who is watching the
-long tail — the last 5% of users on the old path who consume 50% of the effort?</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>A model or prompt swap is a migration too, even when it looks like a one-line config change. It
+gets the same treatment: an offline eval diff, a shadow or side-by-side run, a staged ramp with
+quality gates, and a rollback that re-pins the old version. <a href="tpm-for-ai-products.html">Technical product management for
+AI</a> covers why, including the retirement notices providers give. In any migration, you own three questions. What breaks for which cohort, and do they know? What
+comparison proves the new path matches the old, and what is the rollback at each cohort? Someone
+also has to own the long tail, because the last few customers on the old path often take a large
+share of the effort.</p>
+<h2 id="a-real-failure-knight-capital-august-2012">A real failure: Knight Capital, August 2012</h2>
+<p>The US Securities and Exchange Commission's order on Knight Capital is one of the clearest public
+records of a deploy going wrong. Knight deployed new trading code to its eight order-routing servers over several days, and a
+technician didn't copy it to one of them. No second technician reviewed the deployment. The new code reused a flag that once switched on an old, unused function called Power Peg. Orders
+carrying that flag set off the old code on the eighth server.</p>
+<p>While staff tried to find the problem in live trading, they uninstalled the new code from the
+seven servers where it had been deployed correctly. That made things worse, because incoming
+orders then set off the old code on those servers too. In about 45 minutes Knight built up an
+unintended multi-billion-dollar position, and it lost more than $460 million. For a PM the lesson isn't about trading. The order describes no supervisory procedures for
+incident response, an improvised uninstall that made things worse, a reused flag, and a
+deploy with no second check that every server got the same code.</p>
+<h2 id="from-the-show-always-roll-out-partially">From the show: always roll out partially</h2>
+<p>Shuhao Zhang, who demonstrated an agent-run path to production on the show, is firm on staged
+rollout even when time is short:</p>
+<blockquote>
+<p>"If you have the bandwidth and capacity, you should always do this partial rollout. Always. Even for a critical fix that, you know, you take an extra hour."
+— Shuhao Zhang, <a href="https://www.youtube.com/watch?v=-xQPRlk7VRE"><em>How to Ship to Production with AI Agents</em></a>, The Growth Podcast, around 37:58</p>
+</blockquote>
+<p>His argument is that partial rollout used to be costly because a person had to watch the numbers,
+and that agents can now do the watching. Whether or not you automate it, the extra hour is cheap
+next to the table above. Shobhit Chugh describes the other end of a product's life. His first product at Google came in
+through an acquisition, and he decided it had no future with Google Analytics already in the
+company:</p>
+<blockquote>
+<p>"So now it's all about how do we get customers to migrate successfully and still have a good experience."
+— Shobhit Chugh, <a href="https://www.youtube.com/watch?v=B5j84VU9OeY"><em>How to land your next PM role without working more, from Google PM turned Career Coach Shobhit Chugh</em></a>, The Growth Podcast, around 20:19</p>
+</blockquote>
+<p>That sentence is the whole migrate step. The decision to shut something down is the start of the
+work, and the customers' experience of moving is what they'll remember.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>The big-bang launch</strong> — 0% to 100% in one step, discovering scale, cost, and quality
+<li><strong>The big-bang launch</strong> goes from 0 to 100% in one step and finds scale, cost and quality
   problems with the whole user base watching.</li>
-<li><strong>Rollback theater</strong> — a rollback "plan" nobody rehearsed, defeated by a data format
-  change the moment it's needed.</li>
-<li><strong>Flag graveyard</strong> — a codebase of permanent flags multiplying test paths until nobody
+<li><strong>Rollback theatre</strong> is a rollback plan nobody rehearsed, which a data format change defeats the
+  moment it's needed.</li>
+<li><strong>The flag graveyard</strong> is a codebase of permanent flags, multiplying test paths until nobody
   knows what production actually does.</li>
-<li><strong>The 95% migration</strong> — old system still up "temporarily" two years later, doubling
-  the operational surface forever.</li>
-<li><strong>Silent model swaps</strong> (AI-specific) — prompt or model changed without eval diff or
-  staged ramp; behaviour regresses for a workflow you never thought to test.</li>
+<li><strong>The 95% migration</strong> leaves the old system up "temporarily" for years, doubling the operational
+  surface.</li>
+<li><strong>The silent model swap</strong> changes a prompt or model with no eval diff and no staged ramp, and
+  behaviour regresses for a workflow nobody thought to test.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Is deploy separated from release (flags), and can I say today's exposure
-      percentage for each in-flight feature?</li>
-<li class="task todo">Are abort criteria for the current rollout written down — and would a guardrail
-      breach flag off automatically or wait for a human?</li>
-<li class="task todo">Has rollback actually been rehearsed, including the data-compatibility question?</li>
-<li class="task todo">Do support and docs get enabled before the announcement, not after?</li>
-<li class="task todo">For the current migration: what's the contract date — when is the <em>old</em> thing off?</li>
+<li class="task todo">Separate deploy from release with flags, and know today's exposure percentage for each
+      feature in flight.</li>
+<li class="task todo">Write the abort criteria for your current rollout, and decide whether a breach turns the flag
+      off automatically or waits for a person.</li>
+<li class="task todo">Rehearse the rollback, including the question of whether new data works under the old
+      version.</li>
+<li class="task todo">Brief support and publish docs before the announcement, not after.</li>
+<li class="task todo">Put a date on the contract step of your current migration, when the <em>old</em> thing goes off.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="metrics-and-experimentation.html">Metrics &amp; experimentation</a></li>
-<li><a href="working-with-engineering.html">Working with engineering</a></li>
+<li><a href="incidents-and-postmortems.html">Incidents &amp; postmortems</a></li>
 <li><a href="tpm-for-ai-products.html">Technical product management for AI</a></li>
+<li><a href="../technical-product-sense/reliability-and-failure.html">Reliability &amp; failure</a> (technical
+  product sense): why systems fail, and what rollback protects.</li>
+<li><a href="../flowable/phases/08-versioning-and-migration/README.html">Versioning &amp; migration (Flowable)</a>:
+  a migration worked end to end.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>US Securities and Exchange Commission, <a href="https://www.sec.gov/litigation/admin/2013/34-70694.pdf"><em>In the Matter of Knight Capital Americas LLC</em>, Release
+  No. 34-70694</a>, 16 October 2013 (the
+  eight-server deployment, the repurposed Power Peg flag, the uninstall that worsened the problem,
+  about 45 minutes and more than $460 million) (as of 2026-11-28).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="metrics-and-experimentation.html"><span class="lbl">← Previous</span><span class="ttl">Metrics &amp; experimentation</span></a><a class="navcard next" href="incidents-and-postmortems.html"><span class="lbl">→ Next</span><span class="ttl">Incidents &amp; postmortems</span></a></div><footer class="foot"><strong>Core insight:</strong> Product management is a loop, not a lane. AI raises the stakes: without evals and careful releases, a product is a demo with traffic.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#progressive-delivery">Progressive delivery</a><a class="h2" href="#launch-release">Launch ≠ release</a><a class="h2" href="#migrations-the-transition-is-the-project">Migrations: the transition is the project</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#deploy-is-not-release">Deploy is not release</a><a class="h2" href="#worked-example-what-a-canary-buys-you">Worked example: what a canary buys you</a><a class="h2" href="#launch-is-not-release-either">Launch is not release either</a><a class="h2" href="#migrations-the-transition-is-the-project">Migrations: the transition is the project</a><a class="h2" href="#a-real-failure-knight-capital-august-2012">A real failure: Knight Capital, August 2012</a><a class="h2" href="#from-the-show-always-roll-out-partially">From the show: always roll out partially</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

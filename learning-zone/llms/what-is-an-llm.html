@@ -59,39 +59,15 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 01</span>
     <h1>What an LLM actually is</h1>
   </div>
-  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/inside-one-llm-request.html">Inside one LLM request →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>A large language model does one thing: given some text, it predicts the most likely next
-small piece of text, called a <strong>token</strong>. It does this once, appends the result, and does it
-again, and again, until it decides to stop. A sentence, a paragraph, a whole essay is built
-this way, one token at a time. There is no separate "understanding" step and no lookup
-table of answers. The skill comes entirely from <strong>training</strong>: the model reads enormous
-amounts of text beforehand and adjusts billions of internal numbers so its next-token
-guesses get better and better. Once training ends, the model is frozen. Every time your
-product calls it afterward is <strong>inference</strong> — using the frozen model to make guesses, not
-teaching it anything new. This single mechanism, next-token prediction, explains far more
-of an LLM's behavior, and its limits, than any product leader expects on first hearing it.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — Every question you will ask about an LLM later in this module — why
-it forgets, why it's confident and wrong, why the same prompt costs money each time — has
-its root in this one fact: the model predicts the next token, and nothing more.</p>
-<p><strong>What it changes in your decisions</strong> — You stop expecting the model to "know" things the
-way a database knows a row. You start treating it as a very capable guesser, and you
-design your product to check its guesses where being wrong is costly.</p>
-<p><strong>Ask yourself</strong> — <em>"When our model gives a confident, wrong answer, are we surprised
-because we've been thinking of it as a database instead of a predictor?"</em></p>
-<p><strong>Risk if ignored</strong> — A team builds a feature that assumes the model "remembers" a fact
-it was told once, or "knows" something outside its training, and discovers the failure
-only after a customer does.</p>
-</blockquote>
-<h2 id="the-mental-model-an-extremely-well-read-guesser">The mental model: an extremely well-read guesser</h2>
-<p>Picture someone who has read a meaningful share of the internet, every book they could get,
-and millions of conversations, and who has one skill, honed to an extraordinary degree:
-given the start of a sentence, guess the next word. Do that guess over and over, feeding
-each guess back in as new input, and you get a full response. That is a large language
-model. The guessing is not random — it is shaped by everything the model read — but it is
-still a guess, weighted toward what is likely, not verified against what is true.</p>
+  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/inside-one-llm-request.html">Inside one LLM request →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>A customer asks your support bot how long they have to return a jacket. The bot answers in a warm, confident paragraph, and it quotes last month's refund policy, the one you replaced two weeks ago. Nobody on the team told it the old policy. Nobody told it the new one either. So where did the answer come from, and why did it sound so sure?</p>
+<p>The answer to that question explains most of what you'll ever need to know about a large language model (LLM). It isn't a database that looked up the wrong row. It's a very well-read guesser that produced the most likely-sounding answer, and likely-sounding is not the same as true. This lesson walks through that one mechanism. Then, when the model surprises you, you'll be able to tell a bug from the machine working exactly as built.</p>
+<h2 id="one-trick-repeated">One trick, repeated</h2>
+<p>Given some text, an LLM predicts the most likely next small piece of text, called a <strong>token</strong>. It appends that token and predicts again, and again, until it decides to stop. A sentence, a paragraph and a whole essay are all built this way, one token at a time. There is no separate "understanding" step and no table of stored answers.</p>
+<p>The skill comes from <strong>training</strong>. Before you ever call it, the model reads an enormous amount of text and adjusts billions of internal numbers so its next-token guesses get better. Then training ends and the model is frozen. Every call your product makes after that is <strong>inference</strong>: using the frozen model to make guesses, not teaching it anything new.</p>
+<p>Picture someone who has read a large share of the internet, every book they could find and millions of conversations, and who has one skill honed to an extreme. Give them the start of a sentence and they'll guess the next word. Feed each guess back in, and you get a full answer. The guessing isn't random, because everything they read shapes it. But it's still weighted toward what's likely, and nothing in the loop checks it against what's true. That's also where the analogy stops working. A well-read person can say "I'm not sure" from a sense of their own knowledge, while the model only has whatever its training rewarded.</p>
 <style>
 .dgm-ti{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -160,41 +136,19 @@ still a guess, weighted toward what is likely, not verified against what is true
 </div>
 
 <h2 id="tokens-the-models-actual-unit-of-text">Tokens: the model's actual unit of text</h2>
-<p>A model does not see words the way you do. It sees <strong>tokens</strong> — pieces of text, often
-smaller than a word, that a fixed vocabulary breaks language into. The tokenizer can change
-between models. Anthropic, for example, says Claude 4.7 and later models use a newer
-tokenizer that turns the same text into about 30 percent more tokens than earlier models.
-Count tokens with the model you plan to use. As an illustration, a longer word may split into two or three pieces, while a short, common word
-is often one token on its own. This matters for a product leader for three concrete
-reasons. <strong>Cost</strong> is usually counted in tokens. Anthropic, for example, bills Claude by
-input tokens and output tokens. Check your own vendor's pricing page, but expect token
-count to be a real line item. <strong>The context window</strong>, covered in the next lesson, is measured in tokens, not
-words or characters. <strong>Some tasks that look easy to a human are hard for a model precisely
-because of tokens</strong> — counting the letters in a word is awkward for a model that never sees
-individual letters, only token chunks that may not align with them.</p>
+<p>A model doesn't see words the way you do. It sees tokens, which are pieces of text, often smaller than a word, that a fixed vocabulary breaks language into. As an illustration, a long word may split into two or three pieces, while a short, common word is often one token on its own.</p>
+<p>The tokenizer can change between models. Anthropic says Claude 4.7 and later models use a newer tokenizer that turns the same text into about 30 percent more tokens than earlier models did. On the current tokenizer, 1M tokens is about 555,000 words, against about 750,000 on earlier models. So count tokens with the model you plan to use, not the one you used last year.</p>
+<p>Tokens matter to you for three plain reasons. Cost is usually counted in them: Anthropic, for example, bills Claude by input tokens and output tokens, and other vendors set their own pricing, so check your vendor's page. The <a href="the-context-window.html">context window</a>, covered next, is measured in tokens, not words. And some tasks that look easy to a person are awkward for a model because of tokens. Counting the letters in a word can be awkward for something that reads chunks of text, which may not line up with single letters.</p>
 <h2 id="inside-the-model-attention">Inside the model: attention</h2>
-<p>To predict the next token, the model must decide which earlier tokens matter. The step
-that does this is the <strong>attention mechanism</strong>. It is the core of the <strong>transformer</strong>, the
-model design behind LLMs such as Llama 3 and GPT-2. Meta's model card for Llama 3 describes it
-as "an auto-regressive language model that uses an optimized transformer architecture."
-Auto-regressive means it predicts one token at a time, as above.</p>
-<p>Here is the mechanism in plain words. Each token starts as a list of numbers. The model
-turns each token into three new lists:</p>
+<p>To predict the next token, the model has to decide which earlier tokens matter. The step that does this is the <strong>attention mechanism</strong>. It's the core of the <strong>transformer</strong>, the model design behind LLMs such as Llama 3 and GPT-2. Meta's model card for Llama 3 describes it as "an auto-regressive language model that uses an optimized transformer architecture." Auto-regressive just means it predicts one token at a time, as above.</p>
+<p>Here's the mechanism in plain words. Each token starts as a list of numbers, and the model turns each token into three new lists:</p>
 <ul>
 <li>a <strong>query</strong>: what this token is looking for</li>
 <li>a <strong>key</strong>: what this token offers, like a label</li>
 <li>a <strong>value</strong>: the content this token passes on</li>
 </ul>
-<p>For each token, the model compares its query with the key of every token it can see. A
-close match gives a high score. The scores become weights that add up to 1. The token then
-takes a blend of the values, weighted by those scores. After this step, each token's numbers
-carry information from the tokens it found relevant.</p>
-<p>Three terms complete the picture. <strong>Self-attention</strong> means the queries, keys and values
-all come from the same text, so the text attends to itself. A <strong>causal mask</strong> lets each
-token look only at tokens before it, never after. That keeps next-token prediction honest:
-the model cannot peek at the answer. <strong>Multi-head</strong> attention runs several of these
-comparisons side by side, so different heads can attend to different parts of the text. A transformer stacks many blocks. Each block has an attention layer and a
-small network that works on each token alone.</p>
+<p>For each token, the model compares its query with the key of every token it can see, and a close match gives a high score. The scores become weights that add up to 1. The token then takes a blend of the values, weighted by those scores. After this step, each token's numbers carry information from the tokens it found relevant.</p>
+<p>Three more terms complete the picture. <strong>Self-attention</strong> means the queries, keys and values all come from the same text, so the text attends to itself. A <strong>causal mask</strong> lets each token look only at tokens before it, never after, which keeps next-token prediction honest because the model can't peek at the answer. <strong>Multi-head</strong> attention runs several of these comparisons side by side, so different heads can attend to different parts of the text. A transformer stacks many blocks, and each block has an attention layer plus a small network that works on each token alone.</p>
 <style>
 .dgm-at{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-info-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -215,7 +169,7 @@ small network that works on each token alone.</p>
 </style>
 <div class="dgm-at"><span class="dgm-at-chip">Attention</span>
 <h4>Where the token "it" looks</h4>
-<p class="dgm-at-sub">Illustrative weights from the worked example. They add up to 1. With a causal mask, "it" sees only itself and earlier tokens.</p>
+<p class="dgm-at-sub">Illustrative weights from the worked example. They add up to 1, apart from rounding. With a causal mask, "it" sees only itself and earlier tokens.</p>
 <div class="dgm-at-rows">
 <div class="dgm-at-row"><span class="dgm-at-tok">The</span><div class="dgm-at-track"><div class="dgm-at-bar" style="width:6.7%"></div></div><span class="dgm-at-w">0.067</span></div>
 <div class="dgm-at-row top"><span class="dgm-at-tok">refund</span><div class="dgm-at-track"><div class="dgm-at-bar" style="width:49.8%"></div></div><span class="dgm-at-w">0.498</span></div>
@@ -226,71 +180,19 @@ small network that works on each token alone.</p>
 <p class="dgm-at-foot">the new numbers for "it" = a blend of each token's value, in these proportions</p>
 </div>
 
-<p>Think of a reader who meets the word "it" and glances back to find what "it" means. That
-is the intuition, and it breaks in two places. The model does not look up a meaning. Its
-scores are learned numbers, and they can favour the wrong word. It also does not glance at
-one word at a time. Every head scores every earlier token at once.</p>
-<p><strong>Why this matters for speed and compute.</strong> Every token is scored against every token it
-can see. With n tokens, that is a table of n × n scores, for each head in each layer. Double
-the tokens and the table grows about four times. This is why the <a href="the-context-window.html">context window</a>
-has a real ceiling. It is also why the compute and the wait for a long prompt grow faster
-than its length. The
-scores are matrix multiplications, the operation covered in
-<a href="../tensors/matrix-multiplication.html">Tensors: matrix multiplication</a>.</p>
-<p><strong>The tradeoff.</strong> Full attention lets every token see every earlier token, and you pay for
-that with compute that grows with the square of the length. Model makers trim it with
-other designs. Grouped-query attention shares each key and value head across several query
-heads. Meta's Llama 3 model card says it uses this "to improve inference efficiency". In
-sliding-window attention, each token sees only the most recent tokens inside the window.
-Older tokens drop out of its direct view. <a href="../ai/01-inference-internals.html#kv-cache-management">KV cache management</a>
-covers these designs. This lesson does not repeat them.</p>
-<p><strong>Ask your eng team:</strong> <em>"When our prompt doubles in length, what happens to our cost and
-latency, and have we measured it or assumed it?"</em></p>
-<h2 id="training-versus-inference-two-very-different-costs">Training versus inference: two very different costs</h2>
-<p>Training happens once, on a huge amount of computing power, and produces the frozen model.
-This is why a vendor can spend a long time and a lot of money building a model, then let
-millions of people use it. Inference happens every single time your product calls the
-model, and it is a much smaller cost per call — but it happens constantly, so it is the
-cost that actually shows up on your monthly bill. Confusing the two leads to real
-mistakes: teams sometimes think "teaching" the model a new fact by mentioning it once means
-the model has learned it permanently, when in fact nothing changes in the frozen model at
-all. What changed is only the text you sent for that one request. The next request starts
-from the same frozen model, knowing nothing extra unless you send it again.</p>
-<h2 id="reasoning-models-more-tokens-before-the-answer">Reasoning models: more tokens before the answer</h2>
-<p>Many current models are trained to think first. Before the visible answer, they write out
-working in their own words, then answer. This is still next-token prediction. The model
-just predicts more tokens, and the working helps on math, code and multi-step analysis.
-Three product facts follow. Thinking tokens are billed as output tokens, even when the
-vendor does not show them. OpenAI and Anthropic both say so. They also occupy the context
-window. And you steer the amount with a setting, usually called <strong>reasoning effort</strong>
-(OpenAI) or <strong>effort</strong> (Anthropic), not with a longer prompt. Higher effort means better
-answers on hard tasks, and a slower, costlier call. See
-<a href="choosing-a-model.html">Choosing a model</a> for how to set it.</p>
-<h2 id="why-this-mechanism-explains-so-much">Why this mechanism explains so much</h2>
-<p>Next-token prediction, alone, explains three things that otherwise look mysterious.
-<strong>Fluency without guaranteed truth</strong> — the model is optimized to produce likely-sounding
-continuations, not verified facts, which is why confident and wrong answers are a normal
-output of the mechanism, not a rare bug. <strong>The need for grounding</strong> — because the model has
-no memory beyond its training and the current request, any fact that must be current or
-specific to your business has to be supplied at request time, which is the entire premise
-of retrieval, covered in the <a href="../rag-vector-databases/index.html">RAG &amp; vector databases module</a>.
-<strong>Why longer generation costs more</strong> — every additional token is another prediction step,
-so a longer answer is not a flat fee, it is proportionally more work.</p>
+<p>Think of a reader who meets the word "it" and glances back to find what "it" means. That's the intuition, and it breaks in two places. The model doesn't look up a meaning: its scores are learned numbers, and they can favour the wrong word. It also doesn't glance at one word at a time, because every head scores every earlier token at once.</p>
+<p><strong>Why this matters for speed and compute.</strong> Every token is scored against every token it can see. With n tokens, that's a table of n × n scores, for each head in each layer, so when you double the tokens the table grows about four times. This is why the <a href="the-context-window.html">context window</a> has a real ceiling. It's also why the compute and the wait for a long prompt grow faster than its length. The scores are matrix multiplications, the operation covered in <a href="../tensors/matrix-multiplication.html">Tensors: matrix multiplication</a>.</p>
+<p><strong>The tradeoff.</strong> Full attention lets every token see every earlier token, and you pay for that with compute that grows with the square of the length. Model makers trim it with other designs. Grouped-query attention shares each key and value head across several query heads, and Meta's Llama 3 model card says it uses this "to improve inference efficiency". In sliding-window attention, each token sees only the most recent tokens inside a window, so older tokens drop out of its direct view. <a href="../ai/01-inference-internals.html#kv-cache-management">KV cache management</a> covers these designs, and this lesson doesn't repeat them.</p>
+<p>Here's one question for your next review: <em>"When our prompt doubles in length, what happens to our cost and latency, and have we measured it or assumed it?"</em></p>
 <h2 id="worked-example-what-it-looks-at">Worked example: what "it" looks at</h2>
-<p><em>This example is illustrative. The scores are assumed, not taken from a real model. The
-code in Under the hood reproduces every number.</em></p>
-<p>The text so far is "The refund failed because it". The model must decide what "it" refers
-to. Follow the attention step for the token "it".</p>
+<p><em>This example is illustrative. The scores are assumed, not taken from a real model. The code in "Under the hood" below reproduces every number.</em></p>
+<p>The text so far is "The refund failed because it". The model must decide what "it" refers to, so let's follow the attention step for the token "it".</p>
 <ol>
-<li><strong>Score.</strong> Compare the query of "it" with the key of each token it can see. The assumed
-   scores, after scaling, are: The 0, refund 2, failed 1, because 0, it 1.</li>
-<li><strong>Turn scores into weights.</strong> Raise e to each score: 1, 7.389, 2.718, 1 and 2.718. They
-   add up to 14.826. Divide each by 14.826. The weights are 0.067, 0.498, 0.183, 0.067 and
-   0.183. They add up to 1, apart from rounding.</li>
-<li><strong>Blend.</strong> The new numbers for "it" are a mix of the values, about half from "refund".
-   The model has linked "it" to "refund".</li>
+<li><strong>Score.</strong> Compare the query of "it" with the key of each token it can see. The assumed scores, after scaling, are: The 0, refund 2, failed 1, because 0, it 1.</li>
+<li><strong>Turn scores into weights.</strong> Raise e to each score: 1, 7.389, 2.718, 1 and 2.718. They add up to 14.826. Divide each by 14.826, and the weights are 0.067, 0.498, 0.183, 0.067 and 0.183. They add up to 1, apart from rounding.</li>
+<li><strong>Blend.</strong> The new numbers for "it" are a mix of the values, about half from "refund". The model has linked "it" to "refund".</li>
 </ol>
-<p>Now the cost. All figures below are derived: they are n × n, and the step is shown.</p>
+<p>Now the cost. All figures below are derived: they're n × n, and the step is shown.</p>
 <table>
 <thead>
 <tr>
@@ -312,33 +214,45 @@ to. Follow the attention step for the token "it".</p>
 </tr>
 </tbody>
 </table>
-<p>The prompt doubled. The score table grew four times. The mask roughly halves the table, and
-it does not change the fourfold growth.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>The prompt doubled and the score table grew four times. The mask roughly halves the table, but it doesn't change the fourfold growth.</p>
+<h2 id="training-versus-inference-two-very-different-costs">Training versus inference: two very different costs</h2>
+<p>Training happens once, on a huge amount of computing power, and produces the frozen model. That's why a vendor can spend a long time and a lot of money building a model and then let millions of people use it. Inference happens every time your product calls the model. Each call costs far less than training did, but the calls never stop, so inference is the cost that shows up on your monthly bill.</p>
+<p>Confusing the two leads to a real mistake. Teams sometimes think that mentioning a new fact once has "taught" the model, when nothing in the frozen model changed at all. What changed was only the text you sent for that one request. The next request starts from the same frozen model and knows nothing extra unless you send it again. That's exactly what happened to the support bot: nobody sent it the new refund policy, so it guessed from whatever its training made likely.</p>
+<h2 id="reasoning-models-more-tokens-before-the-answer">Reasoning models: more tokens before the answer</h2>
+<p>Many current models are trained to think first. Before the visible answer, they write out working in their own words, then answer. This is still next-token prediction; the model just predicts more tokens, and the working helps on math, code and multi-step analysis.</p>
+<p>Three product facts follow. Thinking tokens are billed as output tokens, even when the vendor doesn't show them, and OpenAI and Anthropic both say so. They also take up room in the context window. And you steer the amount with a setting, usually called <strong>reasoning effort</strong> (OpenAI) or <strong>effort</strong> (Anthropic), not with a longer prompt. Higher effort tends to give better answers on hard tasks, at the price of a slower, costlier call. <a href="choosing-a-model.html">Choosing a model</a> covers how to set it.</p>
+<h2 id="why-confident-and-wrong-is-normal">Why confident and wrong is normal</h2>
+<p>The model is built to produce likely-sounding continuations, not checked facts. So a confident, wrong answer is a normal output of the mechanism, not a rare bug. OpenAI's 2025 research adds a second cause. Most benchmarks score only accuracy, so a guess earns a chance of credit and "I don't know" earns none, and training toward those scores teaches models to guess.</p>
+<p>OpenAI's SimpleQA example makes the point with numbers. The o4-mini model scored slightly higher accuracy (24 percent) than gpt-5-thinking-mini (22 percent). But o4-mini was wrong far more often (75 percent against 26 percent), because gpt-5-thinking-mini declined to answer 52 percent of the time and o4-mini only 1 percent. When someone shows you a model's accuracy, ask for its error rate and its abstention rate too.</p>
+<p>Two more things follow from the same mechanism. Any fact that must be current or specific to your business has to be supplied at request time, because the model has no memory beyond its training and the current request. That's the whole premise of retrieval, covered in the <a href="../rag-vector-databases/index.html">RAG &amp; vector databases module</a>. And a longer answer costs more, because every extra token is another prediction step.</p>
+<h2 id="from-the-show-what-power-users-know-and-whether-hallucination-can-be-fixed">From the show: what power users know, and whether hallucination can be fixed</h2>
+<p>Alex Danilowicz, who runs the prototyping company Magic Patterns, was asked what PMs should learn first about these tools. His list started with how LLMs work, and he named the context window and context rot. Then he made an observation about his own users.</p>
+<blockquote>
+<p>"I notice our power users, they understand the context window."
+— Alex Danilowicz, <a href="https://www.youtube.com/watch?v=qPFRsJzb8tk"><em>I put the 5 best AI prototyping tools to the test with Magic Patterns CEO Alex Danilowicz</em></a>, The Growth Podcast, around 39:33</p>
+</blockquote>
+<p>On hallucination, two guests land in different places. Jack Hirsch, Okta's vice president (VP) of product management and AI, talks about it as something you plan around, the way you'd check the original sources behind a Wikipedia article.</p>
+<blockquote>
+<p>"doesn't matter how good you think you've gotten your prompt. There's always going to be hallucination."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 50:19</p>
+</blockquote>
+<p>Aman Khan pushes back on treating hallucination only as a defect. In his walk through prompting, RAG and fine-tuning, he says these models are now very good at generalizing. Fine-tuning a model to specialise it, he says, can trade away some of that generality.</p>
+<blockquote>
+<p>"hallucinations are a feature, not a bug of these models."
+— Aman Khan, <a href="https://www.youtube.com/watch?v=Ej4pBDaHspk"><em>AI PM Crash Course 2026: Prototyping → Observability → Evals</em></a>, The Growth Podcast, around 01:42:31</p>
+</blockquote>
+<p>This lesson's reading is that the two views fit together better than they first appear. Hirsch's context is security, where a made-up fact is a defect you have to catch. Khan's context is the model's broad ability to produce something new, which is what you want when it drafts or brainstorms. Both are views from the show, not findings. What decides which one applies to you is the cost of a wrong answer in your feature.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Treating the model like a database</strong> — expecting it to "know" a fact it was never
-  trained on or told this request, instead of recognizing it can only guess.</li>
-<li><strong>Assuming a mention becomes memory</strong> — believing that telling the model something once
-  means it will remember it in a future, separate conversation.</li>
-<li><strong>Ignoring token cost</strong> — pricing a feature by "one API call" instead of by the tokens
-  it sends and receives, which is how vendors such as Anthropic bill, and being surprised by
-  the bill.</li>
-<li><strong>Expecting letter-level precision</strong> — asking a model to count characters or reverse a
-  word and treating the frequent mistakes as a bug, when they follow directly from how
-  tokens work.</li>
-<li><strong>Planning long context as linear</strong> — assuming a prompt twice as long needs twice the
-  compute and time. The attention step grows faster than that, so a long-document
-  feature can miss its latency target at the largest inputs.</li>
+<li><strong>Treating the model like a database:</strong> the team expects it to "know" a fact it was never trained on or told in this request. It can only guess.</li>
+<li><strong>Assuming a mention becomes memory:</strong> someone tells the model something once and expects it to remember in a later, separate conversation.</li>
+<li><strong>Pricing by the call, not the token:</strong> the feature is costed as "one API call" instead of by tokens sent and received. Vendors such as Anthropic bill by the token, so the invoice is a surprise.</li>
+<li><strong>Expecting letter-level precision:</strong> the model is asked to count characters or reverse a word, and its mistakes get logged as bugs when they can follow from how tokens work. Test your own model on this before you promise it.</li>
+<li><strong>Planning long context as linear:</strong> the team assumes a prompt twice as long needs twice the compute and time. Attention grows faster than that, so a long-document feature can miss its latency target at the largest inputs.</li>
 </ul>
 <h2 id="under-the-hood-attention-in-a-few-lines">Under the hood: attention in a few lines</h2>
-<p>The formula is <code>softmax(Q·Kᵀ / √d + mask) · V</code>. <code>Q</code>, <code>K</code> and <code>V</code> hold the queries, keys and
-values, one row per token. <code>d</code> is the length of each key. The mask adds minus infinity to
-every score for a later token, so its weight becomes 0. PyTorch's reference version of
-<code>scaled_dot_product_attention</code> follows the same steps: multiply queries by keys, scale by
-<code>1 / √d</code>, apply a lower-triangle mask when <code>is_causal</code> is set, take the softmax, then
-multiply by the values.</p>
-<p>This standard-library version reproduces the worked example. The queries and keys are
-assumed. The values are one-hot, so the output for "it" shows its weights directly.</p>
+<p>The formula is <code>softmax(Q·Kᵀ / √d + mask) · V</code>. <code>Q</code>, <code>K</code> and <code>V</code> hold the queries, keys and values, one row per token, and <code>d</code> is the length of each key. The mask adds minus infinity to every score for a later token, so its weight becomes 0. PyTorch's reference version of <code>scaled_dot_product_attention</code> follows the same steps: multiply queries by keys, scale by <code>1 / √d</code>, apply a lower-triangle mask when <code>is_causal</code> is set, take the softmax, then multiply by the values.</p>
+<p>This standard-library version reproduces the worked example. The queries and keys are assumed. The values are one-hot, so the output for "it" shows its weights directly.</p>
 <pre><code class="language-python">import math
 
 def softmax(row):
@@ -374,38 +288,24 @@ for n in (8_000, 16_000):
     print(n, n * n, n * (n + 1) // 2)
 assert 16_000 ** 2 == 4 * 8_000 ** 2
 </code></pre>
-<p>The query for "it" is <code>[2, 0, 0, 0]</code>. Its dot products with the five keys are 0, 4, 2, 0
-and 2. Dividing by √4 = 2 gives the scores 0, 2, 1, 0 and 1 from the worked example. A real
-model learns <code>Q</code>, <code>K</code> and <code>V</code> from weight tables, uses hundreds of numbers per token, and
-runs many heads in parallel. PyTorch's <code>MultiheadAttention</code> documents that last step: each
-head runs attention on its own projections, and the heads are joined and multiplied by one
-more weight table.</p>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<p>The query for "it" is <code>[2, 0, 0, 0]</code>. Its dot products with the five keys are 0, 4, 2, 0 and 2, and dividing by √4 = 2 gives the scores 0, 2, 1, 0 and 1 from the worked example. A real model learns <code>Q</code>, <code>K</code> and <code>V</code> from weight tables, uses hundreds of numbers per token, and runs many heads in parallel. PyTorch's <code>MultiheadAttention</code> documents that last step: each head runs attention on its own projections, and the heads are joined and multiplied by one more weight table.</p>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Does our team describe the model as a predictor, not a database, in planning
-      conversations?</li>
-<li class="task todo">Have we checked whether a "fact" our product depends on is actually in the model's
-      training, or does it need to be supplied at request time?</li>
-<li class="task todo">Is our cost model based on token counts, not a flat per-call assumption?</li>
-<li class="task todo">For any task involving exact counting, spelling, or character-level detail, have we
-      tested it directly instead of assuming the model handles it like a human would?</li>
-<li class="task todo">If we use a reasoning model, do we budget for thinking tokens, and have we set effort
-      on purpose?</li>
-<li class="task todo">For long-input features, have we measured cost and latency at our largest real
-      input, not only at a typical one?</li>
+<li class="task todo">In your next planning meeting, listen for the model being described as something that "knows". Reframe it as a predictor, and ask where a wrong guess would hurt.</li>
+<li class="task todo">List the facts your feature depends on, and mark which ones must be sent at request time because they change or are yours alone.</li>
+<li class="task todo">Rebuild your cost model in tokens in and tokens out, not calls.</li>
+<li class="task todo">Test any task that needs exact counting, spelling or character-level detail directly, before you promise it.</li>
+<li class="task todo">If you use a reasoning model, budget for thinking tokens and set effort on purpose.</li>
+<li class="task todo">For long-input features, measure cost and latency at your largest real input, not only a typical one.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="the-context-window.html">The context window</a> — the limit that follows directly from
-  how prediction works.</li>
-<li><a href="../rag-vector-databases/why-rag.html">Why RAG?</a> — supplying facts the frozen model does
-  not have.</li>
-<li><a href="../ai/01-inference-internals.html">Inference internals</a> — the engineering
-  depth behind prefill, decode, and the cost of each token.</li>
-<li><a href="../ai/01-inference-internals.html#kv-cache-management">KV cache management</a> — why
-  a model keeps the keys and values of earlier tokens while it generates.</li>
-<li><a href="../tensors/matrix-multiplication.html">Matrix multiplication</a> — the operation that
-  computes the attention scores, and how to count its cost.</li>
+<li><a href="the-context-window.html">The context window</a>: the limit that follows directly from how prediction works.</li>
+<li><a href="../transformers/attention.html">Attention</a> in the Transformers track goes deeper on the mechanism above.</li>
+<li><a href="../rag-vector-databases/why-rag.html">Why RAG?</a>: supplying facts the frozen model doesn't have.</li>
+<li><a href="../ai/01-inference-internals.html">Inference internals</a>: the engineering depth behind prefill, decode and the cost of each token.</li>
+<li><a href="../ai/01-inference-internals.html#kv-cache-management">KV cache management</a>: why a model keeps the keys and values of earlier tokens while it generates.</li>
+<li><a href="../tensors/matrix-multiplication.html">Matrix multiplication</a>: the operation that computes the attention scores, and how to count its cost.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
@@ -438,25 +338,34 @@ more weight table.</p>
   so each token sees only the most recent tokens inside the window. Read 2026-10.</li>
 <li>Anthropic, Claude documentation,
   <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a>:
-  conversation history is billed as input tokens and generated text as output tokens.
-  Read 2026-10-11. Other vendors set their own pricing.</li>
+  conversation history is billed as input tokens and thinking tokens as output tokens; thinking
+  tokens count toward the window. As of 2026-12-12. Other vendors set their own pricing.</li>
+<li>OpenAI, <a href="https://openai.com/index/why-language-models-hallucinate/">Why language models hallucinate</a>
+  (5 September 2025): standard training and evaluation reward guessing over admitting
+  uncertainty; the SimpleQA figures above (abstentions 52 and 1 percent, accuracy 22 and 24
+  percent, errors 26 and 75 percent). As of 2026-12-12.</li>
+<li>Anthropic, Claude documentation,
+  <a href="https://platform.claude.com/docs/en/models/overview">Models overview</a>: 1M tokens is
+  roughly 555,000 words on the tokenizer introduced with Opus 4.7, against about 750,000 on
+  earlier models. As of 2026-12-12.</li>
 <li>Anthropic, Claude documentation,
   <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Token counting</a>:
   Claude 4.7 and later models use a newer tokenizer, and the same input text produces
   approximately 30 percent more tokens than on earlier models, depending on the content.
-  The page advises recounting prompts against the model you plan to use. Read 2026-10-11.</li>
+  The page advises recounting prompts against the model you plan to use. As of 2026-12-12.</li>
 <li>Anthropic, Claude documentation,
   <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a>: thinking
   tokens are billed as output tokens, even when the text is not returned, and count toward
-  <code>max_tokens</code>. Read 2026-10-25.</li>
+  <code>max_tokens</code>. As of 2026-12-12.</li>
 <li>OpenAI, <a href="https://developers.openai.com/api/docs/guides/reasoning">Reasoning guide</a>:
   reasoning tokens are not visible through the API, occupy context-window space, and are
-  billed as output tokens; effort values vary by model. Read 2026-10-25.</li>
-<li>The worked example's scores, queries, keys and values are assumed. The weights and the
-  score counts are computed by the code in Under the hood.</li>
+  billed as output tokens; effort values vary by model. Read 2026-11-24.</li>
+<li>The opening support-bot scene is invented. The worked example's scores, queries, keys and
+  values are assumed. The weights and the score counts are computed by the code in Under the hood.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="index.html"><span class="lbl">← Previous</span><span class="ttl">Overview</span></a><a class="navcard next" href="the-context-window.html"><span class="lbl">→ Next</span><span class="ttl">The context window</span></a></div><footer class="foot"><strong>Core insight:</strong> Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-an-extremely-well-read-guesser">The mental model: an extremely well-read guesser</a><a class="h2" href="#tokens-the-models-actual-unit-of-text">Tokens: the model&#x27;s actual unit of text</a><a class="h2" href="#inside-the-model-attention">Inside the model: attention</a><a class="h2" href="#training-versus-inference-two-very-different-costs">Training versus inference: two very different costs</a><a class="h2" href="#reasoning-models-more-tokens-before-the-answer">Reasoning models: more tokens before the answer</a><a class="h2" href="#why-this-mechanism-explains-so-much">Why this mechanism explains so much</a><a class="h2" href="#worked-example-what-it-looks-at">Worked example: what &quot;it&quot; looks at</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood-attention-in-a-few-lines">Under the hood: attention in a few lines</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#one-trick-repeated">One trick, repeated</a><a class="h2" href="#tokens-the-models-actual-unit-of-text">Tokens: the model&#x27;s actual unit of text</a><a class="h2" href="#inside-the-model-attention">Inside the model: attention</a><a class="h2" href="#worked-example-what-it-looks-at">Worked example: what &quot;it&quot; looks at</a><a class="h2" href="#training-versus-inference-two-very-different-costs">Training versus inference: two very different costs</a><a class="h2" href="#reasoning-models-more-tokens-before-the-answer">Reasoning models: more tokens before the answer</a><a class="h2" href="#why-confident-and-wrong-is-normal">Why confident and wrong is normal</a><a class="h2" href="#from-the-show-what-power-users-know-and-whether-hallucination-can-be-fixed">From the show: what power users know, and whether hallucination can be fixed</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#under-the-hood-attention-in-a-few-lines">Under the hood: attention in a few lines</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

@@ -59,18 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 06</span>
     <h1>Practice: hill climbing</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p><strong>Hill climbing</strong> is the loop that turns an eval set into a better product. You score the current version. You read the failures and name their causes. You pick the most common cause and make one change aimed at it. You score again on the same set. If the score rose, and a fresh set agrees, you keep the change. Then you repeat.</p>
-<p>The loop is simple. Four habits make it work. <strong>Read failures by hand</strong>, because the cause is in the text. <strong>Change one thing at a time</strong>, so you know what helped. <strong>Keep a log</strong>, so you can see what you tried. And <strong>protect a holdout set</strong>, so you do not climb a hill that exists only in your test.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — Most AI quality gains come from many small, measured steps, not from one big rewrite. The team that climbs faster and more honestly wins.</p>
-<p><strong>What it changes in your decisions</strong> — You ask to see the log, not only the latest score. You fund time for reading failures. You insist on a holdout set and on noise bands.</p>
-<p><strong>Ask your team</strong> — <em>"What were the last five changes, what did each do to the score and to the holdout, and what is the biggest failure cause now?"</em></p>
-<p><strong>Risk if ignored</strong> — A score that rises on the team's test and does not rise for users, because the test was tuned until it meant nothing.</p>
-</blockquote>
-<h2 id="the-mental-model-climb-then-check-on-fresh-ground">The mental model: climb, then check on fresh ground</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>The team reports a big week. The eval score went from 79% to 88% after someone added a dozen worked examples to the prompt, and the slide has a green arrow on it. You ask one question, which is what the holdout set did, and the room gets quieter. It moved one case. This practice lesson is about the loop that turns an eval set into a better product, and about the habits that keep a rising score honest.</p>
+<h2 id="the-loop">The loop</h2>
+<p><strong>Hill climbing</strong> is a simple loop. You score the current version, read the failures and name their causes. You pick the most common cause and make one change aimed at it. Then you score again on the same set, and if the score rose and a fresh set agrees, you keep the change and go round again.</p>
+<p>Four habits make the loop work. Read failures by hand, because the cause is in the text and not in the score. Change one thing at a time, so you know what helped. Keep a log, so the team can see what it already tried. And protect a holdout set, so you don't climb a hill that exists only in your test.</p>
 <style>
 .dgm-hc{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -103,7 +98,7 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-hc-sub">The holdout shows whether the hill is real.</p>
   <div class="dgm-hc-grid">
     <div class="dgm-hc-c dgm-hc-info"><h5><span class="dgm-hc-n">1</span>Score on dev</h5><span class="dgm-hc-t">pass rate and noise band</span><p>Same cases every time.</p></div>
-    <div class="dgm-hc-c dgm-hc-discovery"><h5><span class="dgm-hc-n">2</span>Read failures</h5><span class="dgm-hc-t">at least 30, in full</span><p>Name and count the causes.</p></div>
+    <div class="dgm-hc-c dgm-hc-discovery"><h5><span class="dgm-hc-n">2</span>Read failures</h5><span class="dgm-hc-t">at least 30 (our floor), in full</span><p>Name and count the causes.</p></div>
     <div class="dgm-hc-c dgm-hc-caution"><h5><span class="dgm-hc-n">3</span>One change</h5><span class="dgm-hc-t">aimed at the top cause</span><p>Prompt, context, tool or model.</p></div>
     <div class="dgm-hc-c dgm-hc-warning"><h5><span class="dgm-hc-n">4</span>Holdout agrees?</h5><span class="dgm-hc-t">rarely checked, never tuned on</span><p>Yes: keep. No: undo.</p></div>
     <div class="dgm-hc-c dgm-hc-success"><h5><span class="dgm-hc-n">5</span>Log it</h5><span class="dgm-hc-t">change · scores · fixed and broken</span><p>The team memory.</p></div>
@@ -111,47 +106,101 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-hc-foot">If dev rises and the holdout does not, you are overfitting.</p>
 </div>
 
-<p>The dev set is where you climb. The holdout is where you check that you are still on real ground.</p>
-<h2 id="mechanics">Mechanics</h2>
+<p>The dev set is where you climb, and the holdout is where you check that you're still standing on real ground. The metaphor has a limit worth knowing: a real hill stays put, while your users keep changing what they ask, so the ground itself moves under a long climb.</p>
 <h3 id="build-the-eval-set">Build the eval set</h3>
-<p>Start from the examples in your spec. Add real failures from production and from user signals. Aim for 100 cases to begin, and more later. Label each case with a failure category when it fails, so you can count. Split the set into a <strong>dev set</strong>, which you look at and tune on, and a <strong>holdout set</strong>, which you score rarely and never tune on. A common split is 70% and 30%.</p>
-<h3 id="the-error-analysis-loop">The error-analysis loop</h3>
-<ol>
-<li>Run the system on the dev set. Record pass or fail per case.</li>
-<li>Read at least 30 failures in full.</li>
-<li>Name the cause of each one in a few words. Group them.</li>
-<li>Count the groups. The largest group is your target.</li>
-<li>Choose the cheapest fix for that cause: a prompt line, better context, a tool or a model change.</li>
-<li>Make one change. Re-run. Compare on the same cases.</li>
-</ol>
+<p>Start from the examples in your spec, then add real failures from production and from user signals. Label each failing case with a category, so you can count them. Split the set into a <strong>dev set</strong>, which you look at and tune on, and a <strong>holdout set</strong>, which you score rarely and never tune on. A 70/30 split and a starting size of about 100 cases are illustrative rather than a standard, and your set will grow as production brings new failures.</p>
+<h3 id="run-the-error-analysis-loop">Run the error-analysis loop</h3>
+<p>Run the system on the dev set and record pass or fail per case. Then read failures in full. This lesson's floor is at least 30 per round, and a better stopping rule is to keep reading until new failures stop showing you new types of problem. Name the cause of each failure in a few words, group them, and count the groups. The largest group is your target.</p>
+<p>Choose the cheapest fix for that cause, whether it's a prompt line, better context, a tool or a model change. Make one change, re-run, and compare on the same cases. It's slower than changing five things at once, and that's the price of knowing which change actually helped.</p>
 <h3 id="compare-fairly">Compare fairly</h3>
-<p>Use the same cases and the same scoring each time. Compare pairs: which cases flipped from fail to pass and which flipped from pass to fail. A change that fixes 10 cases and breaks 8 is not an improvement of 2. Read the broken ones. Check the noise band before you believe a small gain.</p>
+<p>Use the same cases and the same scoring each time, and compare pairs. Which cases flipped from fail to pass, and which flipped from pass to fail? A change that fixes 10 cases and breaks 8 isn't an improvement of 2, so read the broken ones before you decide. Check the noise band too, before you believe a small gain.</p>
 <h3 id="guard-against-overfitting-your-own-eval">Guard against overfitting your own eval</h3>
-<p>Each time you look at the dev set and change the prompt, you fit the prompt to that set a little. After many rounds the dev score is flattering. The holdout shows the truth. If the dev score rises and the holdout does not, you are overfitting. Refresh the dev set with new production cases, and keep the holdout fixed for a longer period.</p>
+<p>Each time you look at the dev set and change the prompt, you fit the prompt to that set a little. After many rounds the dev score flatters you, and the holdout is what shows the truth. If the dev score rises and the holdout doesn't, you're overfitting. Refresh the dev set with new production cases, and keep the holdout fixed for longer.</p>
+<h3 id="run-each-case-more-than-once">Run each case more than once</h3>
+<p>If your system is an agent, or the output is open-ended, one run per case hides variance. Run each case several times and report how many cases pass every time, not only the average, which Anthropic's engineering team calls pass^k. Once the dev set passes almost everywhere it can no longer show progress, so move it to a regression suite and add harder cases. <a href="from-pixels-to-evals.html">From pixels to evals</a> explains both ideas.</p>
 <h3 id="keep-the-log">Keep the log</h3>
-<p>Record each step: what you changed, why, the dev score before and after, the holdout score, the cases that flipped each way and the cost or latency change. The log is the team's memory and a way to stop repeating failed ideas.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>More cases vs. more reading.</strong> A bigger set gives smoother scores. Reading failures gives causes. You need both.</li>
-<li><strong>Dev score vs. holdout.</strong> Chase the dev set for speed. Trust the holdout for decisions.</li>
-<li><strong>One change vs. a batch.</strong> Single changes teach more. Batches save time and hide causes.</li>
-<li><strong>Automated judge vs. reading.</strong> Judges scale. Reading finds the surprises.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>No holdout.</strong> Every number is a flattering one.</li>
-<li><strong>Peeking.</strong> The holdout is checked so often it becomes a dev set.</li>
-<li><strong>Averaging away the dangerous cases.</strong> The rare severe failure is not tracked on its own.</li>
-<li><strong>Moving the goalposts.</strong> The rubric changes to make the score rise.</li>
-<li><strong>Gains that cost too much.</strong> Quality rises while latency or cost breaks the budget.</li>
-<li><strong>A stale set.</strong> Users have changed and the cases have not.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>Three templates.</p>
+<p>Record each step: what you changed and why, the dev score before and after, the holdout score, the cases that flipped each way, and any change in cost or latency. The log is the team's memory. It's also what stops the same failed idea from coming back every quarter under a new name.</p>
+<h2 id="the-tradeoffs">The tradeoffs</h2>
+<p>A bigger set gives smoother scores, while reading failures gives you causes, and you need both even though they compete for the same hours. The dev score is for speed and the holdout is for decisions. Single changes teach more, while batches save time and hide causes. An automated judge scales, while reading by hand finds the surprises, and the surprises are usually where the next big gain is.</p>
+<h2 id="from-the-show-read-the-data-and-dont-leak-the-answers">From the show: read the data, and don't leak the answers</h2>
+<p>Shreya Shankar and Hamel Husain spent much of their episode on this loop. Shankar described when to stop reading, which she calls theoretical saturation, a term from qualitative research.</p>
+<blockquote>
+<p>"I keep looking at data and I just keep adding to my existing failure modes. At that point, you can kind of stop."
+— Shreya Shankar, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 01:00:42</p>
+</blockquote>
+<p>Husain told a story he said came from a real client, a team that used its test cases as the few-shot examples in its own prompt.</p>
+<blockquote>
+<p>"So that is a hilariously kind of straightforward way of overfitting because you have given the LLM the answer directly in the prompt."
+— Hamel Husain, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 33:42</p>
+</blockquote>
+<p>He added that subtler versions exist, such as a prompt written around the details of specific test cases. That's exactly the trap in step 5 of the worked example below. Teresa Torres described the same reading habit on an AI product of her own, as she tells it, working through traces in batches.</p>
+<blockquote>
+<p>"And then once I've done a batch of 50, I'm looking across my annotations and I'm looking for what are my common errors."
+— Teresa Torres, <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, The Growth Podcast, around 46:50</p>
+</blockquote>
+<h2 id="worked-example-five-rounds-on-mossdraft">Worked example: five rounds on Mossdraft</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. Its eval set and every number are made up for teaching.</em></p>
+<p>The team built an eval set of 200 cases and split it into 140 dev and 60 holdout. The table shows passing cases, with the percentage beside each count.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Change</th>
+<th>Dev (of 140)</th>
+<th>Holdout (of 60)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Baseline</td>
+<td>87 (62%)</td>
+<td>36 (60%)</td>
+<td>Top cause: missing policy facts (31 of 53 fails)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add policy retrieval</td>
+<td>100 (71%)</td>
+<td>41 (68%)</td>
+<td>Fixed 17, broke 4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rewrite opening to be less formal</td>
+<td>104 (74%)</td>
+<td>42 (70%)</td>
+<td>Tone failures down</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Add "ask a question when order data is missing"</td>
+<td>111 (79%)</td>
+<td>44 (73%)</td>
+<td>Awkward cases up</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Add 12 worked examples to the prompt</td>
+<td>123 (88%)</td>
+<td>45 (75%)</td>
+<td>Dev jumped, holdout barely moved</td>
+</tr>
+</tbody>
+</table>
+<p>Check step 2 the paired way. The baseline had 87 passes and 53 fails, and the change fixed 17 and broke 4, so 87 + 17 − 4 = 100 passes, which is 71% of 140.</p>
+<p>Step 5 was the warning. Twelve new examples in the prompt were close to dev cases, so the prompt had partly memorized the dev set, which is Husain's leak in a milder form. The team removed the examples that matched dev cases and replaced 40 dev cases with new production cases. On rescoring, dev fell to 112 of 140 (80%) and holdout rose to 46 of 60 (77%). That was the honest number. The log kept the lesson: <em>check the holdout on every step, and never copy dev cases into the prompt.</em></p>
+<blockquote>
+<p><strong>Capstone step 3.</strong> Build an eval set from your spec examples. Split dev and holdout. Run one round of the loop on your feature and fill in the tally and the log.</p>
+</blockquote>
+<h2 id="the-template">The template</h2>
+<p>There are three sheets: one for the set, one for each round's tally, and the running log.</p>
 <pre><code class="language-text">EVAL SET SHEET
 Case id | Source (spec / production / signal) | Input | Expected | Group (dev/holdout) | Category if failing
 </code></pre>
 <pre><code class="language-text">FAILURE TALLY (dev set, run on ___)
+Read so far: ___   New failure types in the last 10 read: ___
 Cause                        | Count | Share | Example case ids | Cheapest fix
  1)
  2)
@@ -160,87 +209,42 @@ Target for this round: ___
 <pre><code class="language-text">HILL-CLIMB LOG
 Step | Change (one thing) | Dev before → after | Holdout | Fixed (n) / Broken (n) | Cost / latency | Keep?
 </code></pre>
-<h2 id="worked-example-five-rounds-on-relay">Worked example: five rounds on Relay</h2>
-<p><em>Relay is invented. All numbers are made up for teaching.</em></p>
-<p>The team built an eval set of 200 cases and split it into 140 dev and 60 holdout. The starting version scored 62% on dev and 60% on holdout.</p>
-<table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Change</th>
-<th>Dev</th>
-<th>Holdout</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>Baseline</td>
-<td>62%</td>
-<td>60%</td>
-<td>Top cause: missing policy facts (31 of 53 fails)</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Add policy retrieval</td>
-<td>71%</td>
-<td>68%</td>
-<td>Fixed 17, broke 4</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Rewrite opening to be less formal</td>
-<td>74%</td>
-<td>70%</td>
-<td>Tone failures down</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Add "ask a question when order data is missing"</td>
-<td>79%</td>
-<td>73%</td>
-<td>Awkward cases up</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Add 12 worked examples to the prompt</td>
-<td>88%</td>
-<td>74%</td>
-<td>Dev jumped, holdout barely moved</td>
-</tr>
-</tbody>
-</table>
-<p>Step 5 was the warning. Twelve new examples were close to dev cases, so the prompt had partly memorized the dev set. The team removed the examples that matched dev cases, refreshed the dev set with 40 new production cases, and rescored. Dev fell to 80% and holdout rose to 77%. That was the honest number. The log kept the lesson: <em>check the holdout on every step, and never copy dev cases into the prompt.</em></p>
-<blockquote>
-<p><strong>Capstone step 3.</strong> Build an eval set from your spec examples. Split dev and holdout. Run one round of the loop on your feature and fill in the tally and the log.</p>
-</blockquote>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Is there a dev set and a protected holdout?</li>
-<li class="task todo">Are at least 30 failures read in full each round?</li>
-<li class="task todo">Is each change a single change?</li>
-<li class="task todo">Is the comparison paired, with fixed and broken counts?</li>
-<li class="task todo">Is the noise band known?</li>
-<li class="task todo">Is the log kept, with the holdout score on each line?</li>
-<li class="task todo">Are severe failures tracked on their own?</li>
-<li class="task todo">Is the dev set refreshed from production?</li>
+<li><strong>No holdout.</strong> Every number is a flattering one, and the first real users find the gap.</li>
+<li><strong>Peeking.</strong> The holdout gets checked so often that it turns into a second dev set.</li>
+<li><strong>Leaking the answers.</strong> Dev or test cases end up in the prompt as examples, and the score stops meaning anything.</li>
+<li><strong>Averaging away the dangerous cases.</strong> The rare severe failure isn't tracked on its own, so a rising average hides it.</li>
+<li><strong>Moving the goalposts.</strong> The rubric changes to make the score rise.</li>
+<li><strong>Gains that cost too much.</strong> Quality rises while latency or cost quietly breaks the budget.</li>
+<li><strong>A stale set.</strong> Users have changed and the cases haven't.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Split a dev set and a protected holdout, and decide who is allowed to look at the holdout.</li>
+<li class="task todo">Read at least 30 failures in full each round, and keep going while new failure types appear.</li>
+<li class="task todo">Make one change per step, and compare paired results with fixed and broken counts.</li>
+<li class="task todo">Know the noise band before you believe a small gain.</li>
+<li class="task todo">Keep the log, with the holdout score on every line.</li>
+<li class="task todo">Track severe failures on their own, and refresh the dev set from production.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="from-pixels-to-evals.html">From pixels to evals</a> — the judgement behind this loop.</li>
-<li><a href="model-intuition-practice.html">Practice: probing and choosing models</a> — picking the model to climb with.</li>
-<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a> — the engineering view.</li>
-<li><a href="../prompt-engineering/when-prompts-fail.html">When prompts fail</a> — reading failures.</li>
-<li><a href="../context-engineering/evaluating-context-quality.html">Evaluating context quality</a> — evals for retrieval.</li>
+<li><a href="from-pixels-to-evals.html">From pixels to evals</a> is the judgement behind this loop.</li>
+<li><a href="model-intuition-practice.html">Practice: probing and choosing models</a> picks the model to climb with.</li>
+<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a> covers the build order, who owns pass or fail, and how far to trust a model judge.</li>
+<li><a href="../prompt-engineering/when-prompts-fail.html">When prompts fail</a> is about reading failures.</li>
+<li><a href="../context-engineering/evaluating-context-quality.html">Evaluating context quality</a> covers evals for retrieval.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Hamel Husain, writing on evals and error analysis for LLM products (hamel.dev): reading traces and grouping failures. Not re-opened.</li>
-<li>Relay, its eval set and every number are invented for teaching. This track's fact-check is pending.</li>
+<li>Hamel Husain and Shreya Shankar, <a href="https://hamel.dev/blog/posts/evals-faq/"><em>AI Evals: Everything You Need to Know</em></a>, as of 2026-12-08: reading traces and grouping failures, continuing until new traces stop revealing new failure modes, and keeping a test set that never influenced any decision.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, 9 January 2026, as of 2026-12-08: repeated trials, pass^k, saturation and regression suites.</li>
+<li>Mossdraft, its eval set and every number are invented for teaching. The 30-failure floor, the 70/30 split and the 100-case start are this lesson's illustrations, not standards.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="from-pixels-to-evals.html"><span class="lbl">← Previous</span><span class="ttl">From pixels to evals</span></a><a class="navcard next" href="designing-agentic-flows.html"><span class="lbl">→ Next</span><span class="ttl">Designing agentic flows</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-climb-then-check-on-fresh-ground">The mental model: climb, then check on fresh ground</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#build-the-eval-set">Build the eval set</a><a class="h3" href="#the-error-analysis-loop">The error-analysis loop</a><a class="h3" href="#compare-fairly">Compare fairly</a><a class="h3" href="#guard-against-overfitting-your-own-eval">Guard against overfitting your own eval</a><a class="h3" href="#keep-the-log">Keep the log</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-five-rounds-on-relay">Worked example: five rounds on Relay</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-loop">The loop</a><a class="h3" href="#build-the-eval-set">Build the eval set</a><a class="h3" href="#run-the-error-analysis-loop">Run the error-analysis loop</a><a class="h3" href="#compare-fairly">Compare fairly</a><a class="h3" href="#guard-against-overfitting-your-own-eval">Guard against overfitting your own eval</a><a class="h3" href="#run-each-case-more-than-once">Run each case more than once</a><a class="h3" href="#keep-the-log">Keep the log</a><a class="h2" href="#the-tradeoffs">The tradeoffs</a><a class="h2" href="#from-the-show-read-the-data-and-dont-leak-the-answers">From the show: read the data, and don&#x27;t leak the answers</a><a class="h2" href="#worked-example-five-rounds-on-mossdraft">Worked example: five rounds on Mossdraft</a><a class="h2" href="#the-template">The template</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

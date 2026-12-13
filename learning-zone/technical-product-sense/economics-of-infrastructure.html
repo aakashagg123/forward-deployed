@@ -59,32 +59,17 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 08</span>
     <h1>The economics of infrastructure</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Every feature has a <strong>cost of goods sold</strong> hiding in the infrastructure: compute,
-storage, network egress, third-party APIs, and — for AI features — tokens. Most
-software costs are invisible at demo scale and decisive at real scale, because they
-grow along different curves. Some are <strong>fixed</strong> (a base cluster). Some scale <strong>per
-user</strong>. Some scale <strong>per action</strong>. A few scale <strong>worse than linearly</strong> — cross-region
-data, fan-out notifications, long-context model calls. The PM's job isn't to read the
-cloud bill. It's to know each feature's <strong>unit economics</strong>: what one incremental user
-or action costs, which line dominates, and which product decisions — retention
-windows, real-time vs. batch, quality tiers — are secretly cost decisions.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — AI moved infrastructure cost from rounding error to headline.
-A model call can cost a million times more than a database read, and cost now
-scales with <em>usage of your best feature</em>. Margins are a product decision for the
-first time in most PMs' careers.</p>
-<p><strong>What it changes in your decisions</strong> — Price and package with the cost curve in
-view. Set budgets per feature and tenant. Treat "make it cheaper without making it
-worse" as a roadmap line with real engineering behind it.</p>
-<p><strong>Ask yourself</strong> — <em>"What does one more daily-active user cost me on this feature —
-and does our pricing recover it at p95 usage, not just at the average?"</em></p>
-<p><strong>Risk if ignored</strong> — The success disaster: adoption exceeds the plan, every new
-user deepens the loss, and the emergency isn't technical. It's a repricing you do
-in public.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>A feature takes off. Usage is double the plan, the launch post did well, and then finance asks why
+the cloud bill grew faster than revenue. Nothing is broken, and every server is doing exactly what
+it was built to do. The problem was decided months earlier, in a spec that never asked what one more
+user would cost. This lesson is about seeing that cost at the spec stage, when changing it is
+cheap, rather than on the invoice.</p>
 <h2 id="where-the-money-goes">Where the money goes</h2>
+<p>Every feature has a <strong>cost of goods sold</strong> hiding in its infrastructure. It's spread across four
+families, and each one grows in its own way.</p>
 <style>
 .dgm-ei{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -129,89 +114,149 @@ in public.</p>
   <div class="dgm-ei-p">Pricing, packaging, and budget decisions</div>
 </div>
 
-<p>The four families behave differently:</p>
 <ul>
-<li><strong>Compute</strong> scales with <em>work done</em> — requests, jobs, renders. Autoscaling makes it
-  elastic. That makes it efficient, but it also means a traffic spike or a
-  <a href="reliability-and-failure.html">retry storm</a> is now a billing event.</li>
-<li><strong>Storage</strong> scales with <em>what you keep</em>, and it grows monotonically unless someone
-  decides otherwise. Retention is a product decision wearing an infra costume:
-  "keep every version forever" and "keep 30 days" are different businesses.</li>
-<li><strong>Network</strong> is the sneaky one. Moving data <em>out</em> of a cloud (egress) or between
-  regions costs real money. Features like "export everything" or "sync across
-  regions" carry costs invisible in the design review.</li>
-<li><strong>Third parties</strong> — payments, maps, messaging, models — price per action. This is
-  the easiest cost to attribute, and the most likely to dominate an AI feature's bill.</li>
+<li><strong>Compute</strong> grows with work done, such as requests, jobs and renders. Autoscaling makes it
+  elastic, which is efficient, but it also means a traffic spike or a <a href="reliability-and-failure.html">retry
+  storm</a> turns straight into a bill.</li>
+<li><strong>Storage</strong> grows with what you keep, and it only goes up unless someone decides otherwise.
+  Retention is a product decision dressed as an infrastructure one, because "keep every version
+  forever" and "keep 30 days" are different businesses.</li>
+<li><strong>Network</strong> cost is easy to miss. Moving data out of a cloud provider, called egress, or between
+  regions costs real money. Features like "export everything" or "sync across regions" carry a cost
+  that rarely shows up in a design review.</li>
+<li><strong>Third parties</strong>, such as payments, maps, messaging and models, charge per action. This cost is
+  the easiest to attribute, and for an AI feature it's often the largest line.</li>
 </ul>
 <h2 id="the-curves-matter-more-than-the-totals">The curves matter more than the totals</h2>
-<p>Two features with the same bill today can be different businesses tomorrow. Classify
-each cost by its curve:</p>
+<p>Two features with the same bill today can be very different businesses next year, so sort each
+cost by how it grows. <strong>Fixed</strong> costs, like a base cluster or the monitoring stack, are heavy when
+you're small and fade as you grow. <strong>Linear</strong> costs grow one-for-one with users or actions, which
+is sustainable as long as pricing grows the same way. Under flat-rate pricing with unlimited usage,
+they're a risk.</p>
+<p><strong>Super-linear</strong> costs grow faster than usage, and they're the ones that end up in postmortems.
+Examples include fan-out, where every post notifies every follower, and long AI sessions where the
+<a href="../agentic-ai/context-and-memory.html">context grows with the conversation</a>, so each turn costs
+more than the last. The question that finds them at spec time is what multiplies as you grow.</p>
+<p>AI changes the arithmetic in three ways. Model prices per token have fallen fast. Epoch AI published an
+analysis on 12 March 2025 that measured declines of between 9x and 900x a year at a fixed level of
+capability, depending on the benchmark threshold. It also warned that the fastest drops may not
+continue. So it's worth <a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">re-running last year's "too expensive"
+verdicts</a> on a schedule.</p>
+<p><a href="../ai/01-inference-internals.html#prompt-vs-semantic-caching">Prompt caching</a> is the second.
+On Anthropic's current price list, writing a prompt prefix to the cache costs 1.25 times the base
+input price for a five-minute cache and 2 times for a one-hour cache. Reading it back costs 0.025
+times the base price on Claude Fable and Mythos 5.1 and 5.2. It's 0.05 times on Claude Sonnet 5.5
+and Opus 5.5, and 0.1 times on other models. When most of a prompt is the same on every call, that can
+cut input cost by an order of magnitude or more. That only works if the prompt is built for reuse
+and the cache actually gets hit.</p>
+<p>The third is reasoning. Thinking tokens are billed as output tokens, so a hard question can cost
+much more than an easy one even when the visible answers are the same length. Budget at p95, not
+at the average.</p>
+<h2 id="from-the-show-architecture-is-margin">From the show: architecture is margin</h2>
+<p>Todd Olson, CEO of Pendo, puts the link between design and the business in one line.</p>
+<blockquote>
+<p>"And the truth is how you build and design systems affects your cost of goods sold, your cogs, which ultimately affect your gross margin, which ultimately affects your success of the business."
+— Todd Olson, <a href="https://www.youtube.com/watch?v=C9hL_4Hrr8E"><em>How to Upskill from Core PM to Great AI PM: Masterclass from Pendo CEO Todd Olson</em></a>, The Growth Podcast, around 32:08</p>
+</blockquote>
+<p>His example of waste is work recomputed on every page view when a cached result would do.</p>
+<blockquote>
+<p>"Do we really need to recompute some cluster algorithm every single time? [...] Wildly inefficient and expensive."
+— Todd Olson, <a href="https://www.youtube.com/watch?v=C9hL_4Hrr8E"><em>How to Upskill from Core PM to Great AI PM: Masterclass from Pendo CEO Todd Olson</em></a>, The Growth Podcast, around 36:27</p>
+</blockquote>
+<p>Jyothi Nookula adds why AI makes this harder to plan.</p>
+<blockquote>
+<p>"Now, because of this probabilistic nature of AI products, your unit economics of AI products are also variable."
+— Jyothi Nookula, <a href="https://www.youtube.com/watch?v=RlsOGvrpEsw"><em>AI PM at Netflix, Amazon and Meta - Here's How to Become an AI PM (Fundamentals + Job Search)</em></a>, The Growth Podcast, around 13:56</p>
+</blockquote>
+<p>Two requests that look alike can cost very different amounts, depending on how much the model
+reads, writes and thinks. That's why the napkin below prices the distribution rather than
+one number.</p>
+<h2 id="worked-example-the-follower-notification">Worked example: the follower notification</h2>
+<p>This example is invented, and so are its numbers. Every price here is assumed, not a vendor price.
+Your community app wants to email each follower whenever a creator they follow posts. Assume one
+million users, 10,000 creators who each post once a day, and users who follow 20 creators on
+average. Assume each email costs $0.10 per thousand to send, which is $0.0001 an email.</p>
+<p>Start with the volume. One million users times 20 follows is 20 million follow links. Since each
+creator posts once a day, every link produces one email a day, so that's 20 million emails a day.
+Over a 30-day month it's 600 million emails, and at $0.0001 each the bill is $60,000 a month, or 6
+cents per user.</p>
+<p>Now ask what multiplies. Suppose the app doubles to two million users and, as the network grows
+denser, the average user follows 30 creators instead of 20 (another assumption). Follow links grow
+to 60 million, so emails reach 60 million a day and 1.8 billion a month. The bill becomes $180,000
+a month, which is 9 cents per user. Users doubled and cost tripled, because the cost scales with
+the links between users rather than the users themselves.</p>
+<p>A daily digest changes the curve. Each user gets one email a day listing the new posts, so at two
+million users the volume is 2,000,000 × 30 = 60 million emails a month. At $0.0001 each that's
+$6,000 a month, or 0.3 cents per user, and it stays flat per user however dense the network gets.
+The cost of the digest is freshness, since a follower hears about a post hours later. Some creators
+will want instant alerts, which is a good candidate for a paid tier.</p>
+<h2 id="under-the-hood">Under the hood</h2>
+<p>The napkin every feature deserves fits in four lines.</p>
+<pre><code class="language-text">cost_per_action      = price of the expensive path, at p95 usage
+actions_per_user     = per month, taken from a similar feature
+revenue_per_user     = per month, what the plan actually recovers
+margin_per_user      = revenue_per_user - cost_per_action × actions_per_user
+</code></pre>
+<p>Price the cost per action at p95, because heavy users set your bill, not the median user. Then find
+the dominant line. This lesson's rule of thumb, not a measured law, is to look for the one cost family
+that makes up most of the total, often around 80% of it. Optimise that one first.</p>
+<p>A negative margin at target adoption isn't a veto. It's a design constraint. You can add a usage
+tier, batch the work, cache the common case, route easy cases to a <a href="../ai/02-reliable-outputs.html#model-routing">cheaper
+path</a> or price the feature as the premium it is.
+The outcome to avoid is learning the napkin's answer from the invoice.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Fixed</strong> — the base cluster, the observability stack. Heavy at small scale, and it
-  amortizes away as you grow. Fine.</li>
-<li><strong>Linear per user/action</strong> — most compute and API costs. Sustainable <em>if</em> pricing
-  scales the same way. Dangerous under flat-rate pricing with unbounded usage.</li>
-<li><strong>Super-linear</strong> — the ones that end up in postmortems. Fan-out (every message
-  notifies N followers), cross-joins in analytics, and long-running AI sessions where
-  <a href="../agentic-ai/context-and-memory.html">context grows with conversation length</a>, so
-  cost per session grows faster than sessions do. Find these at spec time by asking
-  <em>"what multiplies?"</em></li>
+<li><strong>The success disaster</strong> puts flat pricing on costs that grow with usage, so every new customer
+  deepens the loss.</li>
+<li><strong>Average-cost pricing</strong> computes margins at median usage, while the p95 users, who are often
+  your most engaged, each lose money.</li>
+<li><strong>The immortal archive</strong> lets storage grow forever because nobody owned a retention decision.</li>
+<li><strong>Invisible egress</strong> designs a sync, export or multi-region feature without pricing the data
+  movement.</li>
+<li><strong>Optimising the wrong line</strong> spends weeks shaving compute while a third-party API dominates the
+  bill, which is the money version of the <a href="latency-scale-performance.html">latency-budget
+  mistake</a>.</li>
+<li><strong>An assumed cache hit rate</strong> builds the cost model on caching that nobody has measured.</li>
 </ul>
-<p>Two structural notes from the AI era. Model prices per token have fallen steeply and
-repeatedly, so
-<a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">re-run yesterday's "too expensive" verdicts</a>
-on a schedule. And caching changes an AI feature's economics more than any other
-single lever —
-<a href="../ai/01-inference-internals.html#prompt-vs-semantic-caching">prompt caching</a> can
-cut input cost by an order of magnitude when the prompt is engineered for reuse.</p>
-<h2 id="the-napkin-every-feature-deserves">The napkin every feature deserves</h2>
-<p>Before a feature enters the roadmap, four lines:</p>
-<ol>
-<li><strong>Cost per action</strong> — the expensive path, priced at p95 (heavy users define your
-   bill, not the median).</li>
-<li><strong>Actions per user per month</strong> — from analogous features, honestly.</li>
-<li><strong>Revenue per user per month</strong> — what the plan actually recovers.</li>
-<li><strong>The dominant line</strong> — which cost family is 80% of the total, because that's the
-   only one worth optimizing.</li>
-</ol>
-<p>If the napkin says margin is negative at target adoption, that's not a veto. It's a
-design constraint: add a usage tier, batch the work, cache the common case, route easy
-cases to the <a href="../ai/02-reliable-outputs.html#model-routing">cheap path</a>, or price
-the feature as the premium it actually is. The one unacceptable outcome is discovering
-the napkin's answer on the invoice.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li><strong>The success disaster</strong> — Flat pricing sits on linearly-scaling costs. Growth
-  arrives, and each new customer deepens the loss.</li>
-<li><strong>Average-cost pricing</strong> — Margins get computed at median usage while p95 users —
-  your most engaged! — are individually unprofitable.</li>
-<li><strong>The immortal archive</strong> — Storage only ever grows because no one owned a retention
-  decision. The bill compounds silently.</li>
-<li><strong>Invisible egress</strong> — A sync/export/multi-region feature gets designed without
-  anyone pricing data movement.</li>
-<li><strong>Optimizing the wrong line</strong> — Weeks get spent shaving compute while a third-party
-  API is 80% of the bill (the twin of the
-  <a href="latency-scale-performance.html">latency-budget mistake</a>).</li>
-</ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
-<ul>
-<li class="task todo">For my top three features: what does one incremental action cost, and which
-      cost family dominates?</li>
-<li class="task todo">Is any cost super-linear ("what multiplies?") — and is anything bounding it?</li>
-<li class="task todo">Does pricing recover cost at p95 usage, or only at the average?</li>
-<li class="task todo">Who owns retention for each data store this feature writes to?</li>
-<li class="task todo">For AI features: what's the cache-hit assumption in the cost model, and is it
-      measured or hoped?</li>
+<li class="task todo">For your top three features, work out what one more action costs and which cost family
+      dominates.</li>
+<li class="task todo">Ask "what multiplies?" for each feature, and look for anything that grows with links,
+      followers or conversation length.</li>
+<li class="task todo">Check whether pricing recovers cost at p95 usage, not only at the average.</li>
+<li class="task todo">Name an owner for retention on every data store your feature writes to.</li>
+<li class="task todo">For each AI feature, ask for the measured cache hit rate and the thinking-token share, and
+      re-price with the current price sheet.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="latency-scale-performance.html">Latency, scale &amp; performance</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
-<li><a href="../ai/04-evals-observability.html#cost-attribution">Cost attribution</a></li>
-<li><a href="../agentic-ai/agentic-ai-as-a-product.html">Agentic AI as a product</a></li>
+<li><a href="latency-scale-performance.html">Latency, scale &amp; performance</a>: the time version of the same
+  budget.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: the napkin applied to an AI
+  feature.</li>
+<li><a href="../business-acumen/unit-economics.html">Unit economics</a> (business acumen): the finance side of
+  cost per user.</li>
+<li><a href="../cost-optimization/the-cost-stack-and-the-build-vs-buy-breakeven.html">The cost stack and the build-vs-buy breakeven</a>
+  and <a href="../cost-optimization/finops-budgets-forecasting-and-the-cost-review.html">FinOps, budgets and forecasting</a>
+  (cost optimisation): AI costs in depth.</li>
+<li><a href="../ai/04-evals-observability.html#cost-attribution">Cost attribution</a> and <a href="../agentic-ai/agentic-ai-as-a-product.html">agentic AI as a
+  product</a>.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Ben Cottier, Ben Snodin, David Owen and Tom Adamczewski, <a href="https://epoch.ai/data-insights/llm-inference-price-trends"><em>LLM inference prices have fallen
+  rapidly but unequally across tasks</em></a>,
+  Epoch AI, 12 March 2025 (9x to 900x a year, and the caution about the fastest drops) (as of
+  2026-12-06).</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/about-claude/pricing"><em>Pricing</em></a> (cache write
+  and read multipliers by model) (as of 2026-12-06).</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"><em>Steering thinking</em></a>
+  (thinking tokens billed as output tokens) (as of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="security-and-privacy.html"><span class="lbl">← Previous</span><span class="ttl">Security &amp; privacy sense</span></a><a class="navcard next" href="technical-sense-for-ai.html"><span class="lbl">→ Next</span><span class="ttl">Technical sense for AI systems</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#where-the-money-goes">Where the money goes</a><a class="h2" href="#the-curves-matter-more-than-the-totals">The curves matter more than the totals</a><a class="h2" href="#the-napkin-every-feature-deserves">The napkin every feature deserves</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#where-the-money-goes">Where the money goes</a><a class="h2" href="#the-curves-matter-more-than-the-totals">The curves matter more than the totals</a><a class="h2" href="#from-the-show-architecture-is-margin">From the show: architecture is margin</a><a class="h2" href="#worked-example-the-follower-notification">Worked example: the follower notification</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

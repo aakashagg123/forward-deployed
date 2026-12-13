@@ -59,30 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 03</span>
     <h1>The anatomy of a context pipeline</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>The full mechanics of an AI feature's request pipeline — guardrails, retrieval, prompt
-assembly, the model call, validation, tools — are already mapped in
-<a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a>.
-This lesson takes that same pipeline and asks a different question of it: <strong>who owns
-each box, and what happens when nobody does?</strong> A context pipeline isn't one component —
-it's an assembly line with several owners, and the most common way it breaks isn't a bug
-in any one box. It's a box nobody was accountable for, quietly feeding the model stale,
-wrong, or missing input while every individual component reports healthy.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — "It's a black box" is usually false. The pipeline has named,
-auditable stages; the actual problem is that no single person has been asked to own
-all of them together.</p>
-<p><strong>What it changes in your decisions</strong> — You assign an owner to each stage of the
-context pipeline the way you'd assign an owner to each stage of a checkout flow — not
-because any one stage is complex, but because an unowned handoff is where quality
-quietly leaks.</p>
-<p><strong>Ask yourself</strong> — <em>"If our AI feature gave a wrong answer today, do I know which named
-stage of the pipeline I'd check first — and who I'd ask?"</em></p>
-<p><strong>Risk if ignored</strong> — A quality regression that takes weeks to diagnose because five
-different engineers each own one box and nobody owns the seams between them.</p>
-</blockquote>
-<h2 id="the-mental-model-an-assembly-line-not-a-black-box">The mental model: an assembly line, not a black box</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>An AI feature gives a wrong answer, and you ask the team what happened. Search says the index is healthy. The platform team says memory is fine. The integration is up. Every dashboard is green, and the answer is still wrong. Where do you look?</p>
+<p>People call this a black box, but it usually isn't one. The full request pipeline, from guardrails and retrieval through the model call to validation, is mapped in <a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a>. This lesson asks a different question of the same pipeline: who owns each stage, and who owns the handoffs between them? A context pipeline works like an assembly line with several owners. When it breaks, the cause is often a stage nobody was watching, quietly feeding the model stale or missing input.</p>
+<h2 id="an-assembly-line-with-unowned-seams">An assembly line with unowned seams</h2>
 <style>
 .dgm-ap{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -135,97 +117,75 @@ different engineers each own one box and nobody owns the seams between them.</p>
   </div>
 </div>
 
-<p>Each box already has an owner on a typical team. The seams between boxes usually don't —
-and a seam failure looks identical to a model failure from the outside: a wrong answer,
-with every individual component's dashboard reporting green.</p>
-<h2 id="the-four-sources-and-where-each-one-silently-breaks">The four sources, and where each one silently breaks</h2>
-<p>Using the four context types from <a href="what-is-context-engineering.html">the previous lesson</a>:</p>
+<p>On a typical team each box already has an owner. The seams between the boxes usually don't. From the outside, a seam failure looks the same as a model failure: a wrong answer, with every component reporting healthy.</p>
+<p>Each of the four sources from <a href="what-is-context-engineering.html">the first lesson</a> breaks quietly in its own way.</p>
 <ul>
-<li><strong>Instructions &amp; policy</strong> breaks quietly when the policy changes (a new refund rule,
-  a new compliance requirement) and nobody updates the instruction that encodes it — the
-  model keeps confidently applying last quarter's rule.</li>
-<li><strong>Retrieval</strong> breaks when the underlying corpus goes stale, gets reorganized, or a
-  reranking change quietly demotes the document that used to answer a common question —
-  see <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> for the full retrieval
-  mechanics.</li>
-<li><strong>Memory</strong> breaks along the lines covered in
-  <a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a>: staleness,
-  leakage across a boundary, or no way for a user to correct what's stored.</li>
-<li><strong>Live tool state</strong> breaks when an integration goes down or returns cached data
-  silently — the model answers fluently about a system state that stopped being true an
-  hour ago.</li>
+<li><strong>Instructions and policy</strong> break when the policy changes, say a new refund rule, and nobody updates the instruction that encodes it. The model keeps applying last quarter's rule with confidence.</li>
+<li><strong>Retrieval</strong> breaks when the corpus goes stale or gets reorganised, or a ranking change demotes the document that used to answer a common question. <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> has the mechanics.</li>
+<li><strong>Memory</strong> breaks through staleness, leakage across a boundary, or no way for a user to correct what's stored. <a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a> covers each.</li>
+<li><strong>Live tool state</strong> breaks when an integration goes down or quietly returns cached data. The model then answers fluently about a state that stopped being true an hour ago.</li>
 </ul>
-<h2 id="when-the-agent-assembles-its-own-context">When the agent assembles its own context</h2>
-<p>The assembly line above fits a feature that builds one request and gets one answer.
-An <strong>agent</strong> works differently. It runs many steps, and at each step it decides what to
-fetch, what to keep, and what to drop. The pipeline is no longer fixed. It is a loop.</p>
-<p>Three choices in that loop are product decisions, not only engineering ones. Anthropic's
-guidance on agent context names the techniques. The mechanics are in
-<a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a>. Your questions are these:</p>
+<h2 id="worked-example-eight-days-of-the-old-refund-rule">Worked example: eight days of the old refund rule</h2>
+<p><em>An invented case. The dates and volumes are assumed.</em></p>
+<p>Say your company cuts its refund window from 30 days to 14 days on 1 March. The policy team updates the help-centre page that day. The retrieval corpus picks up the new page at its weekly reindex. But nobody owns the line in the assistant's instructions that says "refunds are allowed within 30 days", so it never changes.</p>
+<p>The first customer complaint arrives on 9 March. That is 8 days after the change. At an assumed 400 refund questions a day, 8 × 400 = 3,200 answers were at risk.</p>
+<p>When the team pulls the assembled input for one bad answer, it shows two things at once. The instruction says 30 days. After the reindex, the retrieved page says 14. The model was shown a contradiction and picked one side. No box was broken, because search, the index and the model all did their jobs. The handoff between "policy changed" and "instruction updated" had no owner. The fix is one named person for that seam, plus a check that compares the instruction with the current policy page.</p>
+<h2 id="when-the-agent-builds-its-own-context">When the agent builds its own context</h2>
+<p>That assembly line fits a feature that builds one request and gets one answer. An <strong>agent</strong> works differently. It runs many steps, and at each step it decides what to fetch, what to keep and what to drop. The pipeline becomes a loop.</p>
+<p>Anthropic's context-engineering post names the techniques agents use, and <a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a> covers the mechanics. Three of them raise product questions.</p>
 <ul>
-<li><strong>Load up front, or fetch on demand?</strong> Loading everything at the start is simple and
-  fast, but it fills the window. Keeping short references (a file path, a record ID)
-  and fetching the content only when needed keeps the window clean, but adds steps and
-  latency. <em>Which documents must always be present, and which can wait?</em></li>
-<li><strong>What survives compaction?</strong> On long tasks, the system summarizes old turns to make
-  room. A summary can drop the user's stated constraint. <em>Who decided what the summary
-  must keep, and is it written down?</em></li>
-<li><strong>What goes in notes, and what goes to a sub-agent?</strong> Notes give an agent a memory
-  that outlives one window. A sub-agent handles a messy side task in its own window and
-  returns a short result. <em>Which tasks should never run in the main window?</em></li>
+<li><strong>Load up front, or fetch on demand?</strong> The post describes keeping "lightweight identifiers", such as file paths, stored queries and links, and loading the content only when it's needed. That keeps the window clean but adds steps and delay. Which documents must always be present, and which can wait?</li>
+<li><strong>What survives compaction?</strong> On long tasks the system summarises old turns to make room. A summary can drop the user's stated constraint. Who decided what the summary must keep, and is it written down?</li>
+<li><strong>What goes in notes, and what goes to a sub-agent?</strong> The post describes agents writing notes that outlive one window, and sub-agents that do a messy side task in their own clean window and hand back a short result. Which tasks should never run in the main window?</li>
 </ul>
-<p>Tool definitions and tool results are context too. A long tool list, or two tools that
-overlap, adds noise on every step. See
-<a href="../prompt-engineering/prompting-for-tools-and-agents.html">Prompting for tools and agents</a>
-for how to write tool descriptions that stay clear.</p>
-<p>For an agent, the audit questions below change slightly. "What did the model see?"
-becomes "What did it see at <em>step 14</em>, after two compactions?"</p>
+<p>Tool definitions and tool results are context too. A long tool list, or two tools that overlap, adds noise on every step. <a href="../prompt-engineering/prompting-for-tools-and-agents.html">Prompting for tools and agents</a> shows how to keep tool descriptions clear.</p>
+<p>For an agent, the audit question changes. "What did the model see?" becomes "What did it see at step 14, after two compactions?"</p>
+<h2 id="from-the-show-will-bigger-windows-make-compaction-pointless">From the show: will bigger windows make compaction pointless?</h2>
+<p>Frank Lee, whom the episode introduces as Amplitude's principal AI PM, takes a relaxed view of context management for now. In <a href="https://www.youtube.com/watch?v=WK0bZrS8pVs"><em>Claude Code + Analytics = Vibe PMing</em></a> he first describes Claude Code's compaction, which summarises a thread when it runs low on room. Then he looks ahead.</p>
+<blockquote>
+<p>"The reality is in like the next few months, a lot of the new models release, they'll probably expand their context windows or have some different mechanisms with an agent client to handle some of that complexity for you."
+— Frank Lee, <a href="https://www.youtube.com/watch?v=WK0bZrS8pVs"><em>Claude Code + Analytics = Vibe PMing</em></a>, The Growth Podcast, around 08:13</p>
+</blockquote>
+<p>That is a forecast, in an episode published in February 2026, and it is a reasonable bet on tooling. This module takes the other side for product decisions, for two reasons. Anthropic's own post says "Waiting for larger context windows might seem like an obvious tactic", and then argues that windows "of all sizes will be subject to context pollution" for the foreseeable future. And Anthropic's API docs, as of December 2026, list 1 million tokens as the largest window on current Claude models, while calling server-side compaction "the primary strategy" for long conversations. Compaction itself is still in beta there, for Claude 4.6 and later models. So even the vendor treats summarising and curating context as ongoing work, whatever the window size.</p>
+<p>The two views agree more than they seem to. Lee's second half, about tools that handle the complexity for you, is close to what compaction already is. The disagreement is about who decides what a summary must keep. This lesson's answer is that the product team decides, because a summary that drops the user's constraint is a product bug.</p>
 <h2 id="auditing-a-pipeline-you-didnt-build">Auditing a pipeline you didn't build</h2>
-<p>You don't need to read the code to audit the pipeline. Three questions expose most gaps
-in a working session with the engineering lead:</p>
+<p>You don't need to read code to audit the pipeline. Three questions in a working session with the engineering lead expose most gaps.</p>
 <ol>
-<li><strong>"Walk me through what the model actually saw the last time this feature answered a
-   question wrong."</strong> If nobody can produce this — not the code, the actual assembled
-   input — that's the finding, before you even get to the failure itself.</li>
-<li><strong>"Which of the four boxes above changed most recently, and who signed off on it?"</strong>
-   A retrieval reranking tweak or a policy update that shipped without anyone connecting
-   it to "this feeds the AI feature" is the single most common root cause of a sudden
-   quality drop.</li>
-<li><strong>"If this box went stale silently, how would we find out?"</strong> — asked once per box.
-   An "I don't know" here is a monitoring gap, not a hypothetical.</li>
+<li><strong>"Walk me through what the model actually saw the last time this feature answered wrong."</strong> If nobody can produce the assembled input, as opposed to the code, that is the first finding.</li>
+<li><strong>"Which of the four boxes changed most recently, and who signed off on it?"</strong> This lesson's judgment is that a ranking tweak or a policy update that shipped without anyone linking it to the AI feature is a frequent cause of a sudden quality drop.</li>
+<li><strong>"If this box went stale quietly, how would we find out?"</strong> Ask it once per box. An "I don't know" is a monitoring gap.</li>
 </ol>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>The unowned seam</strong> — every box has an owner, but the handoffs between them don't, so
-  a quality regression takes weeks to trace because it's nobody's first place to look.</li>
-<li><strong>Silent staleness</strong> — a context source (policy, retrieval corpus, live state) goes
-  out of date with no alert, and the pipeline keeps serving it as current.</li>
-<li><strong>Debugging the model first</strong> — escalating to "is the model getting worse?" before
-  checking what the model was actually shown, because the pipeline was never treated as
-  auditable.</li>
-<li><strong>The lossy summary</strong> (agents) — compaction quietly drops a rule or a user
-  constraint, and the agent later acts as if it never existed.</li>
+<li><strong>The unowned seam:</strong> Every box has an owner, the handoffs don't, and a regression takes weeks to trace because it is nobody's first place to look.</li>
+<li><strong>Silent staleness:</strong> A source goes out of date with no alert, and the pipeline keeps serving it as current.</li>
+<li><strong>Debugging the model first:</strong> The team asks "is the model getting worse?" before checking what the model was shown.</li>
+<li><strong>The lossy summary:</strong> In an agent, compaction drops a rule or a user's constraint, and the agent later acts as if it never existed.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Does every stage of my AI feature's pipeline have a named owner — not just an
-      engineering team, a person?</li>
-<li class="task todo">Can I produce the exact assembled input behind a real past failure, not just the
-      final output?</li>
-<li class="task todo">Is there an alert for staleness on each context source, or would we only find out
-      from a user complaint?</li>
-<li class="task todo">For an agent feature: do we know what is loaded up front, what is fetched on
-      demand, and what the compaction step is required to keep?</li>
+<li class="task todo">Give every stage of your AI feature's pipeline a named person as owner, and name an owner for each handoff too.</li>
+<li class="task todo">Ask for the exact assembled input behind one real past failure.</li>
+<li class="task todo">Check that each context source has a staleness alert, so a user complaint isn't how you find out.</li>
+<li class="task todo">For an agent feature, write down what loads up front, what is fetched on demand, and what compaction must keep.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="what-is-context-engineering.html">What is context engineering, for a product leader?</a></li>
-<li><a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems (full pipeline mechanics)</a></li>
+<li><a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a> has the full pipeline mechanics.</li>
+<li><a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a> covers compaction, offloading and sub-agents in depth.</li>
 <li><a href="../memory-and-context/when-memory-goes-wrong.html">When memory goes wrong</a></li>
 <li><a href="context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"><em>Effective context engineering for AI agents</em></a>, 29 September 2025, as of 2026-12-11: lightweight identifiers, compaction, structured note-taking, sub-agents with clean context windows, and the passage on waiting for larger context windows.</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows"><em>Context windows</em></a>, Claude API docs, as of 2026-12-11: windows of up to 1M tokens depending on the model (200k on other models); server-side compaction as "the primary strategy for context management", in beta for Claude 4.6 and later models.</li>
+<li>The worked example is invented. Its dates, reindex schedule and question volume are assumptions.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="why-prompt-engineering-doesnt-scale.html"><span class="lbl">← Previous</span><span class="ttl">Why prompt engineering doesn&#x27;t scale</span></a><a class="navcard next" href="context-as-a-spec-able-requirement.html"><span class="lbl">→ Next</span><span class="ttl">Context as a spec-able requirement</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-an-assembly-line-not-a-black-box">The mental model: an assembly line, not a black box</a><a class="h2" href="#the-four-sources-and-where-each-one-silently-breaks">The four sources, and where each one silently breaks</a><a class="h2" href="#when-the-agent-assembles-its-own-context">When the agent assembles its own context</a><a class="h2" href="#auditing-a-pipeline-you-didnt-build">Auditing a pipeline you didn&#x27;t build</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#an-assembly-line-with-unowned-seams">An assembly line with unowned seams</a><a class="h2" href="#worked-example-eight-days-of-the-old-refund-rule">Worked example: eight days of the old refund rule</a><a class="h2" href="#when-the-agent-builds-its-own-context">When the agent builds its own context</a><a class="h2" href="#from-the-show-will-bigger-windows-make-compaction-pointless">From the show: will bigger windows make compaction pointless?</a><a class="h2" href="#auditing-a-pipeline-you-didnt-build">Auditing a pipeline you didn&#x27;t build</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

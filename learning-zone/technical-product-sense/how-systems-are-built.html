@@ -59,30 +59,18 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 01</span>
     <h1>How systems are built</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Almost every product is a <strong>client</strong> talking to a <strong>server</strong>. The server is rarely one
-thing — it's a chain: a CDN and load balancer at the edge, an API layer, one or more
-<strong>services</strong> holding business logic, and behind them <strong>datastores</strong>, <strong>caches</strong>, and
-<strong>queues</strong> for work that shouldn't block the user. Understanding this path, and where your
-feature's work actually happens, is the foundation of every other technical judgment: what's
-cheap, what's slow, what can fail, and what a change will really cost.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — An AI feature adds new, heavy boxes to this diagram: a retrieval
-store, a model endpoint (often a third party), maybe a vector database. Each is a new
-latency source, cost center, and failure point. You can't reason about any of them without
-the base picture.</p>
-<p><strong>What it changes in your decisions</strong> — You ask <em>where</em> the model call sits in the request
-path, and whether it blocks the user. You also ask what happens to the rest of the system
-when it's slow or down — before you commit to the feature.</p>
-<p><strong>Ask yourself</strong> — <em>"When a user triggers this feature, what boxes does the request pass
-through, and which one is doing the expensive work?"</em></p>
-<p><strong>Risk if ignored</strong> — You promise a feature, and its architecture turns out slow, costly,
-or fragile. You find out only after engineering starts.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: stable</em></p>
+<!-- voice: human -->
+
+<p>Say a customer success lead stops you in the corridor and asks whether you can add "export to PDF"
+to the reports page. It sounds like a button, and you're tempted to say yes on the spot. Your
+engineering lead winces when you mention it, and you can't tell whether that's caution or
+something real. This lesson gives you the picture you need to tell the difference. Once you can
+see the path a request travels, you can hear "add a button" and see the work hiding behind it.</p>
 <h2 id="the-path-of-a-request">The path of a request</h2>
-<p>When a user does something, a request travels through several layers. Each layer has its own
-job, cost, and failure mode:</p>
+<p>Almost every product is a <strong>client</strong>, the browser or app, talking to a <strong>server</strong>. The server is
+rarely one thing, though. It's a chain of boxes, and each one has its own job, its own cost and its
+own way of failing.</p>
 <style>
 .dgm-hs{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -109,7 +97,7 @@ job, cost, and failure mode:</p>
 </style>
 <div class="dgm-hs">
   <span class="dgm-hs-chip">The path of a request</span>
-  <h4>Client to database, five layers deep · each with its own job, cost, and failure mode</h4>
+  <h4>Client to database, six layers deep · each with its own job, cost, and failure mode</h4>
   <p class="dgm-hs-sub">Understanding this path is the foundation of every other technical judgment.</p>
 
   <div class="dgm-hs-pipe">
@@ -142,83 +130,125 @@ job, cost, and failure mode:</p>
 </div>
 
 <ul>
-<li><strong>Client</strong> — the browser or app. Work done here is free for your servers, but limited by the
-  user's device and network.</li>
-<li><strong>CDN / edge</strong> — serves static assets and cached responses close to the user. It's the
-  cheapest, fastest layer. Cache anything here that you can.</li>
-<li><strong>Load balancer</strong> — spreads traffic across many identical server instances. This is <em>how</em>
-  systems handle more users: run more copies behind the balancer.</li>
-<li><strong>API layer</strong> — the front door to your logic; authenticates, validates, routes.</li>
-<li><strong>Services</strong> — where business logic lives. Big systems split into multiple services
-  (sometimes called "microservices") so teams and scaling concerns stay independent.</li>
-<li><strong>Database</strong> — the source of truth, stored on disk. It's reliable but comparatively slow,
-  and it's the usual bottleneck.</li>
-<li><strong>Cache</strong> — a fast, in-memory copy of hot data (for example, Redis). It turns a slow
-  database read into a fast one, at the cost of possible <strong>staleness</strong>.</li>
-<li><strong>Queue + worker</strong> — for work that shouldn't make the user wait: sending email, generating a
-  report, calling a slow model. The request returns immediately, and a worker does the job
-  <strong>asynchronously</strong>.</li>
+<li>The <strong>client</strong> is the browser or app. Work done there costs your servers nothing, but it's
+  limited by the user's device and network.</li>
+<li>A <strong>CDN or edge</strong> layer, short for content delivery network, serves static files and cached
+  responses from machines close to the user. It's usually cheap and fast, so teams push whatever
+  they safely can out to it.</li>
+<li>A <strong>load balancer</strong> spreads traffic across many identical copies of a server. It's how a system
+  handles more users: run more copies behind the balancer.</li>
+<li>The <strong>API layer</strong> is the front door to your logic. It checks who's calling, validates the
+  request and routes it on.</li>
+<li><strong>Services</strong> are where business logic lives. Large systems split it into several services,
+  sometimes called microservices, so that teams and scaling concerns can move independently.</li>
+<li>The <strong>database</strong> is the source of truth, stored on disk. It's reliable but slower than memory,
+  and because every copy of every service shares it, it's often where trouble starts under load.</li>
+<li>A <strong>cache</strong> is a fast, in-memory copy of data that's read often (Redis is a common example). It
+  turns a slow database read into a quick one, at the cost of sometimes being <strong>stale</strong>, meaning
+  out of date.</li>
+<li>A <strong>queue and worker</strong> handle work the user shouldn't wait on, such as sending an email,
+  building a report or calling a slow model. The request returns straight away, and a worker picks
+  up the job later.</li>
 </ul>
-<h2 id="synchronous-vs-asynchronous-the-key-product-lever">Synchronous vs. asynchronous — the key product lever</h2>
-<p>The single most useful distinction here: does the user <strong>wait</strong> for this work, or not?</p>
+<h2 id="does-the-user-wait">Does the user wait?</h2>
+<p>The most useful question you can ask about any piece of work is whether the user waits for it.
+<strong>Synchronous</strong> work sits in the request path, so the user watches a spinner until it's done, and
+every box you add makes that wait longer. <strong>Asynchronous</strong> work goes on a queue. The request comes
+back with "got it, working on it", and the result arrives later as a notification or a status that
+flips to "ready".</p>
+<p>Async is how you make heavy work feel instant, but it isn't free. You now have to design for
+"it's not done yet". That means a pending state, a ready state, a failed state and some way to
+tell the user which one they're in. That's why choosing between the two is a product decision. It
+shapes the experience (spinner or "we'll email you"), how fast the product feels, and how well the
+system holds up when something downstream is slow.</p>
+<h2 id="monolith-or-services">Monolith or services</h2>
+<p>Early products are often a <strong>monolith</strong>: one codebase, deployed as one unit. It's simple and quick
+to build on. As the team and the load grow, systems tend to split into services so that parts can
+scale and ship on their own. Neither shape is right in general. You're trading simplicity for
+independence, and the cost of independence is coordination, since a change that crosses services
+needs several teams to agree.</p>
+<p>You won't pick the architecture, but knowing which one you're in explains a lot. It's why one
+change is a one-line tweak and the next touches five teams, and that's worth knowing before you
+put a date on a roadmap.</p>
+<h2 id="from-the-show-understand-the-why-not-the-wiring">From the show: understand the why, not the wiring</h2>
+<p>Shravan Tickoo, talking about the technical fluency PMs need, draws the line at roughly this
+altitude.</p>
+<blockquote>
+<p>"But at least from an architectural point of view, if you're able to understand why somebody is suggesting this kind of complexity or this kind of a product, that's an amazing thing to have."
+— Shravan Tickoo, <a href="https://www.youtube.com/watch?v=dOrrxtVsbyQ"><em>The Product Management Job Search in 2024: How to Win, with Shravan Tickoo, Former Byju's, Bhanzu PM Leader</em></a>, The Growth Podcast, around 42:03</p>
+</blockquote>
+<p>Sergio Pereira, who has worked as a fractional CPO and CTO for early-stage startups, argues for
+keeping that complexity small at the start, and his reason is about people as much as code.</p>
+<blockquote>
+<p>"I'm a very big proponent of simple architectures, at least early on, like avoid things like very fragmented microservices and so on, because that is a sort of a blueprint for teams to be built around these different modules [...]"
+— Sergio Pereira, <a href="https://www.youtube.com/watch?v=oJLcUx2Vd8U"><em>How to PM with AI at Early Stage Startups | Fractional CPO and CTO, Sergio Pereira</em></a>, The Growth Podcast, around 01:07:00</p>
+</blockquote>
+<p>His point is that the boxes in the diagram tend to become the boxes on the org chart. Split too
+early and you can end up with silos that slow every cross-cutting feature. That's his view for
+early-stage teams, and a large company with many teams may weigh it differently.</p>
+<h2 id="worked-example-add-pdf-export">Worked example: "add PDF export"</h2>
+<p>This example is invented, so go back to the corridor request and walk it down the path. The click
+reaches the API layer, and the service gathers the report's data, which takes several database
+reads. Then it renders a PDF, which is heavy work for the server's processor, the central
+processing unit (CPU). For a large report that might take somewhere between 5 and 30 seconds
+(assumed figures for this example).</p>
+<p>Held synchronously, that's a spinner the user stares at for half a minute. On the biggest
+accounts the request may time out altogether, and those are often the customers who want export
+the most. Meanwhile the service is tied up rendering instead of answering other users.</p>
+<p>So the shape changes, and the click <em>enqueues</em> an export job and returns at once with "we'll let you
+know when it's ready". A worker renders the PDF, saves it to file storage and notifies the user.
+It's the same feature, but it makes a different promise, and it carries work nobody mentioned in
+the corridor. You now need a jobs queue and a status the user can see ("preparing your
+export"). You also need retry behaviour for renders that fail, and a rule for how long stored files
+are kept. All of that
+was implied by where the work sits on the path, and none of it was in the one-line request.</p>
+<p>That's the answer to your engineering lead's wince. It wasn't caution for its own sake. It was the
+queue, the status screen and the storage policy arriving in their head at once.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Synchronous</strong> (in the request path) — the user stares at a spinner until the work is done.
-  Keep this fast — every box you add increases their wait.</li>
-<li><strong>Asynchronous</strong> (via a queue) — the request returns "got it, working on it," and the result
-  arrives later: a notification, or a status that flips to "ready." This is how you make heavy
-  work feel instant, at the cost of designing for "it's not done yet."</li>
+<li><strong>Treating "the backend" as one box</strong> leaves you unable to say where the slowness or the failure
+  comes from, so every problem sounds equally hard.</li>
+<li><strong>Making everything synchronous</strong> forces heavy work into the request path, where it becomes a
+  long spinner that times out, usually for your largest customers first.</li>
+<li><strong>Treating the cache as the truth</strong> leads you to promise "live" data when the screen is reading
+  a copy that can be minutes old.</li>
+<li><strong>Skipping the async states</strong> means choosing a queue without designing the pending, ready and
+  failed states. Users then see a job vanish with no word about what happened.</li>
 </ul>
-<p>Choosing sync vs. async <em>is</em> a product decision. It shapes the UX (spinner vs. "we'll email
-you"), the perceived speed, and the system's resilience.</p>
-<h2 id="monolith-vs-services">Monolith vs. services</h2>
-<p>Early products are often a <strong>monolith</strong> — one codebase, one deploy. This is simple and fast
-to build. As teams and load grow, systems split into <strong>services</strong> so parts can scale and ship
-independently. Neither approach is "right" — the trade-off is <strong>simplicity vs. independence</strong>.
-As a PM, you don't pick the architecture. But knowing which one you're in explains why some
-changes are a one-line tweak, and others touch five teams.</p>
-<h2 id="a-worked-pass-add-pdf-export">A worked pass: "add PDF export"</h2>
-<p>Watch the request path turn a one-line feature request into an architecture decision.
-"Users can export their report as a PDF" sounds like a button. Walk through it: the click
-hits the API layer, and the service gathers the report's data (several database reads). It
-then renders a PDF — CPU-heavy work that takes 5–30 seconds for big reports — and returns it.
-Held synchronously, that's a spinner the user stares at. The request times out on the
-biggest accounts, which are exactly the customers who want export most. And the service
-stays tied up doing renders instead of serving traffic.</p>
-<p>So the shape changes. The click <em>enqueues</em> an export job and returns "we'll email you / it'll
-appear here" immediately. A worker renders the PDF, drops it in object storage, and notifies
-the user. It's the same feature, but a different promise to the user — and different work.
-Now you need a jobs queue, a status surface ("preparing your export…"), retry behavior for
-failed renders, and an expiry policy for stored files. None of that appeared in the one-line
-request. All of it was implied by <em>where the work sits on the path</em>. That's the skill this
-lesson builds — hearing "add a button" and seeing the queue behind it.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li><strong>Assuming one box</strong> — you treat "the backend" as a single thing, so you can't reason about
-  where slowness or failure comes from.</li>
-<li><strong>Everything synchronous</strong> — you force heavy work into the request path, so the UX becomes a
-  long spinner that times out.</li>
-<li><strong>Cache-as-truth</strong> — you forget the cache can be stale, and you promise data is "live" when
-  it isn't.</li>
-<li><strong>Ignoring the async tax</strong> — you choose async without designing the "pending / ready /
-  failed" states the UX now needs.</li>
+<li class="task todo">Pick one feature you own and draw the boxes a request for it passes through.</li>
+<li class="task todo">Mark which box does the expensive work, and ask an engineer whether you got it right.</li>
+<li class="task todo">For that feature's heaviest step, decide whether the user should wait for it or be told
+      later, and write down what the pending and failed states look like.</li>
+<li class="task todo">Find out whether your screens read from the database or from a cache, and how stale the
+      cache can be.</li>
+<li class="task todo">Tear down a product you use every day. Aman Khan suggests doing this with any experience
+      that feels magical.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
-<ul>
-<li class="task todo">Can I draw the boxes a request for my feature passes through?</li>
-<li class="task todo">Do I know which box does the expensive work?</li>
-<li class="task todo">Is the heavy work synchronous (user waits) or asynchronous (queued) — and is that the
-      right UX?</li>
-<li class="task todo">Where is data read from — the database (fresh, slower) or a cache (fast, maybe stale)?</li>
-<li class="task todo">Do I know whether I'm changing a monolith or a service others depend on?</li>
-</ul>
+<blockquote>
+<p>"So when you see an experience that feels magical, try to go one level deeper and understand how the system works a bit [...]"
+— Aman Khan, <a href="https://www.youtube.com/watch?v=Ej4pBDaHspk"><em>AI PM Crash Course 2026: Prototyping → Observability → Evals</em></a>, The Growth Podcast, around 01:55:33</p>
+</blockquote>
+<p>Guess which steps are synchronous and which are queued, then look for clues in the interface,
+such as a progress bar, an email that arrives later or a "processing" badge.</p>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="apis-and-contracts.html">APIs &amp; contracts</a></li>
-<li><a href="latency-scale-performance.html">Latency, scale &amp; performance</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
+<li><a href="apis-and-contracts.html">APIs &amp; contracts</a>: how the boxes talk to each other.</li>
+<li><a href="latency-scale-performance.html">Latency, scale &amp; performance</a>: where the time goes along the
+  path.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: the same path with a model in it.</li>
+<li><a href="../system-design/core-building-blocks.html">System design: core building blocks</a>: each box in
+  engineering depth.</li>
+<li><a href="../system-design/traffic-caching-apis-and-storage-choice.html">Traffic, caching, APIs and storage choice</a>
+  (system design): how engineers choose between caches, queues and stores.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="index.html"><span class="lbl">← Previous</span><span class="ttl">Overview</span></a><a class="navcard next" href="apis-and-contracts.html"><span class="lbl">→ Next</span><span class="ttl">APIs &amp; contracts</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-path-of-a-request">The path of a request</a><a class="h2" href="#synchronous-vs-asynchronous-the-key-product-lever">Synchronous vs. asynchronous — the key product lever</a><a class="h2" href="#monolith-vs-services">Monolith vs. services</a><a class="h2" href="#a-worked-pass-add-pdf-export">A worked pass: &quot;add PDF export&quot;</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-path-of-a-request">The path of a request</a><a class="h2" href="#does-the-user-wait">Does the user wait?</a><a class="h2" href="#monolith-or-services">Monolith or services</a><a class="h2" href="#from-the-show-understand-the-why-not-the-wiring">From the show: understand the why, not the wiring</a><a class="h2" href="#worked-example-add-pdf-export">Worked example: &quot;add PDF export&quot;</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

@@ -59,19 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 04</span>
     <h1>Practice: probing and choosing models</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>You build model intuition by running small, careful experiments. This lesson gives you two: a <strong>probe</strong>, which finds where a model fails on your task, and a <strong>bake-off</strong>, which compares candidate models on quality, speed and cost with the same inputs. Both take a day or two, need no code and give you evidence you can show a team.</p>
-<p>The rules are simple. Use real inputs. Use the same inputs for every model. Score with a written rubric, before you look at the outputs. Record the cause of each failure. Then choose the cheapest option that meets your quality bar, and write down what would make you change your mind.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — Model choice sets your unit cost, your latency and your quality. A choice made on a hunch becomes expensive to undo.</p>
-<p><strong>What it changes in your decisions</strong> — You ask for a bake-off before you commit to a vendor or a model size. You set the quality bar first, so the result is a decision and not a debate.</p>
-<p><strong>Ask your team</strong> — <em>"Which models did we try on the same inputs, with which rubric, and what did each cost per thousand uses?"</em></p>
-<p><strong>Risk if ignored</strong> — A model chosen because it won a benchmark, then dropped after launch because it is too slow or costs too much.</p>
-</blockquote>
-<h2 id="the-mental-model-the-same-test-three-numbers">The mental model: the same test, three numbers</h2>
-<p>Give every candidate the same test. Measure three numbers: quality, latency and cost. Then read them against your constraints, not against each other.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Your engineering lead wants the newest large model for the feature, finance has asked what it will cost per user, and a designer is worried the replies take too long. Everyone in the meeting has an opinion and nobody has numbers. This practice lesson gives you two small experiments that turn that meeting into a decision. A <strong>probe</strong> finds where a model fails on your task, and a <strong>bake-off</strong> compares candidate models on quality, speed and cost with the same inputs. Both take a day or two, need no code and produce evidence you can show a team.</p>
+<h2 id="the-method">The method</h2>
+<p>The rules fit in a few sentences. Use real inputs, and use the same inputs for every model. Score with a written rubric that you fix before you compare models, and record the cause of each failure. Then choose the cheapest option that meets your quality bar, and write down what would make you change your mind.</p>
+<p>The picture is the same test with three numbers. Give every candidate the same inputs, measure quality, latency and cost, and read the three numbers against your constraints rather than against each other. A model that wins on quality and blows the latency budget hasn't won anything.</p>
 <style>
 .dgm-mp{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -103,7 +97,7 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <h4>Quality, latency and cost for every candidate</h4>
   <p class="dgm-mp-sub">Set the constraints before you see the results.</p>
   <div class="dgm-mp-grid">
-    <div class="dgm-mp-c dgm-mp-info"><h5><span class="dgm-mp-n">1</span>Probe set</h5><span class="dgm-mp-t">same inputs for all</span><p>40 to 60 real cases.</p></div>
+    <div class="dgm-mp-c dgm-mp-info"><h5><span class="dgm-mp-n">1</span>Probe set</h5><span class="dgm-mp-t">same inputs for all</span><p>40 to 60 real cases (a rule of thumb).</p></div>
     <div class="dgm-mp-c dgm-mp-discovery"><h5><span class="dgm-mp-n">2</span>Quality</h5><span class="dgm-mp-t">rubric pass rate</span><p>Yes-or-no checks, written first.</p></div>
     <div class="dgm-mp-c dgm-mp-caution"><h5><span class="dgm-mp-n">3</span>Latency</h5><span class="dgm-mp-t">p50 and p95</span><p>Not just the average.</p></div>
     <div class="dgm-mp-c dgm-mp-warning"><h5><span class="dgm-mp-n">4</span>Cost</h5><span class="dgm-mp-t">per 1,000 uses</span><p>From real token counts.</p></div>
@@ -112,54 +106,37 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-mp-foot">If none meets the bar, change the task, the prompt or the context.</p>
 </div>
 
-<h2 id="mechanics">Mechanics</h2>
-<h3 id="step-1-build-the-probe-set">Step 1: build the probe set</h3>
-<p>Collect 40 to 60 real inputs. Split them into easy, typical and awkward. Include the cases that worry you. Do not tune your prompt on these cases and then judge on them. Keep a fresh set aside.</p>
-<h3 id="step-2-write-the-rubric-first">Step 2: write the rubric first</h3>
-<p>For each case, define a pass. Use two or three yes-or-no checks rather than a score out of ten. For example: "uses the real order status", "does not promise a refund", "under 120 words". Binary checks are easier to apply the same way each time.</p>
-<h3 id="step-3-run-and-score">Step 3: run and score</h3>
-<p>Run each model with the same prompt and the same inputs. Score blind if you can: hide which model wrote which output. Record the pass or fail and a failure cause for each fail.</p>
-<h3 id="step-4-measure-speed-and-cost">Step 4: measure speed and cost</h3>
-<p>Measure time to the first token and time to the full answer, at the median and at the 95th percentile. Count input and output tokens. Multiply by the price. Express cost per 1,000 uses.</p>
-<h3 id="step-5-decide">Step 5: decide</h3>
+<h3 id="build-the-probe-set">Build the probe set</h3>
+<p>Collect real inputs and split them into easy, typical and awkward, making sure the cases that worry you are in there. This lesson's rule of thumb is 40 to 60 cases, which is enough to catch big gaps in a day of work, though it won't separate two models that are close. Don't tune your prompt on these cases and then judge on them, because the score will flatter you. Keep a fresh set aside for the final check.</p>
+<h3 id="write-the-rubric-then-freeze-it">Write the rubric, then freeze it</h3>
+<p>For each case, define what a pass looks like. Use two or three yes-or-no checks rather than a score out of ten, such as "uses the real order status", "does not promise a refund" and "under 120 words". Binary checks are easier to apply the same way each time, and two reviewers are more likely to agree on them.</p>
+<p>Expect the rubric to change while you're still reading outputs, because looking at data shows you failure types you hadn't thought of. That's healthy during exploration. The rule is to finish that drafting on a first look at the data, then freeze the rubric before you score the models you're comparing, so every candidate is judged by the same rules.</p>
+<h3 id="run-and-score">Run and score</h3>
+<p>Run each model with the same prompt and the same inputs. Score blind if you can, hiding which model wrote which output, and record pass or fail with a failure cause for each fail. Write down the reasoning-effort setting for each run, and try at least two levels on your leading candidate. If the task is open-ended, run each case more than once, because a single run can mislead.</p>
+<h3 id="measure-speed-and-cost">Measure speed and cost</h3>
+<p>Measure time to the first token and time to the full answer, at the median and at the 95th percentile. Count input and output tokens, and include thinking tokens, which Anthropic bills as output tokens even when the visible answer is short. Multiply by the price and express cost per 1,000 uses, using real token counts from your runs rather than a guess from the price list.</p>
+<h3 id="decide-and-name-a-fallback">Decide, and name a fallback</h3>
 <p>Write the constraints first: the quality bar, the latency the user will tolerate and the cost per use the business can pay. Pick the cheapest model that meets all three. If none does, decide whether to change the task, the prompt or the context, not only the model.</p>
-<h3 id="step-6-set-the-re-test">Step 6: set the re-test</h3>
-<p>Models update. Note a date to re-run the bake-off, and re-run it whenever a vendor retires or replaces a model.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>Sample size vs. effort.</strong> 50 cases catch big gaps. Small differences need more.</li>
-<li><strong>Blind vs. open scoring.</strong> Blind scoring is fairer and takes more setup.</li>
-<li><strong>One prompt vs. a tuned prompt per model.</strong> A shared prompt is fair. A tuned one shows each model's best.</li>
-<li><strong>Average vs. worst case.</strong> A model that is fine on average and awful on one case type may be unfit.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>Cherry-picked cases.</strong> The probe set is the team's favourite examples.</li>
-<li><strong>Moving rubric.</strong> The pass rule shifts after seeing the outputs.</li>
-<li><strong>Prompt tuned on the test.</strong> The score is inflated.</li>
-<li><strong>Median only.</strong> A fine average hides a bad 95th percentile.</li>
-<li><strong>Price list, not real use.</strong> Cost computed from list prices, not from real token counts.</li>
-<li><strong>One-off decision.</strong> The result is never re-checked.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>Two templates. Fill in the first before you run anything.</p>
-<pre><code class="language-text">PROBE SHEET
-Task:                         n = ___  (easy ___ / typical ___ / awkward ___)
-Rubric (yes/no checks):  1) ___   2) ___   3) ___
-Pass = all checks yes.    Must-not-fail cases: ___
-</code></pre>
-<pre><code class="language-text">BAKE-OFF TABLE
-Constraints: quality bar ___%   p95 latency ≤ ___ s   cost ≤ $___ per 1,000
-Model | Pass rate | Must-not-fail | p50 / p95 latency | Cost per 1,000 | Top failure causes
-  A   |           |               |                   |                |
-  B   |           |               |                   |                |
-  C   |           |               |                   |                |
-Decision:                         Why:
-What would change my mind:        Re-test date:
-</code></pre>
-<h2 id="worked-example-the-relay-bake-off">Worked example: the Relay bake-off</h2>
-<p><em>Relay is invented. All numbers are made up for teaching.</em></p>
-<p>Constraints, set before the run: pass rate at least 80%, no failures on the 8 "must not promise" cases, 95th percentile latency under 3 seconds, and cost under $6 per 1,000 drafts.</p>
+<p>Then name a fallback model, ideally from a different provider, that you've run through the same probe. A provider outage or a retired model shouldn't force a decision under pressure, and the probe tells you in advance how much quality you'd give up by switching. The cost is a second integration to maintain and a second set of prompts to keep in step.</p>
+<h3 id="set-the-re-test">Set the re-test</h3>
+<p>Models update and providers retire old ones. Note a date to re-run the bake-off, and re-run it whenever a vendor retires or replaces a model you depend on.</p>
+<h2 id="the-tradeoffs">The tradeoffs</h2>
+<p>Sample size trades against effort. This lesson's rule of thumb is that about 50 cases catch big gaps, while small differences between models need many more. Blind scoring is fairer and takes more setup. A shared prompt is fair to every model, while a prompt tuned for each model shows each one at its best and takes longer. And averages can hide trouble, so a model that's fine on average and awful on one case type may still be unfit for your product.</p>
+<h2 id="from-the-show-stay-able-to-switch">From the show: stay able to switch</h2>
+<p>Tyler Fisk argued for keeping production systems able to swap models.</p>
+<blockquote>
+<p>"And that's even what we teach is that you want to be somewhat model agnostic"
+— Tyler Fisk, <a href="https://www.youtube.com/watch?v=WVU7MCfFet4"><em>How to Build Multi-Agent AI Systems That Actually Work in Production</em></a>, The Growth Podcast, around 51:55</p>
+</blockquote>
+<p>His reason in the episode is redundancy: if one provider's API is having a bad day, you want to move the agent to another model without losing anything. That's the fallback line in the decision record below. Shreya Shankar described the rubric problem from a study she worked on.</p>
+<blockquote>
+<p>"And then we found that people will keep changing the rubric as they encounter new failure modes when looking at the data."
+— Shreya Shankar, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 01:09:34</p>
+</blockquote>
+<p>Her finding is why this lesson separates drafting the rubric from freezing it. Changing it while you learn is normal, while changing it halfway through a comparison quietly favours whichever model you scored last.</p>
+<h2 id="worked-example-the-mossdraft-bake-off">Worked example: the Mossdraft bake-off</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. The models A, B and C and every number are made up for teaching.</em></p>
+<p>The team set its constraints before the run. The pass rate had to be at least 80%, with no failures on the 8 "must not promise" cases, a 95th percentile latency under 3 seconds, and a cost under $6 per 1,000 drafts.</p>
 <table>
 <thead>
 <tr>
@@ -198,35 +175,66 @@ What would change my mind:        Re-test date:
 </tr>
 </tbody>
 </table>
-<p>Model C failed the must-not-fail rule, so it was out. Model B met the quality bar and missed both the latency and the cost limits. Model A was close: 78% against a bar of 80%. The team did not switch to B. It added policy retrieval to A, re-ran, and reached 84%, inside every constraint. The decision record said: <em>Use A with retrieval. Revisit if A's pass rate on the monthly re-test falls below 80%, or if a vendor retires A.</em></p>
+<p>Model C failed the must-not-fail rule, so it was out. Model B met the quality bar but missed both the latency and the cost limits. Model A was close, at 78% against a bar of 80%. The team didn't switch to B. It added policy retrieval to A, re-ran, and reached 84%, which sat inside every constraint.</p>
+<p>The decision record said: <em>Use A with retrieval. Revisit if A's pass rate on the monthly re-test falls below 80%, or if a vendor retires A.</em> It also named a fallback: <em>If A's provider is down, route to B with retrieval and accept slower, costlier drafts until A is back.</em> B's numbers above came from the same probe, so the team knew what that switch would cost before it ever needed it.</p>
 <blockquote>
-<p><strong>Capstone step 2.</strong> Run a probe on your feature's task. Fill the probe sheet and the bake-off table for at least two models. Add the decision and the "what would change my mind" line to your spec.</p>
+<p><strong>Capstone step 2.</strong> Run a probe on your feature's task. Fill the probe sheet and the bake-off table for at least two models. Add the decision, the fallback and the "what would change my mind" line to your spec.</p>
 </blockquote>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="the-template">The template</h2>
+<p>There are two sheets. Fill in the first before you run anything.</p>
+<pre><code class="language-text">PROBE SHEET
+Task:                         n = ___  (easy ___ / typical ___ / awkward ___)
+Rubric (yes/no checks):  1) ___   2) ___   3) ___
+Rubric frozen on (date): ___
+Pass = all checks yes.    Must-not-fail cases: ___
+</code></pre>
+<pre><code class="language-text">BAKE-OFF TABLE
+Constraints: quality bar ___%   p95 latency ≤ ___ s   cost ≤ $___ per 1,000
+Model | Effort | Pass rate | Must-not-fail | p50 / p95 latency | Cost per 1,000 | Top failure causes
+  A   |        |           |               |                   |                |
+  B   |        |           |               |                   |                |
+  C   |        |           |               |                   |                |
+Decision:                         Why:
+Fallback model (other provider):  Quality and cost if we switch:
+What would change my mind:        Re-test date:
+</code></pre>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Are there 40 or more real inputs, split into easy, typical and awkward?</li>
-<li class="task todo">Was the rubric written before the run, with yes-or-no checks?</li>
-<li class="task todo">Do all models see the same inputs and the same prompt?</li>
-<li class="task todo">Are failure causes recorded?</li>
-<li class="task todo">Are p50 and p95 latency and cost per 1,000 uses measured?</li>
-<li class="task todo">Were constraints set before the results?</li>
-<li class="task todo">Is there a decision record and a re-test date?</li>
+<li><strong>Cherry-picked cases.</strong> The probe set is the team's favourite examples, so every model looks good.</li>
+<li><strong>A moving rubric.</strong> The pass rule shifts after the team has seen which model wrote what, and the comparison stops being fair.</li>
+<li><strong>A prompt tuned on the test.</strong> The score is inflated, and live traffic brings it back down.</li>
+<li><strong>Median only.</strong> A fine average hides a bad 95th percentile, which is the wait your angriest users feel.</li>
+<li><strong>The price list instead of real use.</strong> Cost is computed from list prices and guessed lengths, not from real token counts with thinking included.</li>
+<li><strong>No fallback.</strong> A provider outage becomes a product outage because nobody tested a second model.</li>
+<li><strong>A one-off decision.</strong> The result is never re-checked, and the model it chose gets retired.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Collect 40 or more real inputs, split into easy, typical and awkward.</li>
+<li class="task todo">Write the rubric as yes-or-no checks, and freeze it before you compare models.</li>
+<li class="task todo">Give every model the same inputs and the same prompt.</li>
+<li class="task todo">Record failure causes, the effort setting, p50 and p95 latency, and cost per 1,000 uses with thinking tokens counted.</li>
+<li class="task todo">Set the constraints before you look at the results.</li>
+<li class="task todo">Write a decision record with a fallback model and a re-test date.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="model-intuition.html">Model intuition</a> — the judgement behind these experiments.</li>
-<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a> — where the examples come from.</li>
-<li><a href="hill-climbing-in-practice.html">Hill climbing in practice</a> — improving the winner step by step.</li>
-<li><a href="../llms/choosing-a-model.html">Choosing a model</a> — what to compare.</li>
-<li><a href="../cost-optimization/index.html">Cost optimization</a> — turning tokens into money.</li>
+<li><a href="model-intuition.html">Model intuition</a> is the judgement behind these experiments.</li>
+<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a> is where the examples come from.</li>
+<li><a href="hill-climbing-in-practice.html">Hill climbing in practice</a> improves the winner step by step.</li>
+<li><a href="../llms/choosing-a-model.html">Choosing a model</a> covers what to compare.</li>
+<li><a href="../cost-optimization/index.html">Cost optimization</a> turns tokens into money.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Anthropic, "Building effective agents", anthropic.com/engineering/building-effective-agents, 2024-12-19, read 2026-10: the advice to find the simplest solution and add complexity only when it improves outcomes.</li>
-<li>Relay, the models A, B and C and every number are invented for teaching. This track's fact-check is pending.</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>, Claude Platform docs, as of 2026-12-08: effort levels, and the advice to run an effort sweep on your own evals.</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost">Steering thinking</a>, Claude Platform docs, as of 2026-12-08: thinking tokens are billed as output tokens, and the billed count can exceed what the response shows.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, 19 December 2024, as of 2026-12-08: the advice to find the simplest solution and add complexity only when needed.</li>
+<li>Mossdraft, the models A, B and C and every number are invented for teaching. The 40 to 60 and 50-case figures are this lesson's rules of thumb.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="model-intuition.html"><span class="lbl">← Previous</span><span class="ttl">Model intuition</span></a><a class="navcard next" href="from-pixels-to-evals.html"><span class="lbl">→ Next</span><span class="ttl">From pixels to evals</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-the-same-test-three-numbers">The mental model: the same test, three numbers</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#step-1-build-the-probe-set">Step 1: build the probe set</a><a class="h3" href="#step-2-write-the-rubric-first">Step 2: write the rubric first</a><a class="h3" href="#step-3-run-and-score">Step 3: run and score</a><a class="h3" href="#step-4-measure-speed-and-cost">Step 4: measure speed and cost</a><a class="h3" href="#step-5-decide">Step 5: decide</a><a class="h3" href="#step-6-set-the-re-test">Step 6: set the re-test</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-the-relay-bake-off">Worked example: the Relay bake-off</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-method">The method</a><a class="h3" href="#build-the-probe-set">Build the probe set</a><a class="h3" href="#write-the-rubric-then-freeze-it">Write the rubric, then freeze it</a><a class="h3" href="#run-and-score">Run and score</a><a class="h3" href="#measure-speed-and-cost">Measure speed and cost</a><a class="h3" href="#decide-and-name-a-fallback">Decide, and name a fallback</a><a class="h3" href="#set-the-re-test">Set the re-test</a><a class="h2" href="#the-tradeoffs">The tradeoffs</a><a class="h2" href="#from-the-show-stay-able-to-switch">From the show: stay able to switch</a><a class="h2" href="#worked-example-the-mossdraft-bake-off">Worked example: the Mossdraft bake-off</a><a class="h2" href="#the-template">The template</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

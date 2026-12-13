@@ -59,29 +59,21 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 02</span>
     <h1>APIs &amp; contracts</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>An <strong>API</strong> is the contract by which one piece of software talks to another: your app to your
-server, your server to a payment provider, your product to a model. The contract defines the
-<em>request</em> (what you send), the <em>response</em> (what you get), and the promises around it:
-<strong>idempotency</strong> (safe to retry), <strong>versioning</strong> (changes don't break callers), and error
-behavior. PMs don't design the wire format. But the contract <em>is</em> the product surface for
-anything integrated, and getting it wrong is expensive to undo, because other people build
-on it.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — Model providers are APIs. Their contract governs your AI feature's
-reliability: rate limits, timeouts, streaming, token limits, and what happens on a 429 or
-500. Your own AI feature is <em>also</em> an API others may call.</p>
-<p><strong>What it changes in your decisions</strong> — You treat "what happens when the model API is slow,
-rate-limited, or errors?" as a first-class requirement. You design idempotency so a retried
-request doesn't charge the user twice or fire an action twice.</p>
-<p><strong>Ask yourself</strong> — <em>"If this call fails or is retried, what does the contract guarantee — and
-is it safe?"</em></p>
-<p><strong>Risk if ignored</strong> — Duplicate charges, double-sent messages, or a feature that falls over
-the first time an upstream API returns an error you didn't plan for.</p>
-</blockquote>
-<h2 id="a-request-end-to-end">A request, end to end</h2>
-<p>The clearest way to see an API is to follow one call between components:</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Picture a Monday morning support queue (an illustration, not a real incident). Forty customers
+say they were charged twice for one order, finance wants to know how, and the engineers are
+already pointing at a network blip on Friday night. Nobody wrote a bad line of code. The app
+retried a payment that had already gone through, and the payment service had no way to know it
+was the same payment. This lesson is about the promises between systems, and about the questions
+that would have caught that one before launch.</p>
+<h2 id="what-a-contract-holds">What a contract holds</h2>
+<p>An <strong>API</strong> (application programming interface) is how one piece of software asks another for
+something: your app asking your server, your server asking a payment provider, your product asking
+a model. The contract is the set of promises around that ask. You won't design the wire format,
+but for anything integrated, the contract <em>is</em> the product surface, and it's expensive to change
+because other people build on it.</p>
 <style>
 .dgm-ac{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -131,103 +123,199 @@ the first time an upstream API returns an error you didn't plan for.</p>
   <div class="dgm-ac-note">A retry with the <strong>same idempotency key</strong> returns the same order — no duplicate. One header field is the difference between "resilient" and "refund queue."</div>
 </div>
 
-<p>Each arrow is a promise. The client promises a well-formed request with auth. The API
-promises to validate, do the work, and return a <strong>status code</strong> (2xx success, 4xx "you
-messed up," 5xx "we messed up") plus a body.</p>
-<h2 id="the-parts-of-the-contract">The parts of the contract</h2>
+<p>Each arrow is a promise. The client promises a well-formed request with its credentials. The API
+promises to validate it, do the work and return a <strong>status code</strong>. A 2xx code means success, a 4xx
+means the caller got something wrong and a 5xx means the server did. A contract usually covers five
+things.</p>
 <ul>
-<li><strong>Endpoint &amp; method</strong> — <em>what</em> you're doing: <code>GET</code> (read), <code>POST</code> (create), <code>PUT</code>/<code>PATCH</code>
-  (update), <code>DELETE</code>. Reads should be safe; writes change state.</li>
-<li><strong>Request shape</strong> — the parameters and body the caller must send, and which are required.</li>
-<li><strong>Response shape</strong> — the fields returned, and their types. Downstream code depends on these
-  <em>exactly</em>; removing or renaming a field breaks callers.</li>
-<li><strong>Status &amp; errors</strong> — success codes <em>and</em> the error codes, with enough detail for the caller
-  to react (retry? show the user? give up?).</li>
-<li><strong>Auth &amp; rate limits</strong> — who may call, how often. Exceed the limit and you get throttled
-  (429) — a real constraint on a feature's throughput.</li>
+<li><strong>The endpoint and method</strong> say what you're doing. The common HTTP verbs are read (<code>GET</code>),
+  create (<code>POST</code>), replace (<code>PUT</code>), update (<code>PATCH</code>) and remove (<code>DELETE</code>). Reads should be safe
+  to repeat, while writes change state.</li>
+<li><strong>The request shape</strong> lists the parameters the caller must send and which ones are required.</li>
+<li><strong>The response shape</strong> lists the fields that come back and their types. Downstream code depends
+  on these exactly, so removing or renaming a field breaks callers.</li>
+<li><strong>The errors</strong> need enough detail for the caller to choose between retrying, telling the user
+  and giving up. "Card declined" and "try again" should never look the same.</li>
+<li><strong>Auth and rate limits</strong> say who may call and how often. Go over the limit and you're throttled
+  with a 429, which is a real ceiling on a feature's throughput.</li>
 </ul>
-<h2 id="idempotency-the-retry-safety-promise">Idempotency — the retry-safety promise</h2>
-<p>Networks fail mid-request, so clients <strong>retry</strong>. If a retried "create payment" runs twice, the
-user is charged twice. <strong>Idempotency</strong> means <em>doing the same operation twice has the same
-effect as doing it once</em> — usually through an idempotency key the server remembers. Reads are
-naturally idempotent; writes are the danger. Whenever a duplicate would be harmful — payments,
-messages, actions — the contract must be idempotent. This is one of the highest-leverage
-technical questions a PM can ask.</p>
-<h2 id="versioning-changing-without-breaking">Versioning — changing without breaking</h2>
-<p>Once others call your API, you can't freely change it — a rename breaks their code. Teams
-handle change with <strong>versioning</strong> (<code>/v1/</code>, <code>/v2/</code>) and by making only <strong>backward-compatible</strong>
-changes to a live version: add optional fields, and never remove or repurpose existing ones.
-The product consequence is that <strong>API changes are slow and deliberate</strong>, because every caller
-is a dependency. Design the contract as if you'll live with it for years, because you will.</p>
+<p>That last one has a trap in it. When a 429 carries a <code>retry-after</code> header, you wait that long and
+try again. Not every 429 is a passing rate limit, though. Anthropic's API also returns a 429 when
+an organisation reaches its usage tier's monthly spend cap, and that response has no <code>retry-after</code>
+and keeps failing until access resumes. A spend limit you set yourself on an organisation or
+workspace behaves differently again, and usually returns a 400. So the status code alone doesn't tell your feature whether to
+wait, alert someone or stop, and your code has to read the error details too.</p>
+<h2 id="idempotency-making-a-retry-safe">Idempotency: making a retry safe</h2>
+<p>Networks fail mid-request, so clients retry. If a retried "create payment" runs twice, the user
+pays twice. <strong>Idempotency</strong> means that doing the same operation twice has the same effect as doing
+it once. The usual way to get it is an <strong>idempotency key</strong>. The client sends a unique ID with each
+attempt, and the server remembers it and returns the first result for any repeat.</p>
+<p>The <code>Idempotency-Key</code> header is still an Internet-Draft at the Internet Engineering Task Force
+(IETF), the body that publishes internet standards, rather than a finished standard. The draft
+says a server should answer a concurrent request carrying the same key with a 409, and a reused key
+with a different payload with a 422. Providers don't all follow it the same way, so check each one
+you depend on. Reads are naturally idempotent. Writes are where the danger is, and wherever a
+duplicate would hurt (payments, messages, actions an agent takes) the contract needs to be
+idempotent.</p>
+<h2 id="versioning-changing-without-breaking">Versioning: changing without breaking</h2>
+<p>Once other teams call your API, you can't change it freely, because a rename breaks their code.
+Teams handle change with <strong>versions</strong> (<code>/v1/</code>, <code>/v2/</code>) and by making only <strong>backward-compatible</strong>
+changes to a live version, which means adding optional fields and never removing or repurposing
+existing ones. The product consequence is that API changes are slow and deliberate. Design the
+contract as if you'll live with it for years, because you probably will.</p>
+<p>The same rule runs the other way for contracts you consume, and model providers change theirs.
+Anthropic removed the <code>temperature</code>, <code>top_p</code> and <code>top_k</code> parameters in its <code>2026-10-21</code> API
+version, so a request on that version that sets them fails with a 400. Providers also retire whole
+models on a published schedule. Anthropic, for example, told developers on 30 September 2026 that
+Claude Sonnet 4.5 would retire, and it was retired on Anthropic's own platforms on 30 November</p>
+<ol start="2026">
+<li>Treat every model version as a dependency with
+an end date. The notice periods and the migration playbook are in <a href="../technical-product-management/tpm-for-ai-products.html">Technical product management
+for AI</a>, and the integration side is in
+<a href="../api-integrations/the-request-response-contract.html">the request-response contract</a>.</li>
+</ol>
 <h2 id="rest-isnt-the-only-shape">REST isn't the only shape</h2>
-<p>Everything above describes REST — a resource per URL, one call per round trip — because
-it's still the default: it powers the large majority of public APIs, and it's what most
-third-party integrations speak. But two other shapes come up often enough in real
-engineering conversations that recognizing them by name matters:</p>
+<p>Everything above describes <strong>representational state transfer (REST)</strong>, where each resource has a
+URL and each call is one round trip. It's the default most third-party integrations speak, but you'll
+hear about other shapes in engineering conversations.</p>
 <ul>
-<li><strong>GraphQL</strong> — the client asks for exactly the fields it needs, in one call, instead of
-  triggering several REST round trips to assemble a screen. It shines for
-  complex, multi-source UIs (a mobile app pulling from a dozen backend services); it's
-  a heavier operational lift than REST, which is why teams adopt it selectively rather
-  than as a wholesale replacement.</li>
-<li><strong>gRPC</strong> — a faster, strongly-typed contract built for service-to-service calls
-  <em>inside</em> your own infrastructure, not for the public internet. When an eng lead says
-  "we moved the internal calls to gRPC," the product-facing question is unchanged —
-  request, response, failure behavior, idempotency — the wire format underneath doesn't
-  change what you, as the PM, need to ask about it.</li>
+<li><strong>GraphQL</strong> lets the client ask for exactly the fields it needs in one call, instead of making
+  several REST calls to build one screen. It suits complex screens that pull from many backend
+  services. In this lesson's view it takes more work to run than REST, so teams tend to adopt it
+  where that benefit is large rather than everywhere.</li>
+<li><strong>gRPC</strong> is a fast, strictly typed format built for calls between services inside your own
+  infrastructure. When an engineer says "we moved the internal calls to gRPC", your questions
+  don't change: what's sent, what comes back, what happens on failure and whether a retry is safe.</li>
+<li><strong>MCP</strong> (Model Context Protocol) is an open protocol that lets an AI app discover and call tools
+  on a server through one standard contract. If your product exposes actions to an agent, or plugs
+  into one, the MCP server is the contract. Its 2026-07-28 specification says clients must treat
+  tool annotations as untrusted unless they come from a trusted server. It also says there should
+  always be a human in the loop who can deny a tool call. That makes a tool contract a security
+  surface as well as an integration.</li>
 </ul>
-<p>The product-sense takeaway isn't picking the protocol — engineering does that. It's
-recognizing that "the contract" question (what's sent, what's returned, what happens on
-failure) applies identically regardless of which of the three you're looking at, so a
-GraphQL or gRPC conversation doesn't need a different mental model than a REST one.</p>
-<h2 id="webhooks-the-api-that-calls-you">Webhooks — the API that calls you</h2>
-<p>Sometimes you need to know when something happens elsewhere: a payment cleared, a job
-finished. Polling ("is it done yet?") is wasteful, so a <strong>webhook</strong> flips it — the other
-system <code>POST</code>s to <em>your</em> endpoint when the event occurs. Webhooks power most integrations, and
-they bring their own contract concerns. They can arrive out of order, arrive more than once
-(idempotency again), or not arrive at all — so you still need a reconciliation fallback.</p>
-<h2 id="a-worked-pass-the-double-charge">A worked pass: the double charge</h2>
-<p>Here is the classic contract failure, end to end. A user taps "Pay," and the request reaches
-the payment service. The charge succeeds, but the response is lost to a network blip. The app
-sees a timeout and retries. Without idempotency, the second request is a second charge: the
-user pays twice, support gets a furious ticket, and finance spends a week on refunds. With an
-<strong>idempotency key</strong> — the app sends a unique ID per payment attempt, and the server returns
-the <em>original</em> result for a repeated key — the retry is harmless. One header field is the
-difference between "resilient" and "refund queue."</p>
-<p>The PM's contract review fits in five questions. <em>What happens if this call is retried?</em>
-That's idempotency. <em>What does the caller see when it fails?</em> That's the error contract — is
-"card declined" distinguishable from "try again"? <em>Who else consumes this, and what breaks if
-we rename a field?</em> That's versioning: additive changes are safe, renames and removals are
-breaking. <em>How does the other side learn something happened?</em> That's webhook vs. polling, and
-what happens when the webhook receiver is down. <em>What are the rate limits, and what do we do
-when we hit them?</em> You don't need to design the wire format to ask all five. Every one of them
-is a user-visible product behavior wearing an engineering costume.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Engineering picks the protocol. Your job is noticing that the contract questions apply the same
+way to all of them, so a GraphQL or gRPC conversation doesn't need a different mental model.</p>
+<h2 id="webhooks-the-api-that-calls-you">Webhooks: the API that calls you</h2>
+<p>Sometimes you need to know when something happens elsewhere, such as a payment clearing or a job
+finishing. Asking over and over ("is it done yet?") is called polling, and it's wasteful. A
+<strong>webhook</strong> flips it around, so the other system sends a <code>POST</code> to <em>your</em> endpoint when the event
+happens. Webhooks bring their own contract problems. They can arrive out of order, arrive more than
+once (idempotency again) or not arrive at all, so you still need a reconciliation job that checks
+for anything missed.</p>
+<h2 id="from-the-show-contracts-shape-the-plan">From the show: contracts shape the plan</h2>
+<p>Bryan Helmig of Zapier describes MCP at the altitude a PM needs.</p>
+<blockquote>
+<p>"And MCP is just kind of a standard and a protocol to define and call those tools."
+— Bryan Helmig, <a href="https://www.youtube.com/watch?v=a9wO6GSAoGk"><em>Model Context Protocol (MCP) Explained for Product Managers in 2026</em></a>, The Growth Podcast, around 03:54</p>
+</blockquote>
+<p>A provider's limits don't only shape the code. Benjamin Humphrey, CEO of Dovetail when the episode
+was recorded, explains why his team releases features that call AI services on Amazon Web Services (AWS)
+gradually.</p>
+<blockquote>
+<p>"especially AI stuff where it's going to hit our [...] AWS and Bedrock, they put in place throttling and rate limits and stuff. So we have to kind of progressively deploy new features that are using those services [...]"
+— Benjamin Humphrey, <a href="https://www.youtube.com/watch?v=Rdo2N_xO8z8"><em>What it means to be Design-Led, with Benjamin Humphrey (Former Growth Designer at Atlassian, CEO at Dovetail)</em></a>, The Growth Podcast, around 31:31</p>
+</blockquote>
+<p>In his telling, the upstream rate limit decides the rollout plan, which makes it a product
+constraint as much as an engineering one. Jack Hirsch, Okta's vice president (VP) of product management and AI when the episode was
+recorded, adds a warning about who checks the
+contracts. Many teams each build a piece of a company's API surface and rarely compare access
+patterns, while an agent can call across all of them.</p>
+<blockquote>
+<p>"Everyone is so siloed. AI is not siloed."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 09:20</p>
+</blockquote>
+<h2 id="worked-example-the-double-charge">Worked example: the double charge</h2>
+<p>This example is invented. A user taps "Pay", and the request reaches the payment service. The
+charge succeeds, but the response is lost to a network blip, so the app sees a timeout and
+retries. Without idempotency the second request is a second charge. The user pays twice, support
+gets an angry ticket, and finance spends a week on refunds.</p>
+<p>With an idempotency key, the app generates one ID when the user taps "Pay" and sends it with the
+first attempt and every retry. The server sees the repeated key and returns the original result
+instead of charging again, so the retry is harmless. One header is the difference between a
+system that survives a blip and a refund queue.</p>
+<p>You could have caught this in review by asking five questions, and none of them needs you to
+design anything.</p>
+<ol>
+<li><em>What happens if this call is retried?</em> That's idempotency.</li>
+<li><em>What does the caller see when it fails?</em> That's the error contract, and whether "declined" is
+   distinguishable from "try again".</li>
+<li><em>Who else uses this, and what breaks if we rename a field?</em> That's versioning, where additions
+   are safe and renames and removals break callers.</li>
+<li><em>How does the other side learn that something happened?</em> That's webhook or polling, plus what
+   happens when the receiver is down.</li>
+<li><em>What are the rate limits, and what do we do when we hit them?</em> That's throughput, and for a
+   model provider it's often the rollout plan too.</li>
+</ol>
+<p>Each one is a user-visible behaviour dressed up as an engineering detail.</p>
+<h2 id="under-the-hood">Under the hood</h2>
+<p>Here's the shape of a retried payment that carries a key. The second request is identical, so the
+server can return the stored result.</p>
+<pre><code class="language-http">POST /v1/payments HTTP/1.1
+Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
+Content-Type: application/json
+
+{&quot;order_id&quot;: &quot;ord_123&quot;, &quot;amount_cents&quot;: 4999, &quot;currency&quot;: &quot;USD&quot;}
+
+HTTP/1.1 201 Created
+{&quot;payment_id&quot;: &quot;pay_789&quot;, &quot;status&quot;: &quot;succeeded&quot;}
+</code></pre>
+<p>A retry with the same key and body gets the same <code>pay_789</code> back. A retry that arrives while the
+first is still running gets a 409 under the IETF draft, and the same key with a different
+<code>amount_cents</code> gets a 422. The server has to store keys for some period and decide when they
+expire, which is a policy question worth asking about.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>No retry plan</strong> — the feature assumes every call succeeds, so the first upstream 500 takes
-  it down.</li>
-<li><strong>Non-idempotent writes</strong> — retries create duplicate charges, orders, or messages.</li>
-<li><strong>Breaking changes</strong> — you remove or rename a response field and silently break every
-  caller.</li>
-<li><strong>Ignoring rate limits</strong> — you design a feature that needs more calls than the upstream API
-  allows.</li>
+<li><strong>No retry plan</strong> means the feature assumes every call succeeds, so the first upstream 500
+  takes it down for everyone.</li>
+<li><strong>Non-idempotent writes</strong> turn ordinary retries into duplicate charges, orders or messages.</li>
+<li><strong>A breaking change</strong> removes or renames a response field and silently breaks every caller you
+  didn't know about.</li>
+<li><strong>Treating every 429 as a blip</strong> means retrying into a spend cap that won't lift until next
+  month, while users see failures and nobody is alerted.</li>
+<li><strong>Designing past the limits</strong> happens when a feature needs more calls than the upstream API
+  allows, which tends to surface on launch day.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">For each integrated call, do I know the success <em>and</em> error behaviours?</li>
-<li class="task todo">Are state-changing operations idempotent where a duplicate would harm the user?</li>
-<li class="task todo">Is the change I'm asking for backward-compatible, or does it need a new version?</li>
-<li class="task todo">Do I know the rate limits and timeouts of any upstream API my feature depends on?</li>
-<li class="task todo">For event-driven flows, do webhooks have an idempotency and reconciliation plan?</li>
+<li class="task todo">For each call your feature makes to another system, write down what happens on success and
+      on each kind of failure.</li>
+<li class="task todo">Ask which state-changing calls would hurt a user if they ran twice, and whether they carry an
+      idempotency key.</li>
+<li class="task todo">Check whether the change you're asking for is backward-compatible or needs a new version.</li>
+<li class="task todo">Find out the rate limits and spend caps of every model or API you depend on, and how your
+      code tells them apart.</li>
+<li class="task todo">List every model version in use and its retirement date, with an owner for each.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="how-systems-are-built.html">How systems are built</a></li>
-<li><a href="reliability-and-failure.html">Reliability &amp; failure</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
+<li><a href="how-systems-are-built.html">How systems are built</a>: the boxes the contracts connect.</li>
+<li><a href="reliability-and-failure.html">Reliability &amp; failure</a>: retries, timeouts and fallbacks.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: tool calls as contracts.</li>
+<li><a href="../api-integrations/the-request-response-contract.html">The request-response contract</a> (API
+  integrations): the contract in engineering depth.</li>
+<li><a href="../api-integrations/mcp-and-standard-connectors.html">MCP and standard connectors</a> (API
+  integrations): how MCP servers are built and secured.</li>
+<li><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a>:
+  model upgrades and retirements as migrations.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/api/errors"><em>Claude API errors</em></a> (429 for a rate
+  limit or a usage tier's monthly spend cap, no <code>retry-after</code> on the spend-cap 429, 400 for a spend
+  limit you set) (as of 2026-12-06).</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations"><em>Model deprecations</em></a>
+  (<code>temperature</code>, <code>top_p</code> and <code>top_k</code> removed in API version <code>2026-10-21</code>; Claude Sonnet 4.5
+  retirement notice of 30 September 2026, retired 30 November 2026) (as of 2026-12-06).</li>
+<li>IETF HTTPAPI working group, <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"><em>The Idempotency-Key HTTP Header
+  Field</em></a>,
+  Internet-Draft version 09, 21 November 2026, expires 25 May 2027 (409 and 422 behaviour) (as of
+  2026-12-06).</li>
+<li>Model Context Protocol, <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools"><em>Specification 2026-07-28: Tools</em></a>
+  (untrusted annotations, human able to deny tool invocations) (as of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="how-systems-are-built.html"><span class="lbl">← Previous</span><span class="ttl">How systems are built</span></a><a class="navcard next" href="data-and-the-data-model.html"><span class="lbl">→ Next</span><span class="ttl">Data &amp; the data model</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#a-request-end-to-end">A request, end to end</a><a class="h2" href="#the-parts-of-the-contract">The parts of the contract</a><a class="h2" href="#idempotency-the-retry-safety-promise">Idempotency — the retry-safety promise</a><a class="h2" href="#versioning-changing-without-breaking">Versioning — changing without breaking</a><a class="h2" href="#rest-isnt-the-only-shape">REST isn&#x27;t the only shape</a><a class="h2" href="#webhooks-the-api-that-calls-you">Webhooks — the API that calls you</a><a class="h2" href="#a-worked-pass-the-double-charge">A worked pass: the double charge</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#what-a-contract-holds">What a contract holds</a><a class="h2" href="#idempotency-making-a-retry-safe">Idempotency: making a retry safe</a><a class="h2" href="#versioning-changing-without-breaking">Versioning: changing without breaking</a><a class="h2" href="#rest-isnt-the-only-shape">REST isn&#x27;t the only shape</a><a class="h2" href="#webhooks-the-api-that-calls-you">Webhooks: the API that calls you</a><a class="h2" href="#from-the-show-contracts-shape-the-plan">From the show: contracts shape the plan</a><a class="h2" href="#worked-example-the-double-charge">Worked example: the double charge</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

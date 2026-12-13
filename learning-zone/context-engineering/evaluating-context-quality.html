@@ -59,30 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 06</span>
     <h1>Evaluating context quality</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p><a href="../technical-product-management/tpm-for-ai-products.html">Eval-driven development</a> grades
-whether an AI feature's <em>output</em> is good. That's necessary and not sufficient: a failing
-output score doesn't tell you whether the model reasoned badly or was simply never shown
-what it needed. <strong>Context evals</strong> answer the narrower, faster question — did the pipeline
-supply the right instructions, the right retrieved facts, the right memory, the right
-live state — <em>before</em> you spend a debugging session blaming the model. Separating "was
-the context right?" from "was the answer right?" turns a vague quality regression into a
-five-minute check instead of a week of prompt archaeology.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — Most AI debugging time is spent re-reading model output looking
-for a pattern, when the faster diagnostic is checking what the model was shown. A
-context eval turns that check into a repeatable score instead of a guess.</p>
-<p><strong>What it changes in your decisions</strong> — You ask "did retrieval find the right
-document?" as a separate, gradable question from "was the final answer good?" — and you
-fund whichever one is actually failing, instead of tuning the prompt for a retrieval
-problem.</p>
-<p><strong>Ask yourself</strong> — <em>"The last time this feature failed, did we check whether the
-context was right before we started rewriting the prompt?"</em></p>
-<p><strong>Risk if ignored</strong> — Weeks spent tuning a prompt against a retrieval bug, because
-nobody separated the two questions before debugging started.</p>
-</blockquote>
-<h2 id="the-mental-model-two-separate-scores-not-one">The mental model: two separate scores, not one</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Picture an invented case. Your AI feature's eval score drops from 80% to 75% after a release. The team spends a week rewriting the prompt, and the score doesn't move. Then someone notices that the search index stopped updating on the day of the release. The prompt was never the problem, and no amount of rewording would have fixed it.</p>
+<p><a href="../technical-product-management/tpm-for-ai-products.html">Eval-driven development</a> grades whether a feature's output is good. You need that, but on its own it can't tell you whether the model reasoned badly or was simply never shown what it needed. <strong>Context evals</strong> ask the narrower question first. Did the pipeline supply the right instructions, the right retrieved facts, the right memory and the right live state? Keeping "was the context right?" apart from "was the answer right?" turns a vague regression into a quick check.</p>
+<h2 id="two-scores-not-one">Two scores, not one</h2>
 <style>
 .dgm-eq{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -137,81 +119,92 @@ nobody separated the two questions before debugging started.</p>
   </div>
 </div>
 
-<p>A failing output score with a passing context score points at the model and the prompt.
-A failing output score with a <em>failing</em> context score points upstream, at retrieval,
-memory, or instructions — and no amount of prompt tuning fixes an upstream miss.</p>
+<p>A failing output score with a passing context score points at the model and the prompt. A failing output score with a failing context score points upstream, at retrieval, memory or instructions, and prompt tuning can't fix an upstream miss. This lesson's judgment is that teams spend much of their debugging time reading model output for patterns, when checking what the model was shown would be faster. A context eval turns that check into a score you can repeat.</p>
 <h2 id="building-a-context-eval-set">Building a context eval set</h2>
-<p>Reuse the sourcing discipline from
-<a href="../technical-product-management/tpm-for-ai-products.html">eval-driven development</a>, aimed
-one layer earlier:</p>
+<p>Use the same discipline as an output eval set, aimed one layer earlier.</p>
 <ul>
-<li><strong>Retrieval precision/recall</strong> — for a graded set of real queries, did the retrieval
-  step return the document that actually answers it? Grade this independently of what
-  the model does with it. (Full retrieval-quality mechanics in
-  <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a>.)</li>
-<li><strong>Memory correctness</strong> — for a graded set of returning-user scenarios, did the right
-  prior fact get surfaced, and only to the right audience? See
-  <a href="../memory-and-context/index.html">Memory &amp; context</a> for what "right" means per memory
-  type.</li>
-<li><strong>Instruction currency</strong> — spot-check, on a schedule, whether the encoded policy
-  matches the <em>current</em> real policy — not whether it matches what was true when the
-  prompt was written.</li>
-<li><strong>Live-state freshness</strong> — for time-sensitive answers, check the age of the tool data
-  behind a sample of real responses, not just whether the tool call succeeded.</li>
-<li><strong>Noise and size</strong> — for the same graded queries, what share of the supplied context
-  was relevant, and how many tokens did the request carry? A context that contains the
-  right fact plus a great deal of irrelevant text can still fail, because the fact is
-  buried. It also costs more. Track relevant share and total size next to accuracy.</li>
-<li><strong>Conflicts</strong> — check whether two supplied sources disagree (an old policy page and a
-  new one). The model cannot know which one you meant.</li>
+<li><strong>Retrieval recall:</strong> For a graded set of real queries, did retrieval return the document that answers each one? Grade this apart from what the model does with it. <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> covers retrieval quality in depth.</li>
+<li><strong>Memory correctness:</strong> For returning-user scenarios, did the right earlier fact surface, and only to the right audience? <a href="../memory-and-context/index.html">Memory &amp; context</a> explains what "right" means for each type of memory.</li>
+<li><strong>Instruction currency:</strong> On a schedule, check that the encoded policy matches the current policy, rather than the one that held when the prompt was written.</li>
+<li><strong>Live-state freshness:</strong> For time-sensitive answers, check how old the tool data was behind a sample of real responses, as well as whether the tool call succeeded.</li>
+<li><strong>Noise and size:</strong> For the same queries, what share of the supplied context was relevant, and how many tokens did each request carry? A context with the right fact buried in a lot of irrelevant text can still fail, and it costs more. Track relevant share and size next to accuracy.</li>
+<li><strong>Conflicts:</strong> Check whether two supplied sources disagree, such as an old policy page and a new one. The model has no way to know which one you meant.</li>
 </ul>
-<p>A feature that passes every context check but still fails its output eval has a
-model or prompt problem, isolated and provable. A feature that fails any of them has
-found its actual bug, before a single line of the prompt gets touched.</p>
-<p>When you change the model, rerun both sets. A newer model may handle long context
-better or worse than the old one, and it may treat a noisy context differently. The
-upgrade steps are in
-<a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a>.</p>
-<h2 id="the-five-minute-triage">The five-minute triage</h2>
-<p>When a specific answer is wrong, before touching the prompt:</p>
+<p>When you change the model, rerun both sets. A newer model may handle long or noisy context better or worse than the old one. <a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a> has the upgrade steps.</p>
+<h2 id="worked-example-200-graded-queries">Worked example: 200 graded queries</h2>
+<p><em>An invented case, with illustrative counts.</em></p>
+<p>Say you have 200 real questions, each graded with the document that answers it and a correct answer, and you run both evals on them.</p>
+<ul>
+<li><strong>Context eval:</strong> Retrieval returned the right document for 164 questions, which is 82%, and missed it for the other 36.</li>
+<li><strong>Output eval:</strong> The answer was right for 150 questions and wrong for 50.</li>
+</ul>
+<p>Crossing the two results gives a small table.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Answer right</th>
+<th>Answer wrong</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Right document retrieved</td>
+<td>145</td>
+<td>19</td>
+<td>164</td>
+</tr>
+<tr>
+<td>Right document missed</td>
+<td>5</td>
+<td>31</td>
+<td>36</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>150</strong></td>
+<td><strong>50</strong></td>
+<td><strong>200</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Check the sums: 145 + 5 = 150 right answers, and 19 + 31 = 50 wrong ones. Of the 50 wrong answers, 31 (62%) had no chance, because the model never saw the right document. Only 19 are model or prompt problems. The 5 right answers without the right document came from somewhere else, perhaps the model's general knowledge, and they won't hold for questions about your own policies.</p>
+<p>The decision follows from that split. Most of the failures here start upstream, and the next sprint goes to retrieval. Tuning the prompt could at best help with the 19, and it can't touch the other 31. Without the context eval, all 50 failures would look alike.</p>
+<h2 id="the-quick-triage">The quick triage</h2>
+<p>When one specific answer is wrong, do this before touching the prompt.</p>
 <ol>
-<li>Pull the exact context the model was given for that call (see
-   <a href="the-anatomy-of-a-context-pipeline.html">the pipeline audit</a>).</li>
-<li>Ask: was the needed fact actually in there? If no — it's a retrieval or memory miss,
-   not a model miss.</li>
-<li>Ask: was it in there, but the model ignored or misused it? Check whether it was
-   buried among a lot of irrelevant text or contradicted by another source. Only if
-   the context was clean is it a model or prompt problem worth iterating on.</li>
+<li>Pull the exact context the model was given for that call, as <a href="the-anatomy-of-a-context-pipeline.html">the pipeline audit</a> explains.</li>
+<li>Check whether the needed fact was in there at all. If it wasn't, you have a retrieval or memory miss, not a model miss.</li>
+<li>If it was there, was it buried in irrelevant text or contradicted by another source? Only when the context was clean is it a model or prompt problem worth iterating on.</li>
 </ol>
-<p>Skipping step 1 is the single most common reason prompt-tuning sessions run long without
-progress.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>This lesson's judgment is that skipping step 1 is a frequent reason prompt-tuning sessions run long without progress.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Output-only evals</strong> — grading only the final answer, so a retrieval regression and a
-  model regression look identical and get debugged the same (slow) way.</li>
-<li><strong>Debugging by rewriting the prompt first</strong> — reaching for prompt changes before
-  checking whether the context was even right, burning cycles on the wrong layer.</li>
-<li><strong>A context eval that's never rerun</strong> — building the checks once at launch, then
-  letting them go stale exactly like the pipeline they were meant to catch drifting.</li>
+<li><strong>Output-only evals:</strong> Only the final answer is graded, so a retrieval regression and a model regression look the same and get debugged the same slow way.</li>
+<li><strong>Prompt first:</strong> The team reaches for prompt changes before checking whether the context was right, and spends its effort on the wrong layer.</li>
+<li><strong>A context eval that's never rerun:</strong> The checks get built at launch and then go stale, just like the pipeline they were meant to watch.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Do we grade context quality (retrieval, memory, instructions, live state)
-      separately from output quality, or only the final answer?</li>
-<li class="task todo">For our last major "the AI got worse" incident, did we check context quality
-      before assuming a model or prompt regression?</li>
-<li class="task todo">Are context evals rerun on a schedule, the same way output evals are?</li>
-<li class="task todo">Do we measure how much of the supplied context was relevant, not only whether the
-      right fact was present?</li>
+<li class="task todo">Grade context quality (retrieval, memory, instructions, live state) separately from output quality.</li>
+<li class="task todo">For your last "the AI got worse" incident, check whether anyone looked at the context before blaming the model or prompt.</li>
+<li class="task todo">Rerun context evals on a schedule, as you do output evals.</li>
+<li class="task todo">Measure how much of the supplied context was relevant, as well as whether the right fact was present.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a></li>
-<li><a href="../technical-product-management/tpm-for-ai-products.html">TPM for AI products (eval-driven development)</a></li>
+<li><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a> covers eval-driven development.</li>
+<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a></li>
 <li><a href="context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>The worked example is invented, and its query counts are illustrative.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="context-governance-at-scale.html"><span class="lbl">← Previous</span><span class="ttl">Context governance at scale</span></a><a class="navcard next" href="context-across-the-product-lifecycle.html"><span class="lbl">→ Next</span><span class="ttl">Context engineering across the product lifecycle</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-two-separate-scores-not-one">The mental model: two separate scores, not one</a><a class="h2" href="#building-a-context-eval-set">Building a context eval set</a><a class="h2" href="#the-five-minute-triage">The five-minute triage</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#two-scores-not-one">Two scores, not one</a><a class="h2" href="#building-a-context-eval-set">Building a context eval set</a><a class="h2" href="#worked-example-200-graded-queries">Worked example: 200 graded queries</a><a class="h2" href="#the-quick-triage">The quick triage</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');
