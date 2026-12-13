@@ -1,5 +1,5 @@
 ---
-description: "Case study: how six people and AI agents built a configurable loan origination platform at JSW One Finance, with six solutioning notes and diagrams."
+description: "Case study: how six people and AI agents built a configurable loan origination platform at JSW One Finance, with spec-driven development."
 ---
 
 # JSW One Finance — lending origination platform
@@ -12,7 +12,7 @@ JOFL's loan origination system (LOS) takes an MSME loan case from lead to sancti
 
 <!-- TODO(Aakash): say whether the team size changed over time. -->
 
-This page covers what the platform is, what I built, and how our build rhythm differs from a typical enterprise build. It then walks through six technical problems that shaped the design. Each problem has a solutioning note with a diagram you can click through.
+This page covers what the platform is, what I built, and how we build: a spec-driven approach that changed how we make enterprise software. It then walks through five technical problems that shaped the design. Each problem has a solutioning note with a diagram you can click through.
 
 ## 1. The platform
 
@@ -71,7 +71,21 @@ FSB is the team's name for a product role that runs from strategy to shipped det
 
 AI agents did the bulk of the file-level implementation, working in parallel. A no-code tool built the first scaffold, and an agent wrote the postmortem on four broken flows. I wrote the 15 core invariants, designed the architecture and the process, and approved every merge. I also tested in a real browser, which caught the four flows that passed green tests.
 
-## 4. How we changed enterprise tech development
+## 4. How we build: spec-driven development
+
+Agents build fast, and they build whatever a prompt implies. Early on we gave them loose prompts. Column counts, field wiring and UX drifted from what we meant, and nobody could say where the drift began. That pushed us to change the unit of work. A task now starts as an approved spec, becomes an approved plan, and only then becomes a build. A person approves at every step.
+
+**Patch the harness, not the prompt.**
+
+That is the team's rule. When an agent gets something wrong, we change the harness around it: the spec template, a lint rule, a hook or a gate.
+
+### The thinking behind it
+
+Four facts shaped the design. A single change has a large blast radius. Parallel agents collide on shared files. Rules written as prose get skipped under load. Green tests showed that a screen rendered, and they did not show that it worked. Each fact became a rule: a blast-radius table in every plan, one writer per shared file, rules as lint rules and hooks, and a real-backend check before merge.
+
+We tried two simpler routes first. A prompt the orchestrator wrote for itself failed. A spec without a plan hid the change surface. The route that held was an approved spec, then an approved plan with a blast-radius table, then dispatch.
+
+### How it differs from a typical build
 
 A typical enterprise build passes work from a PRD to tickets, from tickets to engineers, and from engineers to a release board. Each hand-off adds waiting and loses detail. Our rhythm keeps the steps and changes who does the work. AI agents produce each artifact, and a person approves it before the next step starts.
 
@@ -82,6 +96,8 @@ A typical enterprise build passes work from a PRD to tickets, from tickets to en
 | Build | Engineers work in parallel | AI workers build in waves, and each shared file has one writer. A person starts each wave with a new message. |
 | Review | Peer code review | Two independent AI judges review, one for correctness and one for taste. The rules are lint rules and hooks. |
 | Release | Test, QA and a release board | AI runs the tests, the screenshots and the real-backend checks. A person alone approves the merge to main. |
+
+### One cycle, with the gates
 
 ```mermaid
 flowchart TB
@@ -108,6 +124,31 @@ flowchart TB
 
 Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. The team's rule for screenshots is short: no screenshots, no merge.
 
+### Keeping the build honest
+
+A spec has twenty sections. They run from a changelog and a reviewer matrix, through functional requirements, acceptance criteria and error handling, to risks, open questions, test cases and an appendix. Each test cites an acceptance criterion, and the spec-adherence matrix compares each changed file with the spec. That is how we catch drift.
+
+```mermaid
+flowchart LR
+  %% title: How we catch drift from the spec
+  %% caption: Figure 3. Tests and the adherence matrix both trace back to the approved spec, and both feed the merge gate. Press Next step to follow it.
+  %% mode: steps
+  %% info S: The acceptance criteria are the fixed point everything else cites.
+  %% info T: Each test cites one acceptance criterion.
+  %% info X: Compares each changed file with the spec.
+  %% info G: Passes only when tests and the matrix both agree with the spec.
+  S["Approved spec<br/>acceptance criteria"] --> T["Tests<br/>each cites a criterion"]
+  S --> X["Spec-adherence matrix"]
+  F["Changed files"] --> X
+  T --> G["Merge gate"]
+  X --> G
+  G --> H("A person approves")
+  classDef gate fill:#000,stroke:#000,color:#fff
+  class H gate
+```
+
+### What it produced
+
 Take application assignment, which we built in August 2026. The plan had four waves with at most three workers each. Wave 1 built the data table. Wave 2 built the routes and the client. Wave 3 built the store and the dashboard screens, and its live check compared the screens with the mockups. One row deviated, because seed data was missing.
 
 The build leaves numbers behind, and each one comes from the repo.
@@ -126,9 +167,13 @@ The build leaves numbers behind, and each one comes from the repo.
 
 The harness also taught us a hard lesson. Four core flows shipped broken behind clean type checks, green tests and screenshots. A screenshot shows that a screen rendered, and nothing more. That failure produced the real-backend check, which now runs before every merge.
 
+### Who built it
+
+Both of us. I designed the process and added a rule after each failure. Agents wrote much of the code. A multi-task sprint cannot start without both approved artifacts.
+
 ## 5. Key technical challenges
 
-Six problems shaped the platform. Each row links to its solutioning note below.
+Five problems shaped the platform. Each row links to its solutioning note below.
 
 | Challenge | The problem | What we did |
 |---|---|---|
@@ -136,8 +181,7 @@ Six problems shaped the platform. Each row links to its solutioning note below.
 | [Application assignment](#note-2-application-assignment) | New cases piled onto the first active user in each role. | Assigned owners round-robin within a zone, and kept every owner change as a new row. |
 | [CAM](#note-3-cam) | Credit managers rebuilt the memo by hand. | Built the memo from case data, with a versioned template and an approval gate for AI text. |
 | [API middleware](#note-4-api-middleware) | Every outside check had its own format and failure mode. | Put one entry point and a registry in front of all of them. |
-| [Spec-driven development](#note-5-spec-driven-development) | Agents built from loose prompts, and the result drifted from intent. | Required an approved spec and an approved plan before any build. |
-| [Query management](#note-6-query-management) | Queries had muddled states, and assignees could close their own. | Gave queries one lifecycle with one owner. |
+| [Query management](#note-5-query-management) | Queries had muddled states, and assignees could close their own. | Gave queries one lifecycle with one owner. |
 
 ## 6. Solutioning notes
 
@@ -156,7 +200,7 @@ Each note follows the same shape: the problem, the constraints, the options and 
 ```mermaid
 flowchart TB
   %% title: Sign-in and the access check
-  %% caption: Figure 3. Sign-in through the identity broker, then the access check. Press Next step to follow one login.
+  %% caption: Figure 4. Sign-in through the identity broker, then the access check. Press Next step to follow one login.
   %% mode: steps
   %% info K: An open-source identity broker, linked to the corporate directory.
   %% info D: Corporate sign-in with MFA happens here. The browser holds no credentials.
@@ -193,7 +237,7 @@ flowchart TB
 ```mermaid
 flowchart TB
   %% title: How an application gets an owner
-  %% caption: Figure 4. From a new application to an owner, then to a reassignment. Press Next step to follow one case.
+  %% caption: Figure 5. From a new application to an owner, then to a reassignment. Press Next step to follow one case.
   %% mode: steps
   %% info B: Each city maps to a zone.
   %% info D: The fallback when a zone has no enabled users.
@@ -233,7 +277,7 @@ The CAM is the credit appraisal memorandum, the document a credit manager prepar
 ```mermaid
 flowchart LR
   %% title: How the CAM draft is assembled
-  %% caption: Figure 5. Earlier stages, a versioned template and approved AI sections feed one pre-filled draft. Press Next step to follow the build.
+  %% caption: Figure 6. Earlier stages, a versioned template and approved AI sections feed one pre-filled draft. Press Next step to follow the build.
   %% mode: steps
   %% info A: Sales data, bank statement analysis, tax and bureau data, financial statements and uploaded documents.
   %% info B: Maps data from earlier stages into memo fields. The memo reads it at render time and never copies it.
@@ -268,7 +312,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   %% title: One call through the middleware
-  %% caption: Figure 6. Every call enters through one point, runs mock or live, and passes through a parser. Press Next step to follow a live call.
+  %% caption: Figure 7. Every call enters through one point, runs mock or live, and passes through a parser. Press Next step to follow a live call.
   %% mode: steps
   %% info B: Every form trigger enters here. A registry holds each API's parser, mock, timeout and retry count.
   %% info C: Dev and demo run on mocks. Live calls use HTTPS only.
@@ -293,40 +337,7 @@ flowchart TB
 
 <!-- TODO(Aakash): call order, sync vs. async, and idempotency were not found. Add them if you want them. Build status was left out on purpose. -->
 
-### Note 5: Spec-driven development
-
-*The problem.* Agents built from loose prompts. Column counts, field wiring and UX drifted from what we intended.
-
-*The constraints.* A single change has a large blast radius. Parallel agents risk collisions on shared files. Rules written as prose get skipped under load. Green tests showed that a screen rendered, and they did not show that it worked. A person approves every merge.
-
-*Options and choice.* A prompt the orchestrator wrote for itself failed. A spec without a plan hid the change surface. We chose an approved spec, then an approved plan with a blast-radius table, then dispatch. Our principle is "Patch the harness, not the prompt."
-
-*How it works.* A spec has twenty sections. They run from a changelog and a reviewer matrix, through functional requirements, acceptance criteria and error handling, to risks, open questions, test cases and an appendix. We catch drift by checking tests and files against the spec. Each test cites an acceptance criterion, and the spec-adherence matrix compares each changed file with the spec.
-
-```mermaid
-flowchart LR
-  %% title: How we catch drift from the spec
-  %% caption: Figure 7. Tests and the adherence matrix both trace back to the approved spec, and both feed the merge gate. Press Next step to follow it.
-  %% mode: steps
-  %% info S: The acceptance criteria are the fixed point everything else cites.
-  %% info T: Each test cites one acceptance criterion.
-  %% info X: Compares each changed file with the spec.
-  %% info G: Passes only when tests and the matrix both agree with the spec.
-  S["Approved spec<br/>acceptance criteria"] --> T["Tests<br/>each cites a criterion"]
-  S --> X["Spec-adherence matrix"]
-  F["Changed files"] --> X
-  T --> G["Merge gate"]
-  X --> G
-  G --> H("A person approves")
-  classDef gate fill:#000,stroke:#000,color:#fff
-  class H gate
-```
-
-*Who built it.* Both of us. I designed the process and added a rule after each failure. Agents wrote much of the code.
-
-*The result.* A multi-task sprint cannot start without both approved artifacts.
-
-### Note 6: Query management
+### Note 5: Query management
 
 *The problem.* Queries had four muddled states and one-shot answers. Assignees could close their own queries.
 
