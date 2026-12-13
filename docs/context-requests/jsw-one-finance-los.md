@@ -2,6 +2,8 @@
 
 Use this file with the assistant that can read the office shared folder. Paste the master instruction first. Then paste one round at a time.
 
+Ask the rounds in this order: Round 0, Round 5, Round 1, Round 2, Round 4, Round 3.
+
 ## Master instruction (paste first)
 
 ```
@@ -22,6 +24,7 @@ Follow these rules for every answer:
    or pricing; raw code.
 7. Give numbers with their date and unit. Give a range if the exact value is sensitive.
 8. Write in plain markdown. One section per question.
+9. When you quote my documents, copy my exact words. Put them in quotation marks. Do not rewrite them.
 
 Confirm that you understand. Do not answer yet.
 ```
@@ -31,6 +34,24 @@ Confirm that you understand. Do not answer yet.
 1. List the top-level folders. For each folder, state its purpose in one line. Count the files by type.
 2. Find the 15 most important documents about the LOS. Rank them. For each, give the path, title, date, owner and a one-line summary.
 3. List the document types that exist: BRD, PRD, specs, architecture diagrams, API specs, Figma links, dashboards, release notes, decks, runbooks. Give the best example of each.
+
+## Round 5: the AI-first build rhythm (ask this second)
+
+The LOS was created through an AI-first build rhythm. These questions capture that rhythm. Ask them right after Round 0.
+
+63. Describe the build rhythm from idea to release. List each stage with its inputs, its outputs and its owner. State how long one full cycle takes.
+64. State how often the team ships. Give the cadence of sprints, build waves and releases, with dates for the last 6 months.
+65. For each stage, state what AI does and what a person decides. Show it as a table.
+66. List the artifacts the rhythm produces: spec, plan, contract, review notes, test results. Give one example path for each.
+67. Describe the gates: pre-flight checks, human checkpoints and security review. State what blocks a release.
+68. Take one feature with a clear result. Describe it step by step through the rhythm, with dates.
+69. State how work splits between AI agents: roles, file lanes, hand-offs and how conflicts are resolved.
+70. What went wrong in the first months? List each failure mode and its fix.
+71. How did the rhythm change over time? Give each version and the reason for each change.
+72. State the measured results of the rhythm: sessions, lines shipped, delivery accuracy, cost and rework ratio. Give the period and the source of each.
+73. State what the team could not do before the rhythm and what it can do now. Give the evidence.
+74. List the tools and models the rhythm uses. Give no keys and no internal URLs.
+75. State the team size by phase. List the tasks people still do by hand, and why.
 
 ## Round 1: the problem, the context, the flows
 

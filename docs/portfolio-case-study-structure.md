@@ -2,6 +2,14 @@
 
 Every case study under `content/portfolio/products/` follows this structure. It says what each section must answer, what evidence we need to write it, and what we never publish.
 
+## The story
+
+JOFL's LOS was created through an AI-first build rhythm. The case study tells the product and the method as one story. The product is what the LOS does. The build rhythm is how a small team shipped it. Do not split the page into a "product" part and an "AI harness" part.
+
+Copy follows `docs/portfolio-voice.md`.
+
+## Steps
+
 Work in three steps for each case study:
 
 1. **Collect.** Ask the source questions (see `docs/context-requests/`). Get sourced answers.
@@ -18,7 +26,7 @@ Work in three steps for each case study:
 | 3 | How it works | What does the product do, step by step? | 3–5 end-to-end flows; which steps are automated, assisted or manual | 2–3 sanitized screens |
 | 4 | Architecture | How is it built, and what does it connect to? | System context diagram, systems of record, integration styles | Data model, non-functional targets |
 | 5 | Decisions and tradeoffs | Why this design? | 4–6 decisions, each with context, options, choice, reason, consequence | A reversed decision, a thing not built |
-| 6 | Execution | What did you do, and with whom? | Your scope vs. the team's, team roles and size, phases with dates | Ways of working |
+| 6 | Build rhythm | How was it made, and what did you do? | The cycle (stages, cadence, artifacts), what AI does and what a person decides at each stage, the gates, one measured result, your scope vs. the team's, team size | One feature walked through the cycle, a failure and its fix, how the rhythm changed |
 | 7 | Impact | What changed because of it? | At least 1 metric with baseline and current value | Quotes, adoption data |
 | 8 | Vision and next | Where is it going, and why? | The goal, 3–4 principles or pillars, current state vs. target state | A roadmap view, shipped vs. planned |
 | 9 | Looking back | What would you change? | One honest limitation | Open problems |
@@ -72,6 +80,7 @@ Every number on a page needs a row in this table, kept in a private note, not in
 |---|---|---|---|---|---|---|---|
 
 - No source, no number. Leave a `TODO(Aakash)` comment instead.
+- Label each metric. Build metrics (accuracy, cost, rework) are evidence of the method. Business metrics (turnaround time, volume) are evidence of the product. Show both, and say which is which.
 - A company result (such as AUM growth) is context. It is not your impact, unless the page says what you did to cause it.
 - Prefer ratios, ranges and indexed values over absolute figures: "about 3x faster", "under 1 day", "5M+ lives".
 
@@ -98,7 +107,9 @@ Record employer approval (who, when) in a private note. The case study is not re
 - [ ] A stranger can state the problem, the solution, your role and the result after 30 seconds.
 - [ ] At least one baseline-to-current metric, with a source.
 - [ ] At least four real decisions, each with the options that were rejected.
+- [ ] The build rhythm is shown as a cycle, with who decides what at each stage.
 - [ ] Your scope, the team's roles and the team size are stated.
+- [ ] `npm run check:prose` passes.
 - [ ] No unsourced numbers. No Tier C items.
 - [ ] Diagrams use names from the sources, and the system context and one flow are drawn.
 - [ ] Employer approval recorded.
