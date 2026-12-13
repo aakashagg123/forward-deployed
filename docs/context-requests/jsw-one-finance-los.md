@@ -11,8 +11,8 @@ This pack has 11 questions. Each one fills a section of the page. It does not as
 | 1 | The platform | Question 1 |
 | 2 | OKRs I owned | Question 2 |
 | 3 | The full-stack builder (FSB) work I did | Question 3 |
-| 4 | How we changed enterprise tech development | Question 4 |
-| 5 | Key technical challenges, and how we tackled them | Round 2, questions 6 to 11 |
+| 4 | How we build: spec-driven development | Question 4, and Round 2 question 10 |
+| 5 | Key technical challenges, and how we tackled them | Round 2, questions 6 to 9 and 11 |
 | 6 | Solutioning notes, with diagrams | Round 2 (one diagram per topic) |
 | 7 | The overall LOS vision, high level | Question 5 |
 

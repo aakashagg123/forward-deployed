@@ -17,9 +17,9 @@ The JSW One Finance page is the flagship and leads with engineering. Its outline
 1. The platform
 2. OKRs I owned
 3. The full-stack builder (FSB) work I did
-4. How we changed enterprise tech development
-5. Key technical challenges, and how we tackled them: Keycloak users, application assignment, CAM, API middleware for API orchestration, spec-driven development, query management
-6. Solutioning notes, with diagrams
+4. How we build: spec-driven development. This section stands alone as the centrepiece. It holds the principle, the thinking, typical vs. our build, the cycle and gates, the drift check, and the evidence.
+5. Key technical challenges, and how we tackled them: Keycloak users, application assignment, CAM, API middleware for API orchestration, query management
+6. Solutioning notes, with diagrams, one per challenge
 7. The overall LOS vision, high level
 
 The nine-part skeleton below still holds for the other three case studies.
