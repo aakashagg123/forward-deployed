@@ -103,9 +103,29 @@ Confirm that you understand. Do not answer yet.
 43. List the names and terms that must not appear in public material (customers, partners, vendors, internal system names).
 44. For every answer above, list the items that are tag A. List the items that are tag B and how to abstract each one.
 
+## Round 4: the LOS vision and the diagrams
+
+**Vision**
+
+45. Find the LOS vision document. Give the path, title, date and owner.
+46. Summarize the vision in 150 words: the goal, the principles and the time horizon.
+47. List the pillars or themes of the vision. For each, state the problem it solves and the target state.
+48. For each pillar, show the current state and the target state side by side.
+49. Which parts of the vision have shipped? Which are in progress? Which are planned? Mark each one.
+50. State the main assumptions and risks in the vision.
+51. Which parts of the vision are approved for external use? State who approved them and when.
+
+**Diagrams**
+
+52. List every diagram in the folder. Give the path, the title, the type (context, flow, sequence, state, data model, deployment, journey), the tool (Figma, draw.io, PowerPoint, Mermaid, image) and the last update.
+53. Choose the 10 clearest diagrams for a reader outside the company. For each, state what it shows and why it is clear.
+54. For each chosen diagram, list the labels that must not appear in public material.
+55. Export each chosen diagram as a source file (SVG, Mermaid or draw.io XML) if the tool allows it. State where the exports are.
+
 ## How to send the answers to Claude
 
 - Send only tag A items and abstracted tag B items.
 - Paste the answers in the chat, one round at a time.
+- Send diagram exports as files in the chat, or paste the Mermaid text. Send only the ones tagged A or B.
 - Do not commit raw answers to this repository. It is public.
 - Keep the metric table and the employer approval record in a private note.

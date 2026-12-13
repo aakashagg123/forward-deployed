@@ -20,9 +20,35 @@ Work in three steps for each case study:
 | 5 | Decisions and tradeoffs | Why this design? | 4–6 decisions, each with context, options, choice, reason, consequence | A reversed decision, a thing not built |
 | 6 | Execution | What did you do, and with whom? | Your scope vs. the team's, team roles and size, phases with dates | Ways of working |
 | 7 | Impact | What changed because of it? | At least 1 metric with baseline and current value | Quotes, adoption data |
-| 8 | Looking back | What would you change? | One honest limitation | Open problems |
+| 8 | Vision and next | Where is it going, and why? | The goal, 3–4 principles or pillars, current state vs. target state | A roadmap view, shipped vs. planned |
+| 9 | Looking back | What would you change? | One honest limitation | Open problems |
 
 Sections 1, 3 and 5 carry the credibility. Most weak case studies skip them.
+
+Section 8 applies to a product that is still being built. For a finished product, skip it.
+
+## Diagrams
+
+Each case study carries 3–5 diagrams. Each diagram makes one point.
+
+| Diagram | Point it makes | Goes in section |
+|---|---|---|
+| Before and after | How the manual process became the digital one | 1 |
+| Journey swimlane | Who does what, and which steps are automated | 3 |
+| State machine | The life of one record, and the allowed moves | 3 |
+| System context | What the system connects to | 4 |
+| Decision pipeline | Where rules, AI and people each decide | 3 or 4 |
+| Handoff sequence | How two systems exchange data | 4 |
+| Vision map | Current state, target state, and the path between | 8 |
+
+Rules:
+
+- Draw static SVG in the site style (black and grey on white, Inter). It needs no script and no policy change.
+- A hero diagram can be interactive, like the JSW One MSME stack figure. Use this for one diagram per case study at most.
+- Use at most about 12 nodes. Split a bigger picture into two diagrams.
+- Take every label from the sources. Remove internal hostnames, system codenames and names of customers or partners.
+- Give each diagram a caption that states its point in one sentence, and alt text.
+- Rebuild the diagram in our style from your source diagram. Do not paste a screenshot of an internal diagram.
 
 ## Metric rules
 
@@ -49,7 +75,7 @@ Never publish, whatever the tier:
 - credentials, keys, internal hostnames or URLs
 - credit policy thresholds, scorecard weights, pricing or interest-rate terms
 - raw code, raw specs or unredacted screenshots
-- unreleased plans
+- unreleased plans, unless the employer approves a high-level version (the goal and the principles, with no dates or commitments)
 
 Record employer approval (who, when) in a private note. The case study is not ready without it.
 
