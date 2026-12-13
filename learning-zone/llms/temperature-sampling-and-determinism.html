@@ -59,40 +59,14 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 05</span>
     <h1>Temperature, sampling &amp; determinism</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>When a model predicts the next token, it does not compute one fixed answer. It computes a
-list of candidate tokens, each with a likelihood, and then <strong>samples</strong> one — picks one,
-weighted by those likelihoods, sometimes choosing the most likely candidate and sometimes a
-less likely one. <strong>Temperature</strong> is the dial that controls how adventurous that choice is.
-A low temperature sticks close to the most likely candidate almost every time, producing
-steady, repetitive-feeling output. A high temperature makes less likely candidates more
-competitive, producing more varied, sometimes more surprising output — and more chances of
-a strange or wrong one. This single mechanism is why the same prompt, sent twice, can come
-back worded differently, or occasionally with a different answer entirely. It is not a
-malfunction. It is the sampling step working exactly as designed, and understanding it is
-what lets a product leader set the dial deliberately instead of accepting whatever a
-default happened to be.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — This one setting is the direct mechanical cause of the
-<a href="../generative-ai/probabilistic-software.html">probabilistic behavior</a> that changes how
-your product must be tested and supported. Knowing where the dial sits, and why, turns a
-mysterious inconsistency into a setting you control.</p>
-<p><strong>What it changes in your decisions</strong> — You choose temperature deliberately, per feature,
-instead of leaving every feature on the same default — low for a feature that must be
-consistent, higher for one that benefits from variety.</p>
-<p><strong>Ask yourself</strong> — <em>"For this specific feature, do we want the model to be predictable or
-creative — and does our current temperature setting actually match that choice?"</em></p>
-<p><strong>Risk if ignored</strong> — A support-reply feature stays on a default meant for creative
-writing, and produces inconsistent answers to the same common question, or a brainstorming
-feature stays on a low, cautious setting and produces flat, repetitive ideas.</p>
-</blockquote>
-<h2 id="the-mental-model-a-loaded-die-with-an-adjustable-weighting">The mental model: a loaded die, with an adjustable weighting</h2>
-<p>Recall the <a href="../generative-ai/probabilistic-software.html">probabilistic software</a> idea of a
-loaded die instead of a switch. Temperature is the dial that adjusts how loaded the die is.
-Turn it down, and the die lands on the most likely face almost every time — close to a
-switch, but never quite one. Turn it up, and the other faces become genuinely competitive,
-so you see more variety, and more chances of an unusual result.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>A customer asks your support assistant whether they can cancel within 30 days, and gets a clear yes. An hour later their colleague asks the same question in the same words. This time the answer is a cautious "it depends on your plan", and both screenshots land in a support escalation with the subject line "Your bot contradicts itself." Your engineers look at the logs and find nothing broken. The model behaved exactly as built, and that's the part you need to understand before you answer the escalation.</p>
+<p>When a model predicts the next token, it doesn't compute one fixed answer. It computes a list of candidate tokens, each with a probability, and then <strong>samples</strong> one, picking it at random but weighted by those probabilities. Usually it takes the likeliest; sometimes it takes a less likely one. This lesson covers the dials that shape that choice and why some current models no longer let you touch them. It also covers what to do when a feature really does need the same answer every time.</p>
+<h2 id="a-loaded-die-with-an-adjustable-weighting">A loaded die with an adjustable weighting</h2>
+<p>The <a href="../generative-ai/probabilistic-software.html">probabilistic software</a> lesson describes a model as a loaded die rather than a switch. <strong>Temperature</strong> is the dial that sets how loaded the die is. Turn it down, and the die lands on the most likely face almost every time, close to a switch but never quite one. Turn it up, and the other faces become real contenders, so you see more variety and more chances of an odd result.</p>
+<p>The die picture breaks in one way that matters. A die is rolled once per answer, but the model rolls once per token, hundreds of times in a single reply. An early unlikely pick changes every roll after it, which is how two answers can drift apart even though each individual roll was usually the obvious one.</p>
 <style>
 .dgm-tm{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -156,99 +130,137 @@ so you see more variety, and more chances of an unusual result.</p>
 </div>
 
 <h2 id="two-related-dials-worth-knowing-by-name">Two related dials worth knowing by name</h2>
-<p>Temperature is the dial product leaders hear about most, but it usually works alongside a
-couple of others that shape the same sampling step. <strong>Top-p</strong> (also called nucleus
-sampling) narrows the candidate list to only the smallest set of tokens whose combined
-likelihood crosses a threshold, before temperature is applied — a way of cutting off the
-long tail of very unlikely candidates entirely, rather than just discounting them.
-<strong>Top-k</strong> does something similar by keeping only a fixed number of the most likely
-candidates. You do not need to master the math behind either to use them well. The
-practical takeaway is the same for all three: they are levers that trade consistency for
-variety, and a sensible default for one feature can be the wrong default for another.</p>
-<h2 id="setting-the-dial-deliberately">Setting the dial deliberately</h2>
-<p>Different jobs want different points on this dial, and the right choice is a product
-decision, not a technical afterthought. <strong>Low temperature</strong> suits tasks where consistency
-and reliability matter more than variety: extracting a structured field from a document,
-answering a factual support question, generating code that must compile the same way every
-time. <strong>Higher temperature</strong> suits tasks where variety is the point: brainstorming names,
-drafting several different taglines to choose from, writing in a more exploratory,
-creative voice. A single default temperature applied to every feature in a product,
-regardless of what each feature actually needs, is a missed lever, not a neutral choice.</p>
-<h2 id="some-current-models-take-the-dial-away">Some current models take the dial away</h2>
-<p>Check your vendor's API before you plan around this lesson's dials. Anthropic's current
-models no longer accept them. On Claude Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 and
-several earlier models, a non-default <code>temperature</code>, <code>top_p</code> or <code>top_k</code> returns a 400
-error. From API version <code>2026-10-21</code>, sending any of the three returns a 400 error on every
-model. These models also think before they answer (see
-<a href="what-is-an-llm.html#reasoning-models-more-tokens-before-the-answer">What an LLM actually is</a>),
-and the vendor now steers quality with a different control: <strong>effort</strong>. A higher effort
-level spends more tokens on thinking. A lower level is faster and cheaper. Other vendors
-differ, so read each model's page. The product point stays the same: variety and
-consistency are still decisions. On these models you make them with prompt wording, with
-effort, and with checks on the output, not with the sampling dial. A feature whose spec
-says "temperature 0.2" needs a new spec when the team moves to such a model.</p>
-<h2 id="determinism-is-a-spectrum-not-a-switch">Determinism is a spectrum, not a switch</h2>
-<p>Even at the lowest possible temperature, a model is not guaranteed to be perfectly
-deterministic — some implementation details in how a request is processed can introduce
-tiny variations. Research from Thinking Machines Lab traces much of this to the server,
-not the model: the answer can depend on how many other requests share the same batch, and
-that changes with load. Their team removed the effect in an open inference engine, at some
-cost in speed. A hosted API gives you no such control. Treat determinism as a spectrum you move along with the dial, not a
-switch you can flip fully on. If your feature genuinely requires the exact same output for
-the exact same input every time, the honest answer is usually a cache or a rule-based
-check layered on top of the model, not an assumption that temperature alone gets you all
-the way to zero variation.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Temperature is the dial you'll hear about most, but two others shape the same step. <strong>Top-p</strong>, also called nucleus sampling, keeps only the smallest set of candidates whose probabilities add up to a threshold, such as 0.9. The long tail of unlikely ones is dropped entirely. <strong>Top-k sampling</strong> keeps only a fixed number of the most likely candidates, such as the top 40. You don't need the math to use them well. All three trade consistency for variety, and a good default for one feature can be the wrong default for another.</p>
+<h2 id="worked-example-one-token-three-temperatures">Worked example: one token, three temperatures</h2>
+<p><em>The scores are illustrative. The probabilities are computed from them, and the code in "Under the hood" reproduces every number.</em></p>
+<p>Say the model has just written "You can cancel" and is choosing the next token. To keep it small, imagine only three candidates, with raw scores (called logits) of 2 for "anytime", 1 for "within" and 0 for "only". Temperature divides each score before the scores become probabilities.</p>
+<table>
+<thead>
+<tr>
+<th>Temperature</th>
+<th>"anytime"</th>
+<th>"within"</th>
+<th>"only"</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5 (scores become 4, 2, 0)</td>
+<td>0.867</td>
+<td>0.117</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>1 (scores stay 2, 1, 0)</td>
+<td>0.665</td>
+<td>0.245</td>
+<td>0.090</td>
+</tr>
+<tr>
+<td>2 (scores become 1, 0.5, 0)</td>
+<td>0.506</td>
+<td>0.307</td>
+<td>0.186</td>
+</tr>
+</tbody>
+</table>
+<p>At temperature 0.5, "only" turns up about 1.6 times in 100 picks. At temperature 2 it turns up about 19 times in 100, and in a support reply "you can cancel only..." starts a very different answer. That's the escalation from the opening, produced by a single token.</p>
+<p>Now add top-p of 0.9 at temperature 1. Sort the candidates by probability and add them up until you reach 0.9: 0.665, then 0.665 + 0.245 = 0.910. Two tokens make the cut, so "only" is dropped and can't be picked at all. The two survivors are rescaled to 0.731 and 0.269. Top-k sampling with k = 2 gives the same result here, though with a real vocabulary of many thousands of tokens the two methods usually keep different sets.</p>
+<h2 id="setting-the-dial-on-purpose">Setting the dial on purpose</h2>
+<p>Different jobs want different points on the dial, and that's a product decision. A low temperature suits tasks where consistency matters more than variety: pulling a field from a document, answering a factual support question, or producing code. A higher temperature suits tasks where variety is the point, like brainstorming names or drafting several taglines to choose from. One default applied to every feature isn't a neutral choice. It means some features are tuned for a job they don't do.</p>
+<h2 id="some-current-models-take-the-dials-away">Some current models take the dials away</h2>
+<p>Check your vendor's API before you plan around any of this. Take Anthropic's current models: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and several earlier ones. On these, a non-default <code>temperature</code>, <code>top_p</code> or <code>top_k</code> returns a 400 error on every request. On those models the <code>top_p</code> default is 0.99. So setting <code>top_p</code> to 1 returns an error, and so does sending both <code>temperature</code> and <code>top_p</code>, even at their defaults. From API version <code>2026-10-21</code>, sending any of the three at any value returns a 400 error on every model.</p>
+<p>The four current models can think before they answer (see <a href="what-is-an-llm.html#reasoning-models-more-tokens-before-the-answer">What an LLM actually is</a>), and Anthropic steers them with a different control, <strong>effort</strong>. A higher effort level spends more tokens on thinking, and a lower one is faster and cheaper. Other vendors differ, so read each model's page. The product point doesn't change: variety and consistency are still decisions. On these models you make them with prompt wording, with effort and with checks on the output. A feature spec that says "temperature 0.2" needs rewriting when the team moves to one of them.</p>
+<h2 id="determinism-is-a-spectrum">Determinism is a spectrum</h2>
+<p>Even at the lowest temperature, a model may not give the same output twice. Research from Thinking Machines Lab, on an open model, traces much of the variation to the server rather than the model. The result can depend on how many other requests share the same batch, and that changes with load. In their test, 1,000 completions at temperature 0 gave 80 different texts, the most common appearing 78 times. With kernels redesigned so batch size didn't matter, all 1,000 were identical, at some cost in speed.</p>
+<p>On a hosted API, you can't change the serving software yourself. So if your feature needs the exact same output for the exact same input every time, temperature alone won't get you there. The honest fix is usually a cache that stores the approved answer, or a rule-based check on top of the model. For the cancellation question, that might mean a stored, reviewed answer for the twenty most common policy questions, with the model handling the rest.</p>
+<h2 id="from-the-show-the-same-input-two-outputs">From the show: the same input, two outputs</h2>
+<p>Brian Balfour, whom the host introduces as the founder of Reforge, says the old growth principles still hold for AI products. But he lists non-determinism as one of the new things they force you to think about.</p>
+<blockquote>
+<p>"the non-deterministic nature of these features that the same user can put in the same input and get two different outputs."
+— Brian Balfour, <a href="https://www.youtube.com/watch?v=sWWRBOXo6rA"><em>Reforge Growth Crash Course in 82 Minutes | The Brian Balfour Episode</em></a>, The Growth Podcast, around 01:01:12</p>
+</blockquote>
+<p>Elizabeth Laraki, a designer who worked on Google Search and Maps, describes what it's like from the user's side. She was using ChatGPT to plan a weekend in Madrid with her son. When a place turned out to be closed, she asked it to adjust the plan.</p>
+<blockquote>
+<p>"Regenerate the itinerary, but it would also hallucinate a little bit each time."
+— Elizabeth Laraki, <a href="https://www.youtube.com/watch?v=83ajrVQDowc"><em>Crash Course in AI Product Design from Google Search + Maps Designer, Elizabeth Laraki</em></a>, The Growth Podcast, around 39:38</p>
+</blockquote>
+<p>Her complaint, in this lesson's reading, is about more than a sampling dial. Each regeneration rebuilt the whole plan, so small random changes crept into the parts she hadn't asked to change. That points at a design fix as much as a model fix: change only the part the user asked about, and keep the rest fixed.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>One temperature for every feature</strong> — leaving every feature on the same default,
-  regardless of whether that feature wants consistency or variety.</li>
-<li><strong>Blaming the model for expected variation</strong> — treating a normal, low-probability sampled
-  outcome as a bug to chase down and fix in the prompt, when it is the sampling mechanism
-  behaving as designed.</li>
-<li><strong>Assuming zero temperature means fully deterministic</strong> — building a feature that
-  requires exact reproducibility on the assumption that the lowest setting guarantees it.</li>
-<li><strong>Never testing the dial</strong> — shipping with whatever default a library or example code
-  happened to use, without testing whether a different setting improves the specific
-  feature.</li>
+<li><strong>One temperature for every feature:</strong> every feature runs on the same default, whether it wants consistency or variety.</li>
+<li><strong>Blaming the model for expected variation:</strong> a normal low-probability pick is treated as a bug to hunt down in the prompt.</li>
+<li><strong>Assuming zero means identical:</strong> a feature that needs exact reproducibility relies on the lowest temperature to provide it.</li>
+<li><strong>Specs that outlive the model:</strong> a requirement says "temperature 0.2" and the new model rejects the parameter with an error.</li>
+<li><strong>Regenerating everything:</strong> a user asks for one change, and the whole answer is rebuilt, with new random differences everywhere.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="under-the-hood-temperature-and-top-p-in-a-few-lines">Under the hood: temperature and top-p in a few lines</h2>
+<p>Temperature divides the logits before the softmax. Top-p sorts the probabilities, keeps the smallest set that reaches the threshold, and rescales. This standard-library sketch reproduces the worked example.</p>
+<pre><code class="language-python">import math
+
+def softmax(logits, temperature=1.0):
+    scaled = [x / temperature for x in logits]
+    top = max(scaled)
+    e = [math.exp(x - top) for x in scaled]
+    return [x / sum(e) for x in e]
+
+def top_p(probs, p):
+    order = sorted(range(len(probs)), key=lambda i: -probs[i])
+    kept, total = [], 0.0
+    for i in order:
+        kept.append(i)
+        total += probs[i]
+        if total &gt;= p:
+            break
+    return {i: probs[i] / total for i in kept}
+
+logits = [2, 1, 0]                       # &quot;anytime&quot;, &quot;within&quot;, &quot;only&quot; (illustrative)
+for t in (0.5, 1, 2):
+    print(t, [round(x, 3) for x in softmax(logits, t)])
+# 0.5 [0.867, 0.117, 0.016]
+# 1   [0.665, 0.245, 0.09]
+# 2   [0.506, 0.307, 0.186]
+print({i: round(v, 3) for i, v in top_p(softmax(logits, 1), 0.9).items()})
+# {0: 0.731, 1: 0.269}
+</code></pre>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Have we set temperature deliberately, per feature, instead of leaving every feature
-      on the same default?</li>
-<li class="task todo">For features that need consistency, is temperature set low, and have we tested
-      whether that actually gives us the reliability we need?</li>
-<li class="task todo">For features that benefit from variety, have we tried a higher setting and compared
-      the results?</li>
-<li class="task todo">Have we checked whether our chosen model still accepts <code>temperature</code>, <code>top_p</code> and
-      <code>top_k</code>, and what replaces them if it does not?</li>
-<li class="task todo">If a feature needs guaranteed exact reproducibility, do we have a cache or a rule-based
-      check, rather than relying on temperature alone?</li>
+<li class="task todo">List your AI features and write down, for each, whether it needs consistency or variety.</li>
+<li class="task todo">Ask your team which sampling settings each feature sends, and whether the current model still accepts them.</li>
+<li class="task todo">For any feature whose spec names a temperature, rewrite the requirement as an outcome, such as "the same policy question gets the same answer."</li>
+<li class="task todo">Where exact repeatability matters, add a cache of approved answers or a rule-based check.</li>
+<li class="task todo">Where users regenerate, design the flow to change only the part they asked about.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="../generative-ai/probabilistic-software.html">Probabilistic software</a> — the product
-  consequence of the mechanism this lesson explains.</li>
-<li><a href="prompting-and-in-context-learning.html">Prompting &amp; in-context learning</a> — the other
-  lever that shapes what the model produces.</li>
-<li><a href="../ai/04-evals-observability.html#evals">Evals</a> — measuring output quality across
-  many runs, given that no single run is guaranteed to represent the rest.</li>
+<li><a href="../generative-ai/probabilistic-software.html">Probabilistic software</a>: the product consequence of the mechanism in this lesson.</li>
+<li><a href="../transformers/generating-text-and-the-kv-cache.html">Generating text and the KV cache</a> in the Transformers track shows where sampling sits in the generation loop.</li>
+<li><a href="prompting-and-in-context-learning.html">Prompting &amp; in-context learning</a>: the other lever that shapes what the model produces.</li>
+<li><a href="../ai/04-evals-observability.html#evals">Evals</a>: measuring quality across many runs, since no single run represents the rest.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Anthropic, Claude documentation,
-  <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a>: non-default
-  <code>temperature</code>, <code>top_p</code> or <code>top_k</code> return a 400 error on the listed current models; from
-  API version <code>2026-10-21</code> any value returns a 400 error on every model. Read 2026-10-25.</li>
+  <a href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking</a>, section "Sampling
+  parameters". The list of models is Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Mythos Preview,
+  Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Sonnet 5.5, Sonnet 5 and Haiku 5.5. On them, non-default
+  <code>temperature</code>, <code>top_p</code> or <code>top_k</code> return a 400 error. The <code>top_p</code> default is 0.99, so <code>top_p</code> of 1
+  returns a 400 error, as does sending both <code>temperature</code> and <code>top_p</code>. From API version
+  <code>2026-10-21</code>, any value returns a 400 error on every model. As of 2026-12-12.</li>
 <li>Anthropic, Claude documentation,
-  <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>: effort controls
-  all output tokens, including thinking; the default differs by model. Read 2026-10-25.</li>
+  <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>: effort affects all output
+  tokens, including thinking; the default differs by model. As of 2026-12-12.</li>
 <li>Thinking Machines Lab,
-  <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/">Defeating Nondeterminism in LLM Inference</a>:
-  batch-dependent kernels cause the variation at temperature 0; with batch-invariant kernels,
-  1,000 completions were identical. Read 2026-10-25.</li>
+  <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/">Defeating Nondeterminism in LLM Inference</a>.
+  On Qwen3-235B, 1,000 completions at temperature 0 gave 80 unique completions, the most common
+  78 times. With batch-invariant kernels, all 1,000 were identical. The cause is batch size varying
+  with server load. The deterministic version ran slower in their test. As of 2026-12-12.</li>
+<li>The support conversation, the three candidate tokens and their logits are invented. The
+  probabilities are computed by the code in Under the hood.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="prompting-and-in-context-learning.html"><span class="lbl">← Previous</span><span class="ttl">Prompting &amp; in-context learning</span></a><a class="navcard next" href="choosing-a-model.html"><span class="lbl">→ Next</span><span class="ttl">Choosing a model</span></a></div><footer class="foot"><strong>Core insight:</strong> Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-a-loaded-die-with-an-adjustable-weighting">The mental model: a loaded die, with an adjustable weighting</a><a class="h2" href="#two-related-dials-worth-knowing-by-name">Two related dials worth knowing by name</a><a class="h2" href="#setting-the-dial-deliberately">Setting the dial deliberately</a><a class="h2" href="#some-current-models-take-the-dial-away">Some current models take the dial away</a><a class="h2" href="#determinism-is-a-spectrum-not-a-switch">Determinism is a spectrum, not a switch</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#a-loaded-die-with-an-adjustable-weighting">A loaded die with an adjustable weighting</a><a class="h2" href="#two-related-dials-worth-knowing-by-name">Two related dials worth knowing by name</a><a class="h2" href="#worked-example-one-token-three-temperatures">Worked example: one token, three temperatures</a><a class="h2" href="#setting-the-dial-on-purpose">Setting the dial on purpose</a><a class="h2" href="#some-current-models-take-the-dials-away">Some current models take the dials away</a><a class="h2" href="#determinism-is-a-spectrum">Determinism is a spectrum</a><a class="h2" href="#from-the-show-the-same-input-two-outputs">From the show: the same input, two outputs</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#under-the-hood-temperature-and-top-p-in-a-few-lines">Under the hood: temperature and top-p in a few lines</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

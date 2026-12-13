@@ -59,44 +59,14 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 02</span>
     <h1>The context window</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>A model can only consider a fixed amount of text at once, measured in tokens. This is its
-<strong>context window</strong>. Everything the model needs for a given request — your instructions, the
-conversation so far, any documents you supply — has to fit inside that one window,
-because the model genuinely cannot see anything outside it. This is not a policy choice a
-vendor could relax with a setting. It follows from how the model computes: comparing every
-token to every other token gets more expensive the more tokens there are, so the window has
-a real, engineered ceiling. Windows have grown from a few thousand tokens to a million over a few
-years (as of October 2026, Anthropic lists 1M tokens for all its current models), and that growth changed what products are possible — but it
-did not remove the limit, and it introduced a new problem: a model can technically fit a
-huge amount of text in its window and still perform worse than you'd expect, because
-attention spread across more text is attention divided. This lesson is about the window
-itself, as a hard constraint. Managing what you deliberately put inside it, once you know
-the size you're working with, is its own skill, covered in
-<a href="../ai/00-foundations.html#context-engineering">context engineering</a>.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — "Just give it more context" sounds like a free upgrade. It is not
-free: it costs more tokens, it costs more latency, and past a certain point it can cost
-you quality, because a model's attention to any one part of a stuffed window is weaker
-than its attention to a lean one.</p>
-<p><strong>What it changes in your decisions</strong> — You treat context window size as a real
-engineering constraint with a real cost curve, the same way you'd treat a database's
-storage limit, instead of an implementation detail to wave away.</p>
-<p><strong>Ask yourself</strong> — <em>"For our busiest feature, how much of the context window do we
-actually use, and have we tested whether trimming it improves the answer instead of just
-the bill?"</em></p>
-<p><strong>Risk if ignored</strong> — A team ships a feature that pastes in everything it might possibly
-need "to be safe," and discovers months later that the feature is both expensive and less
-accurate than a leaner version would have been.</p>
-</blockquote>
-<h2 id="the-mental-model-a-desk-not-a-filing-cabinet">The mental model: a desk, not a filing cabinet</h2>
-<p>A context window is a desk, not a filing cabinet. A filing cabinet can hold as much as you
-own; you just walk over and pull out what you need. A desk has a fixed surface. Whatever
-does not fit on the desk right now is not part of the current work, no matter how relevant
-it might be. Every request to a model starts by laying out everything relevant on that
-desk — instructions, history, documents — and the model can only work with what is
-currently laid out.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Someone on your team is building a contract-review feature, and the plan in the doc is one line long: "Just paste the whole contract in. The model takes a million tokens." It sounds like the safe choice. Nothing gets left out, nobody has to decide what matters, and the demo works on the first try. Before you approve it, it's worth knowing what that line will cost you, and what it can quietly do to the answers.</p>
+<p>A model can only consider a fixed amount of text at once, measured in <a href="what-is-an-llm.html">tokens</a>. That amount is its <strong>context window</strong>. Everything the model needs for a request has to fit inside it: your instructions, the conversation so far and any documents you supply. The model can't see anything outside it. This lesson treats the window as a hard constraint with a cost curve. It doesn't cover the craft of choosing what to put inside; that lives in <a href="../context-engineering/index.html">context engineering</a>.</p>
+<h2 id="a-desk-not-a-filing-cabinet">A desk, not a filing cabinet</h2>
+<p>Think of the window as a desk. A filing cabinet can hold everything you own, and you walk over and pull out what you need. A desk has a fixed surface, and whatever isn't on it right now isn't part of the work, however relevant it might be. Every request starts by laying out instructions, history and documents on that desk, and the model works only with what's laid out.</p>
+<p>The analogy breaks in one useful place. A person with a crowded desk still knows which page they're reading. A model with a crowded window spreads its attention across everything on it, and it can do worse with more paper in front of it. That second effect is the one teams miss.</p>
 <style>
 .dgm-cw{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -148,105 +118,90 @@ currently laid out.</p>
 </div>
 
 <h2 id="why-the-limit-exists-at-all">Why the limit exists at all</h2>
-<p>Inside a model, every token is compared against every other token in the window to decide
-what matters for predicting the next one. Double the number of tokens, and that comparison
-work grows faster than double — which is why context windows did not simply start at
-"unlimited" and why growing them takes real engineering effort, not a configuration change.
-That comparison step is called attention, and
-<a href="what-is-an-llm.html#inside-the-model-attention">What an LLM actually is</a> explains it in
-plain words. The deep mechanics of that cost — attention, memory, and the tricks that make longer
-windows practical — live in <a href="../ai/01-inference-internals.html">Inference internals</a>.
-The product-relevant fact is simpler: a bigger window is not free, and someone chose its
-size for real, physical reasons.</p>
-<h2 id="bigger-windows-solved-one-problem-and-revealed-another">Bigger windows solved one problem and revealed another</h2>
-<p>Early models held a few thousand tokens, barely a few pages. Modern windows can hold
-hundreds of thousands, enough for a whole codebase or a long report. That growth genuinely
-unlocked new products: reading a full document instead of a fragment, holding a long
-conversation without forgetting the start. But a second effect showed up alongside it,
-often called "lost in the middle": a model given a huge window does not treat every part of
-it equally well. Information placed at the very start or the very end tends to get more
-reliable attention than information buried in the middle of a long stuffed prompt. A window
-technically large enough to fit everything is not the same as a window that will use
-everything equally well.</p>
-<p>That 2023 result came from older models. Newer work shows a wider problem. Chroma tested
-18 models in 2025. Accuracy fell as the input grew, even on simple tasks. Distractors made
-it worse, and every model did better on a short, focused prompt than on a long one that
-held the same facts. Anthropic's documentation now calls this <strong>context rot</strong>. The lesson
-for a product leader: do not rely on position tricks alone. Measure quality at your real
-input sizes.</p>
-<p>Three more facts shape the budget. Everything counts toward the window: the system prompt,
-tool definitions, tool results, and the model's own output. For a model that thinks before
-it answers, the thinking tokens count too. Long inputs can also cost more per token on some
-models; Anthropic's pricing page notes a higher rate above 100,000 tokens on Haiku 5.5.
-Finally, for long-running agents, vendors now offer automatic compaction, which summarizes
-older turns on the server. It saves space, and it can lose detail, so test it.</p>
-<h2 id="the-product-consequence-window-size-is-a-budget-not-a-target">The product consequence: window size is a budget, not a target</h2>
-<p>Treat the window the way you'd treat any limited, costed resource: a budget to spend
-deliberately, not a target to fill because it's available. A lean, well-chosen set of
-instructions and the specific, relevant passages a task needs will often outperform a
-window stuffed with everything that might be relevant, at lower cost and lower latency.
-This reframes a common instinct — "the model supports 200,000 tokens, so let's use them" —
-into the sharper, more useful question: "what does this specific request actually need to
-see, and does adding more help or quietly hurt?"</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Inside the model, each token is compared with every other token in the window to decide what matters for the next prediction. Double the tokens and that work grows faster than double. That comparison step is called attention, and <a href="what-is-an-llm.html#inside-the-model-attention">What an LLM actually is</a> explains it in plain words, with the arithmetic. The deep mechanics, including the memory tricks that make long windows practical, live in <a href="../ai/01-inference-internals.html">Inference internals</a>. The product fact is simpler: a bigger window isn't free, and its size is a property of the model, not a setting you can raise.</p>
+<p>Windows have grown a great deal. As of December 2026, Anthropic lists 1M tokens for all four of its current models. That growth made real products possible, like reading a full document instead of a fragment, or holding a long conversation without forgetting the start. It didn't remove the limit, though, and it exposed a second problem.</p>
+<h2 id="bigger-windows-uneven-attention">Bigger windows, uneven attention</h2>
+<p>In 2023, Nelson Liu and colleagues published <em>Lost in the Middle</em>, later accepted by the journal Transactions of the Association for Computational Linguistics (TACL). They found that models often did best when the relevant information sat at the start or the end of a long input, and worse when it sat in the middle. A window large enough to hold everything is not a window that uses everything equally well.</p>
+<p>That result came from older models, and newer work shows a wider problem. In July 2025 Chroma tested 18 models and found that performance fell as the input grew, even on simple tasks. Even a single distractor passage made things worse. And models did much better on a focused prompt of about 300 tokens than on a full prompt of about 113,000 tokens that held the same facts. Anthropic's documentation now calls this <strong>context rot</strong>: as the token count grows, accuracy and recall degrade. So don't lean on position tricks alone. Measure quality at your real input sizes.</p>
+<h2 id="the-budget-has-more-lines-than-you-think">The budget has more lines than you think</h2>
+<p>Everything in the request counts toward the window, which includes the system prompt, tool definitions, tool results, documents and the model's own output. For a model that thinks before it answers, the thinking tokens count too. Cached text still takes up room, because caching changes what you pay for those tokens, not whether they count.</p>
+<p>Price can also change with length. Anthropic's pricing page bills its other current 1M-token models at standard rates across the full window. Haiku 5.5 is the exception: a prompt over 100,000 tokens pays $0.50 instead of $0.10 per million input tokens, and $2.50 instead of $0.50 per million output tokens. The whole request moves to the higher price, not only the tokens above the line. Tokens aren't words either; on the current Claude tokenizer, 1M tokens is about 555,000 words.</p>
+<p>For long-running agents, Anthropic offers server-side compaction, which summarizes older turns so a conversation can continue past the limit. As of December 2026 it's in beta. It saves room and it can drop a detail that mattered, so test what it keeps.</p>
+<h2 id="worked-example-the-contract-that-doubled">Worked example: the contract that doubled</h2>
+<p><em>An invented example. The model choice, token counts and volume are assumed. The prices are Anthropic's list prices as of December 2026.</em></p>
+<p>Go back to the contract feature. Say the team runs it on Haiku 5.5 to keep it cheap, and a typical request, with the instructions and one contract, comes to 90,000 input tokens. Then the team decides to "be safe" and also paste in the master agreement the contract refers to, which doubles the prompt to 180,000 tokens. Look only at input cost for now.</p>
+<ol>
+<li><strong>Before.</strong> 90,000 tokens is under the 100,000-token line, so it's billed at $0.10 per million: 0.09 × $0.10 = <strong>$0.009</strong> a request.</li>
+<li><strong>After.</strong> 180,000 tokens is over the line, so the whole prompt is billed at $0.50 per million: 0.18 × $0.50 = <strong>$0.09</strong> a request.</li>
+<li><strong>The ratio.</strong> Twice the tokens now costs ten times as much: $0.09 ÷ $0.009 = 10.</li>
+<li><strong>At volume.</strong> At an assumed 100,000 requests a month, input cost goes from 100,000 × $0.009 = <strong>$900</strong> to 100,000 × $0.09 = <strong>$9,000</strong>.</li>
+</ol>
+<p>The cost jump is the part you can see on the invoice. The part you can't see is quality: by the context-rot research above, the extra agreement may make the answers worse, not better. The better test is to send the clauses the question is about, measure answer quality, and compare. If the lean version holds quality, you've saved the money and probably improved the answers. If it drops, you've learned the extra text was earning its place, and you can pay for it knowingly.</p>
+<h2 id="from-the-show-the-window-costs-money-and-it-isnt-read-evenly">From the show: the window costs money, and it isn't read evenly</h2>
+<p>Jyothi Nookula, who has worked as an AI PM at Netflix, Amazon and Meta, describes context engineering in three layers. Then she says the next point is something she learned the hard way. Her warning is about teams that load a whole knowledge base into every interaction.</p>
+<blockquote>
+<p>"Context window management directly impacts your cost because every token you process costs money."
+— Jyothi Nookula, <a href="https://www.youtube.com/watch?v=RlsOGvrpEsw"><em>AI PM at Netflix, Amazon and Meta - Here's How to Become an AI PM (Fundamentals + Job Search)</em></a>, The Growth Podcast, around 47:30</p>
+</blockquote>
+<p>Tal Raviv was feeding Claude a pile of app store reviews when the host asked how big its context window is. His answer points at the quality half of the problem.</p>
+<blockquote>
+<p>"The gotcha here is even if the context window is a certain amount, it doesn't necessarily indicate that everything in the context window is gonna be addressed."
+— Tal Raviv, <a href="https://www.youtube.com/watch?v=sLI4KCjGXdQ"><em>We Built an AI Product Manager in 58 mins (Claude, ChatGPT, Loom + Notion AI)</em></a>, The Growth Podcast, around 02:13</p>
+</blockquote>
+<p>Put the two together and you have the reason a window is a budget, not a target. Both the bill and the attention get spread thinner as you add text.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Filling the window "to be safe"</strong> — pasting in every document that might be relevant,
-  paying for tokens the model barely uses well, and sometimes getting a worse answer for
-  the extra cost.</li>
-<li><strong>Ignoring the window as a real limit</strong> — designing a feature that assumes context can
-  simply grow forever as the product's needs grow, without a plan for what happens when it
-  doesn't fit.</li>
-<li><strong>Burying the important instruction in the middle</strong> — placing the one instruction that
-  matters most in the middle of a long prompt, where attention is weakest, instead of at
-  the start or end.</li>
-<li><strong>Confusing window size with product quality</strong> — choosing a model mainly because it
-  advertises a bigger window, without testing whether the feature actually needs it or
-  performs better because of it.</li>
+<li><strong>Filling the window "to be safe":</strong> the team pastes in every document that might be relevant and pays for tokens the model barely uses. Sometimes the answer gets worse, too.</li>
+<li><strong>Treating the window as limitless:</strong> a feature assumes context can grow forever as the product grows, with no plan for the day it doesn't fit.</li>
+<li><strong>Burying the key instruction:</strong> the one rule that matters most sits in the middle of a long prompt instead of at the start or the end.</li>
+<li><strong>Missing a price line:</strong> a prompt crosses a length threshold, like Haiku 5.5's 100,000 tokens, and the cost per request jumps with no change in the feature.</li>
+<li><strong>Choosing by window size:</strong> the team picks a model mainly for its advertised window, without testing whether the feature needs it or does better because of it.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Do we know, in tokens, how much of the context window our busiest feature actually
-      uses?</li>
-<li class="task todo">Have we tested a leaner version of our prompt against our current one, to check
-      whether trimming helps quality as well as cost?</li>
-<li class="task todo">Are our most important instructions placed at the start or end of the prompt, not
-      buried in the middle?</li>
-<li class="task todo">Have we measured answer quality at our largest real input, not only at a typical one?</li>
-<li class="task todo">For long conversations or agents, do we know what is dropped or summarized when the
-      window fills?</li>
-<li class="task todo">When we picked a model partly for its window size, did we verify our feature actually
-      benefits from that size?</li>
+<li class="task todo">Find out, in tokens, how much of the window your busiest feature uses on a typical request and on its largest one.</li>
+<li class="task todo">Ask whether any model you use changes price above a prompt length, and where your traffic sits against that line.</li>
+<li class="task todo">Run a lean version of the prompt against the current one on the same questions, and compare quality as well as cost.</li>
+<li class="task todo">Put your most important instructions at the start or the end of the prompt.</li>
+<li class="task todo">For long conversations or agents, ask what gets dropped or summarized when the window fills, and test it.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="what-is-an-llm.html">What an LLM actually is</a> — why the window is measured in tokens,
-  not words.</li>
-<li><a href="../ai/00-foundations.html#context-engineering">Context engineering</a> — the skill of
-  deciding what to put in the window once you know its size.</li>
-<li><a href="../agentic-ai/context-and-memory.html">Memory &amp; context</a> — the agent-side view of
-  managing a window across a long-running task.</li>
+<li><a href="what-is-an-llm.html">What an LLM actually is</a>: why the window is measured in tokens, and where its cost comes from.</li>
+<li><a href="../context-engineering/index.html">Context engineering</a>: the skill of deciding what goes in the window once you know its size.</li>
+<li><a href="../transformers/position-and-the-cost-of-context.html">Position and the cost of context</a> in the Transformers track goes deeper on why long inputs cost more.</li>
+<li><a href="../rag-vector-databases/rag-vs-long-context-vs-finetuning.html">RAG vs. long context vs. fine-tuning</a>: when sending less, through retrieval, beats sending everything.</li>
+<li><a href="../agentic-ai/context-and-memory.html">Context &amp; memory</a>: the agent-side view of managing a window across a long task.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Anthropic, Claude documentation,
   <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a>:
-  1M-token windows on current models; everything in the request counts, including thinking
-  tokens; "context rot"; server-side compaction in beta. Read 2026-10-25.</li>
+  1M-token windows on current models; everything in the request counts, including tool
+  definitions, output and thinking tokens; cached prefixes still occupy the window; "context
+  rot"; server-side compaction in beta for Claude 4.6 and later models. As of 2026-12-12.</li>
 <li>Anthropic, Claude documentation,
   <a href="https://platform.claude.com/docs/en/models/overview">Models overview</a>: 1M context for
-  Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5. Read 2026-10-25.</li>
+  Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1M tokens is about 555,000 words on the
+  current tokenizer. As of 2026-12-12.</li>
 <li>Anthropic, Claude documentation,
-  <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>: price table. The
-  Haiku 5.5 long-prompt surcharge is from the Context windows page. Read 2026-10-25.</li>
-<li>Liu et al., <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a>, TACL 2023:
-  performance is often highest when relevant information is at the start or end of the
-  input. Read 2026-10-25.</li>
-<li>Chroma, <a href="https://www.trychroma.com/research/context-rot">Context Rot</a> (July 2025): 18
-  models; performance falls with input length; focused prompts beat full prompts.
-  Read 2026-10-25.</li>
+  <a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a>: Haiku 5.5 at $0.10/$0.50
+  per million tokens for prompts up to 100,000 tokens and $0.50/$2.50 above; a request over the
+  threshold pays the higher prices for the whole request; other 4.6-and-later models bill the
+  full 1M window at standard rates. As of 2026-12-12.</li>
+<li>Liu et al., <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>,
+  submitted July 2023, accepted for publication in Transactions of the Association for
+  Computational Linguistics (TACL), 2023: performance is often highest when relevant information
+  is at the start or end of the input. As of 2026-12-12.</li>
+<li>Chroma, <a href="https://www.trychroma.com/research/context-rot">Context Rot</a> (14 July 2025): 18
+  models; performance degrades as input length grows, even on simple tasks; a single distractor
+  reduces performance; focused prompts of about 300 tokens did better than the full input of
+  about 113,000 tokens. As of 2026-12-12.</li>
+<li>The contract feature and its token counts and volume are invented for the worked example.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="what-is-an-llm.html"><span class="lbl">← Previous</span><span class="ttl">What an LLM actually is</span></a><a class="navcard next" href="capabilities-and-the-jagged-frontier.html"><span class="lbl">→ Next</span><span class="ttl">Capabilities &amp; the jagged frontier</span></a></div><footer class="foot"><strong>Core insight:</strong> Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-a-desk-not-a-filing-cabinet">The mental model: a desk, not a filing cabinet</a><a class="h2" href="#why-the-limit-exists-at-all">Why the limit exists at all</a><a class="h2" href="#bigger-windows-solved-one-problem-and-revealed-another">Bigger windows solved one problem and revealed another</a><a class="h2" href="#the-product-consequence-window-size-is-a-budget-not-a-target">The product consequence: window size is a budget, not a target</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#a-desk-not-a-filing-cabinet">A desk, not a filing cabinet</a><a class="h2" href="#why-the-limit-exists-at-all">Why the limit exists at all</a><a class="h2" href="#bigger-windows-uneven-attention">Bigger windows, uneven attention</a><a class="h2" href="#the-budget-has-more-lines-than-you-think">The budget has more lines than you think</a><a class="h2" href="#worked-example-the-contract-that-doubled">Worked example: the contract that doubled</a><a class="h2" href="#from-the-show-the-window-costs-money-and-it-isnt-read-evenly">From the show: the window costs money, and it isn&#x27;t read evenly</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

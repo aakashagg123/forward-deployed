@@ -59,24 +59,24 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <h1>Technical product management for the AI PM</h1>
     <p class="lede">The operating discipline of shipping — the role, specs, prioritization, execution, metrics, and releases that carry an idea into production.</p>
     <div class="index-insight"><span class="Badge" data-color="discovery" data-size="md" data-variant="soft" data-pill="">Core insight</span><p>Product management is a loop, not a lane. AI raises the stakes: without evals and careful releases, a product is a demo with traffic.</p></div>
-    <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">8 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">for APMs &amp; PMs</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
+    <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">9 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">for APMs &amp; PMs</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
   </div>
-  <div class="intro MarkdownContent"><p>Product sense tells you <em>what</em> to build. Technical product sense tells you what the system
-will <em>let</em> you build. <strong>Technical product management</strong> is the discipline that turns those
-judgments into shipped software. It covers the role, the artifacts, the rituals, and the
-release machinery that carry an idea from a hunch to a feature running reliably in
-production. It's the <em>operating system</em> of the PM job — the part you're actually evaluated
-on when the quarter ends.</p>
-<p>For APMs and PMs moving into <strong>AI product management</strong>, the craft matters double. AI
-features are harder to spec, because behaviour is probabilistic. They're harder to
-estimate, because quality is discovered, not designed. They're harder to launch, because a
-model can regress silently. And they're harder to measure, because the interesting failures
-don't throw errors. Every lesson here teaches the general practice first, then shows
-exactly what changes when there's a model in the build. <strong>Each lesson ships a diagram</strong> you
-can redraw on a whiteboard.</p>
-<h2 id="the-knowledge-graph">The knowledge graph</h2>
-<p>The craft is a loop that runs every quarter — with the role at the center and the AI
-capstone bending every station:</p>
+  <div class="intro MarkdownContent"><!-- voice: human -->
+
+<p>Product sense tells you <em>what</em> to build, and technical product sense tells you what the system will
+<em>let</em> you build. Technical product management is the discipline that turns those judgments into
+shipped software. It covers the role, the documents, the rituals and the release machinery that
+carry an idea from a hunch to a feature running reliably in production, and it's the part of the
+job you're actually judged on when the quarter ends.</p>
+<p>For a PM moving into AI product management, the craft matters twice over. An AI feature is harder
+to specify, because its behaviour is probabilistic, and harder to estimate, because you discover
+its quality rather than design it. It's harder to launch, since a model can regress without
+anyone touching your code, and harder to measure, since its most interesting failures don't throw
+errors. Each lesson here teaches the general practice first and then shows what changes when
+there's a model in the build. Each one also has a diagram you can redraw on a whiteboard.</p>
+<h2 id="how-the-lessons-fit-together">How the lessons fit together</h2>
+<p>The craft is a loop that runs every quarter, with the role at the centre and the AI capstone
+bending every station.</p>
 <style>
 .dgm-tm2{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-warning-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -116,44 +116,103 @@ capstone bending every station:</p>
     <div class="dgm-tm2-node">Metrics &amp; experimentation</div>
     <span class="dgm-tm2-arr">→</span>
     <div class="dgm-tm2-node">Launches, rollouts &amp; migrations</div>
+    <span class="dgm-tm2-arr">→</span>
+    <div class="dgm-tm2-node">Incidents &amp; postmortems</div>
   </div>
   <div class="dgm-tm2-back">↻ production teaches — loops back into discovery</div>
 
-  <div class="dgm-tm2-ai">The AI capstone — eval-driven development: the eval suite is the spec, the gate, and the flywheel — bends specs, metrics, and launches</div>
+  <div class="dgm-tm2-ai">The AI capstone — eval-driven development: the eval suite is the spec, the gate, and the flywheel — bends specs, metrics, launches, and incidents</div>
 </div>
 
-<ul>
-<li><a href="the-technical-pm-role.html"><strong>The technical PM role</strong></a> — what a technical PM actually
-  owns, the PM ↔ TPM ↔ EM spectrum, and where your leverage comes from.</li>
-<li><a href="discovery-to-delivery.html"><strong>Discovery to delivery</strong></a> — the product development
-  lifecycle: dual-track discovery and delivery, and the loops that keep them honest.</li>
-<li><a href="specs-prds-and-rfcs.html"><strong>Specs, PRDs &amp; RFCs</strong></a> — the document stack: writing a PRD
-  engineers respect, reading an RFC, and requirements that survive contact with reality.</li>
-<li><a href="prioritization-and-roadmaps.html"><strong>Prioritization &amp; roadmaps</strong></a> — RICE, cost of delay,
-  and the Kano model; roadmaps as bets, not promises; and how to say no.</li>
-<li><a href="working-with-engineering.html"><strong>Working with engineering</strong></a> — sprints, rituals,
-  estimates, and the trust economy between PMs and engineers.</li>
-<li><a href="metrics-and-experimentation.html"><strong>Metrics &amp; experimentation</strong></a> — the metric tree,
-  instrumentation as a requirement, and A/B testing without fooling yourself.</li>
-<li><a href="launches-rollouts-and-migrations.html"><strong>Launches, rollouts &amp; migrations</strong></a> — feature
-  flags, progressive delivery, rollback plans, and retiring the old thing safely.</li>
-<li><a href="incidents-and-postmortems.html"><strong>Incidents &amp; postmortems</strong></a> — severity, incident
-  command, honest communication, blameless learning — and the AI extension (quality
-  incidents, kill switches).</li>
-<li><a href="tpm-for-ai-products.html"><strong>Technical product management for AI</strong></a> — the capstone:
-  eval-driven development, probabilistic acceptance criteria, model upgrades as migrations,
-  and the data flywheel.</li>
-</ul>
-<p>Each lesson pairs the craft with a <strong>🎯 For the AI PM</strong> briefing — how the practice bends
-when the product has a model in it — and a diagram to make it concrete.</p>
+<ol>
+<li><a href="the-technical-pm-role.html"><strong>The technical PM role</strong></a> covers what a technical PM owns, how
+   the PM, TPM and engineering manager roles differ, and where your influence comes from.</li>
+<li><a href="discovery-to-delivery.html"><strong>Discovery to delivery</strong></a> covers dual-track discovery and
+   delivery, the four risks, and why an AI feature needs a feasibility spike.</li>
+<li><a href="specs-prds-and-rfcs.html"><strong>Specs, PRDs &amp; RFCs</strong></a> covers the document stack, a PRD engineers
+   respect, acceptance criteria for a feature that's sometimes wrong, and reading an RFC.</li>
+<li><a href="prioritization-and-roadmaps.html"><strong>Prioritization &amp; roadmaps</strong></a> covers RICE, cost of delay
+   and the Kano model, roadmaps as bets rather than promises, and how to say no.</li>
+<li><a href="working-with-engineering.html"><strong>Working with engineering</strong></a> covers the rituals, what
+   velocity can and can't tell you, and the trust that makes estimates honest.</li>
+<li><a href="metrics-and-experimentation.html"><strong>Metrics &amp; experimentation</strong></a> covers the metric tree,
+   instrumentation as a requirement, and A/B tests that don't fool you.</li>
+<li><a href="launches-rollouts-and-migrations.html"><strong>Launches, rollouts &amp; migrations</strong></a> covers feature
+   flags, progressive delivery, rollback, and finishing a migration.</li>
+<li><a href="incidents-and-postmortems.html"><strong>Incidents &amp; postmortems</strong></a> covers severity, incident
+   command, honest communication, blameless learning, and the AI cases such as quality incidents
+   and kill switches.</li>
+<li><a href="tpm-for-ai-products.html"><strong>Technical product management for AI</strong></a> is the capstone. It covers
+   eval-driven development, model upgrades as migrations, the data flywheel and vibe coding.</li>
+</ol>
+<p>Each lesson opens with a situation, works through one invented example step by step, and ends with
+things to do next. Most include short, credited moments from practitioners who have been guests on
+The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>).</p>
+<h2 id="where-the-depth-lives">Where the depth lives</h2>
+<p>This module touches several ideas that other lessons cover in full. When you want the deeper
+version, go here.</p>
+<table>
+<thead>
+<tr>
+<th>Idea in this module</th>
+<th>Where it's covered in depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product strategy, focus and saying no</td>
+<td><a href="../product-sense/creativity.html">Creativity</a></td>
+</tr>
+<tr>
+<td>Reviewing an AI-drafted document</td>
+<td><a href="../product-sense/communication.html">Communication</a></td>
+</tr>
+<tr>
+<td>Influence without authority</td>
+<td><a href="../business-acumen/executive-influence-and-stakeholders.html">Executive influence and stakeholders</a></td>
+</tr>
+<tr>
+<td>Reading estimates, and sizing tech debt</td>
+<td><a href="../technical-product-sense/tech-debt-and-estimation.html">Tech debt &amp; estimation</a></td>
+</tr>
+<tr>
+<td>Non-functional requirements and how systems fail</td>
+<td><a href="../technical-product-sense/index.html">Technical product sense</a> and <a href="../technical-product-sense/reliability-and-failure.html">Reliability &amp; failure</a></td>
+</tr>
+<tr>
+<td>Delivery metrics when agents write the code</td>
+<td><a href="../ai-assisted-development/measuring-and-governing.html">Measuring and governing</a></td>
+</tr>
+<tr>
+<td>Building and grading an eval set</td>
+<td><a href="../ai/04-evals-observability.html#evals">Evals: golden sets, adversarial, LLM-as-judge</a></td>
+</tr>
+<tr>
+<td>Drift and quality monitoring in production</td>
+<td><a href="../ai/04-evals-observability.html#observability">Observability</a></td>
+</tr>
+<tr>
+<td>Specifying the context a model needs</td>
+<td><a href="../context-engineering/index.html">Context engineering for the product leader</a></td>
+</tr>
+<tr>
+<td>A migration worked end to end</td>
+<td><a href="../flowable/phases/08-versioning-and-migration/README.html">Versioning &amp; migration (Flowable)</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="connects-to-other-tracks">Connects to other tracks</h2>
 <ul>
-<li><a href="../product-sense/index.html">Product sense</a> — the judgment that decides what's worth shipping.</li>
-<li><a href="../technical-product-sense/index.html">Technical product sense</a> — reading the system you're shipping on.</li>
-<li><a href="../ai/04-evals-observability.html#evals">Evals: golden sets, adversarial, LLM-as-judge</a> — the measurement layer under eval-driven development.</li>
-<li><a href="../flowable/phases/08-versioning-and-migration/README.html">Versioning &amp; migration (Flowable)</a> — model upgrades as migrations, made concrete.</li>
+<li><a href="../product-sense/index.html">Product sense</a>, the judgment that decides what's worth shipping.</li>
+<li><a href="../technical-product-sense/index.html">Technical product sense</a>, for reading the system you're
+  shipping on.</li>
+<li><a href="../ai/04-evals-observability.html#evals">Evals: golden sets, adversarial, LLM-as-judge</a>, the
+  measurement layer under eval-driven development.</li>
+<li><a href="../flowable/phases/08-versioning-and-migration/README.html">Versioning &amp; migration (Flowable)</a>,
+  where model upgrades as migrations are made concrete.</li>
 </ul>
-<p><strong>📌 Close out the module:</strong> <a href="recap.html">Recap &amp; real-world examples</a>.</p></div>
+<p><strong>📌 Close out the module:</strong> <a href="recap.html">Recap &amp; real-world examples</a> has a real incident, a
+summary table and a self-test.</p></div>
   <h2 class="sec">The lessons</h2>
   <div class="cards"><a class="card" href="the-technical-pm-role.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">01</span><h3>The technical PM role</h3><span class="card-go">Read lesson →</span></a><a class="card" href="discovery-to-delivery.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">02</span><h3>Discovery to delivery</h3><span class="card-go">Read lesson →</span></a><a class="card" href="specs-prds-and-rfcs.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">03</span><h3>Specs, PRDs &amp; RFCs</h3><span class="card-go">Read lesson →</span></a><a class="card" href="prioritization-and-roadmaps.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">04</span><h3>Prioritization &amp; roadmaps</h3><span class="card-go">Read lesson →</span></a><a class="card" href="working-with-engineering.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">05</span><h3>Working with engineering</h3><span class="card-go">Read lesson →</span></a><a class="card" href="metrics-and-experimentation.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">06</span><h3>Metrics &amp; experimentation</h3><span class="card-go">Read lesson →</span></a><a class="card" href="launches-rollouts-and-migrations.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">07</span><h3>Launches, rollouts &amp; migrations</h3><span class="card-go">Read lesson →</span></a><a class="card" href="incidents-and-postmortems.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">08</span><h3>Incidents &amp; postmortems</h3><span class="card-go">Read lesson →</span></a><a class="card" href="tpm-for-ai-products.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">09</span><h3>Technical product management for AI</h3><span class="card-go">Read lesson →</span></a><a class="card" href="recap.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">📌</span><h3>Recap &amp; real-world examples</h3><span class="card-go">Read recap →</span></a></div>
   <footer class="foot">Educational content. Use it, fork it, teach from it.</footer>

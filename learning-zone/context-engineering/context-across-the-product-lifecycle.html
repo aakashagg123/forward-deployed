@@ -59,30 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 07</span>
     <h1>Context engineering across the product lifecycle</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Context work isn't a step that happens once, during implementation. It has a different
-job at each stage of building an AI feature, and treating it as one undifferentiated
-task — "the engineers will handle context" — is how a feature ships with the wrong
-context assembled at exactly the stage where fixing it is most expensive.
-<strong>Discovery</strong> audits what context already exists and what's missing. <strong>Delivery</strong> builds
-the four context inputs alongside the model work, not after it. <strong>Post-launch</strong>, real
-usage becomes the raw material that makes context better — a distinct flywheel from the
-general eval-and-model flywheel covered in
-<a href="../technical-product-management/tpm-for-ai-products.html">TPM for AI products</a>, specific
-to the sources feeding the pipeline, not just the model's behavior.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — A context gap found in discovery costs a conversation. The same
-gap found after launch costs a rebuild, a user-trust incident, or both.</p>
-<p><strong>What it changes in your decisions</strong> — Context work gets a line in the project plan
-at each phase — an audit task in discovery, a build task in delivery, an instrumentation
-task at launch — instead of living entirely inside "prompt engineering," done once, late.</p>
-<p><strong>Ask yourself</strong> — <em>"Did we audit what context this feature needs before we started
-building, or did we discover the gaps while debugging after launch?"</em></p>
-<p><strong>Risk if ignored</strong> — A feature that's context-complete for its demo script and
-context-incomplete for the first real, messy case a user actually brings.</p>
-</blockquote>
-<h2 id="the-mental-model-a-different-job-at-each-stage">The mental model: a different job at each stage</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>"The engineers will handle the context." It sounds reasonable in a kickoff meeting, and it is how a feature ends up with the wrong context at the stage where fixing it costs the most. A context gap found in discovery costs a conversation. Found after launch, the same gap can cost a rebuild, a trust incident with users, or both.</p>
+<p>Context work is not one step done once during implementation. It has a different job at each stage. In discovery you audit what context exists and what's missing. In delivery you build the four context inputs alongside the model work. After launch, real usage shows you what context to add next. That last loop is separate from the eval-and-model flywheel in <a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a>, because it improves what the model is shown, not how the model behaves.</p>
+<h2 id="a-different-job-at-each-stage">A different job at each stage</h2>
 <style>
 .dgm-lc{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -107,7 +89,7 @@ context-incomplete for the first real, messy case a user actually brings.</p>
 <div class="dgm-lc">
   <span class="dgm-lc-chip">Context across the product lifecycle</span>
   <h4>A different job at each stage · not one step done once, late</h4>
-  <p class="dgm-lc-sub">A context gap found in discovery costs a conversation. Found after launch, it costs a rebuild.</p>
+  <p class="dgm-lc-sub">A context gap found in discovery can cost a conversation. Found after launch, it can cost a rebuild.</p>
 
   <div class="dgm-lc-row">
     <div class="dgm-lc-stage">
@@ -135,70 +117,54 @@ context-incomplete for the first real, messy case a user actually brings.</p>
   </div>
 </div>
 
-<p>The loop closes back into discovery for the <em>next</em> feature, not the current one — real
-usage tells you what context the next context contract should assume exists.</p>
+<p>The loop closes into discovery for the next feature or iteration, not the current one. What you learn after launch tells you what the next context contract can assume exists.</p>
 <h2 id="discovery-the-context-audit">Discovery: the context audit</h2>
-<p>Before scoping behavior, ask what context is genuinely available versus assumed to
-exist: does the retrieval corpus this feature needs actually exist, indexed and current?
-Is there an owner for the policy this feature needs to encode? Has anyone checked what a
-competitor's equivalent feature already has access to, that yours doesn't? A discovery
-spike that returns "the corpus exists but hasn't been updated in eight months" is a real
-finding — cheaper to learn now than after the feature ships confidently wrong.</p>
+<p>Before you scope behaviour, check what context is really available and what is only assumed. Does the corpus this feature needs exist, indexed and current? Is there an owner for the policy it must follow? What can a competitor's version of this feature see that yours can't? A spike that comes back with "the corpus exists but hasn't been updated in eight months" is a real finding, and it is far cheaper now than after launch.</p>
 <h2 id="delivery-build-the-contract-dont-discover-it-in-code-review">Delivery: build the contract, don't discover it in code review</h2>
-<p>Once <a href="context-as-a-spec-able-requirement.html">the context contract</a> is written, delivery
-work splits cleanly: retrieval and memory infrastructure often has its own timeline,
-separate from prompt and model work, and frequently <em>longer</em> — a retrieval pipeline
-that needs new indexing takes weeks; a prompt iteration takes an afternoon. Sequencing
-the model work before the context infrastructure is ready is the single most common
-reason an AI feature demos well internally and then needs a second, quieter rebuild
-before it's trustworthy with real data.</p>
-<h2 id="launch-capture-becomes-the-next-features-context">Launch: capture becomes the next feature's context</h2>
-<p>Two things worth instrumenting at launch that don't show up in a standard analytics
-plan: which retrieved documents actually got used in an accepted answer (this becomes
-labeled training signal for improving retrieval ranking, not just a usage log), and which
-questions the pipeline had <em>no</em> good context for at all — the clearest, cheapest signal
-for what to add to the corpus next. Both feed the context sources for the <em>next</em> feature
-or the <em>next</em> iteration, distinct from the eval-and-model flywheel in
-<a href="../technical-product-management/tpm-for-ai-products.html">TPM for AI products</a>: that
-flywheel improves the model's behavior over time; this one improves what the model gets
-shown.</p>
-<h2 id="after-launch-re-audit-when-the-model-or-the-sources-change">After launch: re-audit when the model or the sources change</h2>
-<p>Context assumptions expire. A retrieval corpus ages. A policy changes. A model upgrade
-changes how the model uses long context, and a new context window may tempt the team
-to send more than the feature needs. Put a re-audit on the calendar for each of these
-events: a model change, a major source change, and a new feature that shares a source.
-Rerun the context checks from
-<a href="evaluating-context-quality.html">Evaluating context quality</a> each time. A larger
-window is a reason to check your budget again, not a reason to fill it.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Once <a href="context-as-a-spec-able-requirement.html">the context contract</a> is written, the delivery work splits. Retrieval and memory infrastructure often runs on its own timeline, and it is often the longer one. As this lesson's rule of thumb, with no study behind it, a retrieval pipeline that needs new indexing usually runs longer than a prompt change. So start the long work first. This lesson's judgment is that sequencing the model work ahead of the context infrastructure is a common reason a feature demos well inside the company and then needs a second, quieter rebuild before it's ready for real data.</p>
+<h2 id="launch-what-to-capture">Launch: what to capture</h2>
+<p>Two things are worth instrumenting at launch that a standard analytics plan tends to miss. First, log which retrieved documents were used in answers the user accepted. That is a signal for improving retrieval ranking, not just a usage count. Second, log which questions had no good context at all. That is the clearest and cheapest signal of what to add to the corpus next.</p>
+<p>A team's own shared context has the same need. When the host asks how Together AI's product team keeps its shared context current, Necoline Hubner, who says on the episode that she's a product manager at Together, describes fixing gaps as they surface.</p>
+<blockquote>
+<p>"But as soon as you want to pull from it and you realize it's missing, then you go ahead and make that change."
+— Necoline Hubner, <a href="https://www.youtube.com/watch?v=8TgxUPSuvNQ"><em>Inside the AI Stack of an $8.3B AI Company's Product Team | Together AI</em></a>, The Growth Podcast, around 10:15</p>
+</blockquote>
+<p>That works for a team's own repository, where the person who hits the gap can fix it. In a customer-facing product the person who hits the gap is a user, and they can't fix it. So you have to log the miss for them.</p>
+<h2 id="worked-example-an-onboarding-assistant-start-to-finish">Worked example: an onboarding assistant, start to finish</h2>
+<p><em>An invented case. The durations and counts are assumed.</em></p>
+<p>Say you're building an assistant that answers setup questions for new customers.</p>
+<p><strong>Discovery:</strong> The audit finds that the help-centre corpus was last updated 8 months ago and covers none of the three features shipped since. That changes the plan before anyone writes a prompt.</p>
+<p><strong>Delivery:</strong> Refreshing and re-indexing the corpus is an assumed 4 weeks of work, and the prompt and model work is an assumed 1 week. So the retrieval workstream starts in week 1 and the prompt work starts in week 3, leaving the prompt team a week of slack before the corpus is ready at the end of week 4. If the order were reversed, the team would spend week 1 tuning a prompt against a corpus it knows is stale.</p>
+<p><strong>Launch:</strong> In the first week, 1,000 questions come in. For 120 of them, retrieval finds no document above the relevance threshold. That is 120 ÷ 1,000 = 12%. When you group those 120 by topic, three topics account for 70 of them: 70 ÷ 120 ≈ 58%. Those three topics are next sprint's corpus work, and you found them from the logs instead of from complaints.</p>
+<h2 id="after-launch-re-audit-when-things-change">After launch: re-audit when things change</h2>
+<p>Context assumptions expire. A corpus ages, a policy changes, and a model upgrade changes how the model handles long context. A bigger context window can also tempt a team to send more than the feature needs. Put a re-audit on the calendar for each of these events: a model change, a major source change, and a new feature that shares a source. Rerun the checks from <a href="evaluating-context-quality.html">Evaluating context quality</a> each time. A bigger window is a reason to check your budget again, not to fill it.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Context as an afterthought</strong> — scoping behavior and the eval bar, then discovering
-  during implementation that the retrieval corpus doesn't exist yet.</li>
-<li><strong>Sequencing risk backward</strong> — building the prompt first and the context
-  infrastructure last, so the riskiest, longest-lead-time work starts latest.</li>
-<li><strong>Capturing usage but not context gaps</strong> — instrumenting whether users liked the
-  answer, without ever logging which questions had no good context to draw on.</li>
+<li><strong>Context as an afterthought:</strong> Behaviour and the eval bar get scoped, and only during implementation does anyone discover that the corpus doesn't exist.</li>
+<li><strong>Risk sequenced backwards:</strong> The prompt is built first and the context infrastructure last, so the longest work starts latest.</li>
+<li><strong>Capturing usage but not gaps:</strong> The team logs whether users liked the answer and never logs which questions had no good context.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Did discovery include an explicit audit of what context sources exist, are
-      current, and have an owner — before behavior was scoped?</li>
-<li class="task todo">Is context infrastructure (retrieval, memory) on the delivery timeline as its own
-      workstream, sequenced by its own lead time — not folded silently into "the AI
-      work"?</li>
-<li class="task todo">Are we capturing which questions had no good context available, as a distinct
-      signal from "did the user like the answer"?</li>
-<li class="task todo">Is there a scheduled context re-audit for a model change, a source change, or a new
-      feature that shares a source?</li>
+<li class="task todo">Add a context audit to discovery: which sources exist, which are current, and who owns each.</li>
+<li class="task todo">Put context infrastructure on the delivery plan as its own workstream, sequenced by its own lead time.</li>
+<li class="task todo">Log questions with no good context as a separate signal from user ratings.</li>
+<li class="task todo">Schedule a context re-audit for a model change, a source change, or a new feature that shares a source.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a></li>
-<li><a href="../technical-product-management/tpm-for-ai-products.html">TPM for AI products (the operating loop &amp; data flywheel)</a></li>
+<li><a href="../technical-product-management/tpm-for-ai-products.html">Technical product management for AI</a> covers the operating loop and the data flywheel.</li>
 <li><a href="../technical-product-management/discovery-to-delivery.html">Discovery to delivery</a></li>
+<li><a href="context-governance-at-scale.html">Context governance at scale</a> covers a team's shared context repository.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>The worked example is invented. Its durations, question counts and topic counts are assumptions.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="evaluating-context-quality.html"><span class="lbl">← Previous</span><span class="ttl">Evaluating context quality</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-a-different-job-at-each-stage">The mental model: a different job at each stage</a><a class="h2" href="#discovery-the-context-audit">Discovery: the context audit</a><a class="h2" href="#delivery-build-the-contract-dont-discover-it-in-code-review">Delivery: build the contract, don&#x27;t discover it in code review</a><a class="h2" href="#launch-capture-becomes-the-next-features-context">Launch: capture becomes the next feature&#x27;s context</a><a class="h2" href="#after-launch-re-audit-when-the-model-or-the-sources-change">After launch: re-audit when the model or the sources change</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#a-different-job-at-each-stage">A different job at each stage</a><a class="h2" href="#discovery-the-context-audit">Discovery: the context audit</a><a class="h2" href="#delivery-build-the-contract-dont-discover-it-in-code-review">Delivery: build the contract, don&#x27;t discover it in code review</a><a class="h2" href="#launch-what-to-capture">Launch: what to capture</a><a class="h2" href="#worked-example-an-onboarding-assistant-start-to-finish">Worked example: an onboarding assistant, start to finish</a><a class="h2" href="#after-launch-re-audit-when-things-change">After launch: re-audit when things change</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

@@ -59,31 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 06</span>
     <h1>Reliability &amp; evals</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Agent reliability is ruled by one brutal equation: errors <strong>compound across steps</strong>. A
-step that succeeds 95% of the time sounds fine, until the task takes 20 such steps and
-end-to-end success drops toward 36%. That's why agents demo brilliantly and deploy
-disappointingly. It's also why the reliability toolkit looks the way it does:
-<strong>shorten the chain</strong> (fewer, higher-level steps), <strong>verify mid-flight</strong> (checkpoints
-that catch errors before they propagate), <strong>recover</strong> (retries, revisions, escalation),
-and <strong>measure like you mean it</strong> — evals that grade both outcomes <em>and</em> trajectories,
-plus tracing that lets a human replay any run. An agent without evals and traces isn't
-unreliable — it's <em>unknowable</em>, which is worse.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — The gap between "worked in the demo" and "works for customers"
-is precisely this lesson. Reliability determines the two numbers that make or break
-agent economics: task completion rate and human-intervention rate.</p>
-<p><strong>What it changes in your decisions</strong> — Spec reliability the way you spec features:
-target completion rate per task tier, maximum intervention rate, and the recovery
-behaviour when — not if — a step fails. Refuse to scale an agent whose failures you
-can't see, replay, and categorize.</p>
-<p><strong>Ask yourself</strong> — <em>"How many sequential things must go right for this task — and
-what's our measured per-step success rate, not our hoped one?"</em></p>
-<p><strong>Risk if ignored</strong> — You promise autonomy on 30-step tasks with 5%-per-step error,
-ship a coin flip, and learn about it from churn instead of dashboards.</p>
-</blockquote>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>The demo was flawless. Five tasks, five clean runs, and the room applauded. Three weeks after launch, support tickets say the agent "gets lost" on about half of real requests. Nothing broke between the demo and launch. The demo tasks took four steps, and the real ones take twenty.</p>
+<p>Agent reliability follows one unforgiving rule: errors compound across steps. That's why agents demo well and deploy badly, and it's why the reliability toolkit looks the way it does. You shorten the chain, check work in the middle, recover from mistakes, and measure everything with evals and traces. This lesson gives you the arithmetic to set honest targets, and the measurements to tell whether you're hitting them.</p>
 <h2 id="the-compounding-law">The compounding law</h2>
+<p>If each step succeeds independently with probability <em>p</em>, a task of <em>n</em> steps succeeds end to end with probability <em>p</em> multiplied by itself <em>n</em> times, written <em>p</em>ⁿ. Real steps aren't perfectly independent, so treat this as a planning model rather than a law of nature. It's still the right first estimate.</p>
 <style>
 .dgm-cl{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -153,106 +135,87 @@ ship a coin flip, and learn about it from churn instead of dashboards.</p>
   <div class="dgm-cl-note">Going from 95% to 99% per step takes a 20-step task from 36% to 82% success — small per-step gains are enormous end-to-end.</div>
 </div>
 
-<p>The top curve is 99% per step. The middle is 95%. The bottom is 90%. Read the middle one:
-a <em>good</em> per-step rate (95%) yields near-total failure on 50-step work. Three
-consequences are worth tattooing on every agent roadmap:</p>
+<p>Work through the middle line. At 95% per step, a 20-step task succeeds 0.95²⁰ ≈ 0.36 of the time, about 36%. At 99% per step, the same task succeeds 0.99²⁰ ≈ 0.82, about 82%. A step that sounds good is not good enough once you chain twenty of them. Three consequences follow.</p>
 <ul>
-<li><strong>Small per-step gains are enormous end-to-end.</strong> Going from 95% to 99% per step takes
-  a 20-step task from 36% to 82%. This is why unglamorous work — <a href="tools-and-function-calling.html">better tool
-  errors</a>, <a href="context-and-memory.html">cleaner context</a>,
-  tighter prompts — routinely beats model upgrades.</li>
-<li><strong>Shortening the chain is a reliability strategy.</strong> One right-altitude tool call
-  replacing four low-level ones removes three failure opportunities. So does narrowing
-  scope: an agent that does less, more reliably, is usually the better product
-  (<a href="agentic-ai-as-a-product.html">lesson 8</a>).</li>
-<li><strong>Checkpoints reset the math.</strong> A mid-task verification that catches and fixes errors
-  effectively restarts the compounding clock. Recovery, not perfection, is the design
-  goal. The best agents aren't the ones that never err — they're the ones that notice.</li>
+<li><strong>Small gains per step are huge end to end.</strong> Moving from 95% to 99% per step more than doubles success on a 20-step task. That's why unglamorous work, such as <a href="tools-and-function-calling.html">better tool errors</a>, <a href="context-and-memory.html">cleaner context</a> and tighter prompts, often beats a model upgrade.</li>
+<li><strong>A shorter chain is a reliability strategy.</strong> One well-designed tool call that replaces four small ones removes three chances to fail. Narrowing scope does the same, and an agent that does less, more reliably, is often the better product (<a href="agentic-ai-as-a-product.html">Agentic AI as a product</a>).</li>
+<li><strong>Checkpoints reset the maths.</strong> A check in the middle that catches and fixes an error starts the count again. The goal is recovery, not perfection, and good agents notice their own mistakes.</li>
 </ul>
-<p>Design recovery in tiers. <strong>Retry</strong> handles transient failures, with backoff and a cap —
-the same action repeated identically five times is a loop, not persistence. <strong>Revise</strong>
-feeds the error back and lets the model change approach; this is where <a href="tools-and-function-calling.html">teaching
-errors</a> pay off. <strong>Restart</strong> rolls back to a
-checkpoint, because that beats forty steps of drift. <strong>Escalate</strong> hands off to a human
-with context — a <em>feature</em>, not a failure. An agent that says "I'm stuck, here's where"
-keeps trust that a confident wrong answer destroys.</p>
-<h2 id="evals-grade-the-journey-not-just-the-destination">Evals: grade the journey, not just the destination</h2>
-<p>Everything from <a href="../technical-product-management/tpm-for-ai-products.html">eval-driven development</a>
-applies. Agents add a layer, because two runs can reach the same answer — one cleanly,
-one via eleven wasted tool calls and a lucky guess. Grade both:</p>
+<p>Benchmarks that report "how long a task agents can do" need the same care. The research group METR measures a <strong>time horizon</strong>. It's the length of task, timed by how long human experts take, at which a model is predicted to succeed half the time. It also reports an 80% horizon. Half the time is not a service level. METR's page warns that measurements above 16 hours are unreliable with its current task suite. It also notes that the page is no longer actively updated, and was last updated on 8 September 2026. Before you promise customers a task length, ask for the success rate at that length on your own work.</p>
+<p>Design recovery in tiers. <strong>Retry</strong> handles brief glitches, with a pause and a cap, because the same action repeated five times is a loop, not persistence. <strong>Revise</strong> passes the error back and lets the model change approach, which is where <a href="tools-and-function-calling.html">errors that teach</a> pay off. <strong>Restart</strong> rolls back to a checkpoint, which beats forty steps of drift. <strong>Escalate</strong> hands off to a person with the context attached. An agent that says "I'm stuck, here's where" keeps the trust that a confident wrong answer destroys.</p>
+<h2 id="evals-grade-the-journey-and-the-destination">Evals: grade the journey and the destination</h2>
+<p>Everything in <a href="../technical-product-management/tpm-for-ai-products.html">eval-driven development</a> applies, with one extra layer. Two runs can reach the same answer, one cleanly and one through eleven wasted tool calls and a lucky guess. So you grade both.</p>
 <ul>
-<li><strong>Outcome evals</strong> — did the task succeed? Prefer <em>verifiable</em> endpoints: the test
-  passes, the record updated correctly, the extracted data matches ground truth. For
-  fuzzy outcomes, use rubric grading by an LLM judge with human spot-audits.</li>
-<li><strong>Trajectory evals</strong> — was the <em>path</em> sane? Check for the right tools called, no
-  forbidden actions, no flailing (retry storms, circular reasoning), efficient step
-  count, and correct escalation when stuck. Trajectory regressions are your early
-  warning — paths often rot before outcomes do.</li>
-<li><strong>The suite</strong> — dozens to hundreds of realistic tasks, run on every change (prompt,
-  toolbox, model version), with production failures folded back in monthly. One eval
-  dimension people forget: <strong>cost and steps per task</strong>. A change that keeps quality but
-  doubles tokens is a regression.</li>
+<li><strong>Outcome evals</strong> ask whether the task succeeded. Prefer endpoints you can check: the test passes, the record updated correctly, the extracted data matches the source. For fuzzy outcomes, use a rubric scored by a model acting as judge, with people spot-checking it.</li>
+<li><strong>Trajectory evals</strong> ask whether the path was sane: the right tools, no forbidden actions, no thrashing, a reasonable step count and a timely escalation when stuck. In this lesson's judgment, trajectory scores can give you early warning, because a path may get worse before outcomes do.</li>
+<li><strong>The suite</strong> is a set of realistic tasks (in this lesson's judgment, enough to cover your main cases and known failures), run on every change to the prompt, the tools or the model, with production failures added back over time. Include <strong>cost and steps per task</strong>, because a change that keeps quality but doubles tokens is a regression.</li>
 </ul>
-<p>Two agent-specific measurement traps deserve attention. <strong>Non-determinism</strong>: run each
-eval task several times and report pass rates with spread, since a single green run
-proves little. Report consistency, not just best-case success. The τ-bench benchmark
-separates <em>pass@k</em> (at least one of k tries succeeds) from <em>pass^k</em> (all k tries
-succeed). Customer-facing agents need the second number. In the τ-bench paper, a
-top function-calling agent of its day passed under 50% of tasks and fell below 25% on
-pass^8 in retail. <strong>Environment drift</strong>: agent evals need stable sandboxed environments
-(seeded data, frozen APIs). An eval that flakes because the test environment changed
-teaches teams to ignore evals.</p>
-<p>There's also a multi-turn debugging discipline, since agent failures rarely live where
-they surface: annotate the <strong>first upstream failing step</strong>, not the visibly wrong final
-answer. Twenty downstream turns of confusion usually trace to one bad retrieval or tool
-result. In multi-agent systems, log traces <em>per agent</em> but stitch them into one session
-view, or every incident becomes four transcripts and no story. For sessions with human
-handoffs, evaluate the agent's work <em>up to the handoff</em> — and whether it escalated at
-the right moment — rather than blaming it for what happened after. Above all, before
-building elaborate multi-step evaluators, try <strong>simplifying the workflow</strong>. A step
-that's hard to evaluate is often a step that shouldn't exist.</p>
-<h2 id="observability-every-run-replayable">Observability: every run replayable</h2>
-<p>The non-negotiable is <strong>full traces</strong>: every model call, every tool call and result,
-every decision point, linked per run. Traces are how you debug ("why did it delete
-that?"), how you build eval sets (yesterday's weird trace is tomorrow's test case), and
-how you audit (<a href="safety-security-and-governance.html">governance</a>). On top of traces, the
-dashboard that matters tracks: completion rate by task tier, intervention/escalation
-rate, steps and cost per task, tool-error rates by tool, and — the sleeper metric —
-<strong>user overrides</strong>. That's how often humans redo the agent's work. It's the truest
-quality signal you have, and it arrives before churn does.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Agents also add two traps for measurement. The first is randomness: run each eval task several times and report the spread, because one green run proves little. The τ-bench benchmark (Yao et al., 2024) separates <em>pass@k</em>, where at least one of <em>k</em> tries succeeds, from <em>pass^k</em>, where all <em>k</em> succeed. A customer-facing agent needs the second number. In that paper, even leading function-calling agents succeeded on fewer than half the tasks, and on the retail tasks pass^8 fell below 25%. The second trap is a moving test environment. Agent evals need stable sandboxes with seeded data and frozen services, because an eval that fails for environmental reasons teaches the team to ignore red.</p>
+<p>When a run fails, mark the <strong>first step that went wrong</strong>, not the visibly wrong final answer. Twenty turns of confusion usually trace back to one bad retrieval or tool result. Before you build an elaborate evaluator for a step, ask whether the step should exist at all. A step that's hard to evaluate is often one you can simplify away. The full method, from error analysis to judges, is in <a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a>.</p>
+<h2 id="every-run-replayable">Every run replayable</h2>
+<p>The non-negotiable is a full <strong>trace</strong>: every model call, every tool call and result, every decision point, linked per run. Traces are how you debug ("why did it delete that?"), how you build eval sets (yesterday's odd trace is tomorrow's test case) and how you audit (<a href="safety-security-and-governance.html">Safety, security &amp; governance</a>). On top of traces, track completion rate by task tier, escalation rate, steps and cost per task, and tool-error rate by tool. Then add the one teams forget: <strong>user overrides</strong>, how often people redo the agent's work. It's an honest quality signal, and in this lesson's judgment it may move before churn does.</p>
+<h2 id="the-loop-after-launch">The loop after launch</h2>
+<p>Launch is not the end of reliability work, because the ground keeps moving. Tyler Folkman draws the line between a one-off procedure and a system that improves.</p>
+<blockquote>
+<p>"A skill goes to a loop when you feed back the learning so that it continues to improve."
+— Tyler Folkman, <a href="https://www.youtube.com/watch?v=XsnSvFo4MHQ"><em>How to Build Effective Product Loops in Claude Code, with Chief AI and Product Officer at JobNimbus, Tyler Folkman</em></a>, The Growth Podcast, around 12:59</p>
+</blockquote>
+<p>He also warns that a model upgrade can hurt as well as help.</p>
+<blockquote>
+<p>"Different models perform differently and you might go to a better model [...] and find that your skill gets worse."
+— Tyler Folkman, <a href="https://www.youtube.com/watch?v=XsnSvFo4MHQ"><em>How to Build Effective Product Loops in Claude Code, with Chief AI and Product Officer at JobNimbus, Tyler Folkman</em></a>, The Growth Podcast, around 09:39</p>
+</blockquote>
+<p>His explanation is that instructions written to force one model's behaviour may not suit the next one. That's his view from practice, and it lines up with the eval habit this lesson recommends. Treat every model change as a release: re-run the full suite, compare cost and steps as well as success, and read a sample of new traces before you switch. Feed each production failure back into the suite, so the next change is tested against it. <a href="../ai-agents/running-an-agent-in-production.html">Running an agent in production</a> covers the operating routine.</p>
+<h2 id="worked-example-setting-an-honest-target">Worked example: setting an honest target</h2>
+<p><em>An invented agent. The per-step rate, step counts and run success rate are assumed.</em></p>
+<p>Say your team measures a document-processing agent at 97% success per step, and a typical task takes 20 steps.</p>
+<ol>
+<li><strong>End to end at 20 steps:</strong> 0.97²⁰ ≈ 0.54. About 54% of tasks finish cleanly.</li>
+<li><strong>Shorten the chain to 12 steps</strong> with two task-level tools: 0.97¹² ≈ 0.69. About 69% now finish, with no change to the model.</li>
+<li><strong>Now look at consistency.</strong> Say the improved agent completes a given task 80% of the time. The chance that four separate tries <em>all</em> succeed is pass^4 = 0.8⁴ ≈ 0.41. The chance that <em>at least one</em> of four succeeds is pass@4 = 1 − 0.2⁴ = 1 − 0.0016 ≈ 99.8%.</li>
+</ol>
+<p>Those last two numbers describe the same agent, and they tell very different stories. If a person can pick the best of four drafts, the agent looks nearly perfect. If every customer request has to work the first time, only about 41% of customers who make four requests will see all four work. Choose the number that matches how your product is used, and put it in the spec.</p>
+<h2 id="under-the-hood-the-formulas">Under the hood: the formulas</h2>
+<pre><code class="language-text">End-to-end success over n independent steps:   P(task) = p ^ n
+pass@k  (at least one of k tries succeeds):     1 - (1 - s) ^ k
+pass^k  (all k tries succeed):                  s ^ k
+  where p = per-step success rate, s = per-run success rate
+</code></pre>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Demo-grade confidence</strong> — extrapolating from five hand-picked 3-step tasks to
-  production 30-step tasks. The compounding law collects either way.</li>
-<li><strong>Outcome-only evals</strong> — the answer's right, the path is degenerating, and nobody
-  notices until the paths stop reaching answers.</li>
-<li><strong>Retry theater</strong> — identical retries hammering a failing step, burning budget to
-  fail slower.</li>
-<li><strong>The unknowable agent</strong> — no traces. Every incident is archaeology, every fix is a
-  guess, and every "it's better now" is a vibe.</li>
-<li><strong>Flaky eval environments</strong> — tests that fail for environment reasons, until everyone
-  stops believing red means anything.</li>
+<li><strong>Demo-grade confidence:</strong> five hand-picked three-step tasks are taken as proof for thirty-step production work. The compounding law collects either way.</li>
+<li><strong>Outcome-only evals:</strong> the answer is right, the path is decaying, and nobody notices until the paths stop reaching answers.</li>
+<li><strong>Retry theatre:</strong> identical retries hammer a failing step, spending budget to fail more slowly.</li>
+<li><strong>The unknowable agent:</strong> no traces, so every incident is archaeology and every fix is a guess.</li>
+<li><strong>Silent model swaps:</strong> the model changes under the product with no eval run, and quality shifts with no one watching.</li>
+<li><strong>Flaky eval environments:</strong> tests fail for environmental reasons until nobody believes red means anything.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">What's our measured per-step success rate and typical chain length — and what
-      does the compounding math predict end-to-end?</li>
-<li class="task todo">Where are the checkpoints that catch errors mid-task, and what's the recovery
-      ladder (retry → revise → restart → escalate)?</li>
-<li class="task todo">Do evals grade trajectories and cost, or only final answers — and how many runs
-      per task back each number?</li>
-<li class="task todo">Can I pull the full trace of any production run from last week?</li>
-<li class="task todo">What's our intervention rate trending, and who reviews the override signal?</li>
+<li class="task todo">Ask for the measured per-step success rate and the typical number of steps, and work out the end-to-end number yourself.</li>
+<li class="task todo">Find the checkpoints that catch errors mid-task, and the recovery ladder: retry, revise, restart, escalate.</li>
+<li class="task todo">Check that evals grade paths and cost, not only answers, and that each number rests on several runs.</li>
+<li class="task todo">Pick one production run from last week and ask to see its full trace.</li>
+<li class="task todo">Write the rule for model changes: which suite runs, who reads the results, and what blocks a switch.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
+<li><a href="../evaluation-and-observability/building-the-eval-stack-in-the-right-order.html">Building the eval stack in the right order</a></li>
+<li><a href="../ai-agents/running-an-agent-in-production.html">Running an agent in production</a></li>
+<li><a href="../ai-agents/planning-reasoning-and-reliability-across-a-run.html">Planning, reasoning and reliability across a run</a></li>
 <li><a href="planning-and-reasoning.html">Planning &amp; reasoning</a></li>
-<li><a href="safety-security-and-governance.html">Safety, security &amp; governance</a></li>
 <li><a href="agentic-ai-as-a-product.html">Agentic AI as a product</a></li>
-<li><a href="../ai/04-evals-observability.html#evals">Evals &amp; observability</a> — the general eval stack under the agent-specific layer</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>METR, <a href="https://metr.org/time-horizons/"><em>Task-Completion Time Horizons of Frontier AI Models</em></a>. Defines the 50% and 80% time horizons. Measurements above 16 hours are unreliable with the current task suite. The page says it is no longer actively updated and was last updated on 8 September 2026. As of 2026-12-12.</li>
+<li>Shunyu Yao, Noah Shinn, Pedram Razavi and Karthik Narasimhan, <a href="https://arxiv.org/abs/2406.12045"><em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em></a>, arXiv 2406.12045, June 2024. Leading function-calling agents succeeded on under 50% of tasks, and pass^8 was under 25% in retail. As of 2026-12-12.</li>
+<li>Tyler Folkman's views, <a href="https://www.youtube.com/watch?v=XsnSvFo4MHQ"><em>How to Build Effective Product Loops in Claude Code</em></a>, The Growth Podcast, around 09:39 and 12:59.</li>
+<li>The compounding figures are computed here: 0.95²⁰ ≈ 0.36 and 0.99²⁰ ≈ 0.82. The worked example is invented, and its rates and step counts are assumptions.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="multi-agent-and-protocols.html"><span class="lbl">← Previous</span><span class="ttl">Multi-agent systems &amp; protocols</span></a><a class="navcard next" href="safety-security-and-governance.html"><span class="lbl">→ Next</span><span class="ttl">Safety, security &amp; governance</span></a></div><footer class="foot"><strong>Core insight:</strong> Teams win with agents by matching autonomy to stakes, making the work verifiable, and earning trust one tier at a time.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-compounding-law">The compounding law</a><a class="h2" href="#evals-grade-the-journey-not-just-the-destination">Evals: grade the journey, not just the destination</a><a class="h2" href="#observability-every-run-replayable">Observability: every run replayable</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-compounding-law">The compounding law</a><a class="h2" href="#evals-grade-the-journey-and-the-destination">Evals: grade the journey and the destination</a><a class="h2" href="#every-run-replayable">Every run replayable</a><a class="h2" href="#the-loop-after-launch">The loop after launch</a><a class="h2" href="#worked-example-setting-an-honest-target">Worked example: setting an honest target</a><a class="h2" href="#under-the-hood-the-formulas">Under the hood: the formulas</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

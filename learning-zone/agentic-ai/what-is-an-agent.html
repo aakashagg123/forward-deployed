@@ -59,35 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 01</span>
     <h1>What is an agent?</h1>
   </div>
-  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-agent-run.html">One agent run, step by step →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><h2 id="tldr">TL;DR</h2>
-<p>An agent is a language model given <strong>tools</strong>, a <strong>goal</strong>, and <strong>permission to loop</strong>. It
-gathers context, decides an action, executes it, observes the result, and repeats until
-it meets the goal or gives up. That loop is the essence — not any particular framework,
-protocol, or "layer." Everything else in agentic AI attaches to the loop: memory feeds
-it, planning steers it, evals grade it, sandboxes contain it. The key product variable is
-<strong>autonomy</strong>: a spectrum from a fixed workflow that calls a model at predefined steps, to
-an agent that decides its own steps. More autonomy buys flexibility on open-ended
-problems. It also costs you predictability, latency, money, and debuggability. That's why
-the first agent design decision is always <em>how little autonomy can we get away with?</em></p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — "Agent" is the most abused word in the industry. People apply it
-to everything from a cron job with an LLM call to a fully autonomous coding system. If
-you can't place a proposal on the autonomy spectrum, you can't estimate its cost, risk,
-or failure modes. And you can't compare two "agents" that differ by an order of
-magnitude in both.</p>
-<p><strong>What it changes in your decisions</strong> — For every "let's build an agent" proposal, ask
-first whether a fixed workflow with LLM steps would do the job. A workflow is cheaper,
-faster, more predictable, and easier to debug. Reserve full agency for problems where
-you genuinely can't enumerate the steps in advance.</p>
-<p><strong>Ask yourself</strong> — <em>"Could I draw this task as a flowchart? If yes, why am I paying
-for an agent to rediscover the flowchart on every request?"</em></p>
-<p><strong>Risk if ignored</strong> — You ship an expensive, unpredictable loop where a five-step
-pipeline would have done the job. Or you demo a scripted workflow as an "agent" and set
-expectations autonomy can't meet.</p>
-</blockquote>
+  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-agent-run.html">One agent run, step by step →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>An engineer walks into your roadmap review and says the team wants to "build an agent" for expense reports. It sounds modern, and the demo looks good. Before you nod, try to answer one question: could someone draw this task as a flowchart on a whiteboard? If they could, you may be about to pay a model to rediscover that flowchart on every single request.</p>
+<p>The word "agent" now covers everything from a scheduled job with one model call to a coding system that works alone for an hour. Those two can differ a great deal in cost, risk and the ways they fail. This lesson gives you a way to place any proposal on that range, so you can price it and question it before anyone builds it.</p>
 <h2 id="the-loop">The loop</h2>
-<p>Strip away every framework and an agent is this:</p>
+<p>Strip away every framework and an agent is a language model with tools, a goal and permission to loop. It gathers context, picks an action, runs it, looks at the result and goes round again. It stops when it meets the goal, runs out of budget or gets stuck.</p>
 <style>
 .dgm-lp{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -138,147 +116,144 @@ expectations autonomy can't meet.</p>
   </div>
 </div>
 
-<p>On each pass through the loop, the model sees everything so far: the goal, its previous
-actions, and their results. Then it picks the next move. Three properties follow directly
-from this shape, and they explain most of agent behavior:</p>
+<p>On each pass the model sees everything so far: the goal, what it already did and what came back. Three things follow from that shape, and they explain most of what agents do in production.</p>
 <ul>
-<li><strong>Agents are stateful by accumulation.</strong> The context grows every turn. The agent's
-  "understanding" of the task is literally the transcript. This is why long tasks
-  degrade (<a href="context-and-memory.html">context &amp; memory</a>), and why a bad early observation
-  can poison everything after it.</li>
-<li><strong>Agents are only as good as their feedback.</strong> The loop self-corrects <em>only</em> when the
-  environment pushes back — a failing test, an error message, a search with no results.
-  Give an agent actions whose results it can't observe and verify, and it will confidently
-  compound its own mistakes (<a href="reliability-and-evals.html">reliability</a>).</li>
-<li><strong>Agents need budgets and exits.</strong> Left alone, a loop can run forever, burn money, or
-  wander off-task. Real agents carry step limits, cost caps, time-outs, and an explicit
-  "stuck → ask a human" path. The exits are product decisions, not plumbing.</li>
+<li><strong>The agent's memory is the transcript.</strong> The context grows every turn, so a bad early result can poison every step after it. Long tasks also get slower and dearer, which <a href="context-and-memory.html">Context &amp; memory</a> covers.</li>
+<li><strong>The agent is only as good as its feedback.</strong> The loop corrects itself only when the world pushes back, with a failing test, an error message or an empty search. If the agent can't see whether an action worked, it will carry on with its mistake (<a href="reliability-and-evals.html">Reliability &amp; evals</a>).</li>
+<li><strong>The agent needs budgets and exits.</strong> Left alone, a loop can run for a long time, spend money or drift off task. Step limits, cost caps, time-outs and a clear "ask a human" path are product decisions, not plumbing.</li>
 </ul>
-<h2 id="the-canonical-anatomy-model-tools-orchestration">The canonical anatomy: model, tools, orchestration</h2>
-<p>Google's 2024 <em>Agents</em> whitepaper is the closest thing the industry has to a shared
-reference. It names the three components inside every serious implementation of the loop.
-The vocabulary is worth adopting, because your engineering team already uses it:</p>
-<ul>
-<li><strong>The model</strong> — the language model (one or several, general-purpose or fine-tuned)
-  acts as the centralized decision-maker. It's the "decide" box of the loop, running a
-  reasoning framework like ReAct or chain-of-thought
-  (<a href="planning-and-reasoning.html">planning &amp; reasoning</a>).</li>
-<li><strong>The tools</strong> — the bridge between the model's internal capabilities and the outside
-  world (<a href="tools-and-function-calling.html">tools &amp; function calling</a>). Without them the
-  model can only describe actions — it can never take them.</li>
-<li><strong>The orchestration layer</strong> — the cyclical process that governs how the agent takes in
-  information, reasons, and uses that reasoning to pick its next action, until it reaches
-  the goal or a stopping point. That's the loop above, plus your budgets and exits.</li>
-</ul>
-<p>The same paper draws a useful model-vs-agent contrast. A model's knowledge ends at its
-training data; an agent extends it live through tools. A model does one inference per
-query with no session state; an agent manages multi-turn history in the orchestration
-layer. A model has no native tool use or logic layer; an agent has both built in. If a
-proposal calls something an "agent" but has no tools, no session management, and no
-loop, it's a model call wearing a costume.</p>
-<h2 id="the-autonomy-spectrum">The autonomy spectrum</h2>
-<p>"Agent or not" is the wrong question. <em>How much agency</em> is the right one:</p>
+<p>Inside that loop you'll hear engineers name three parts. The <strong>model</strong> makes each decision. The <strong>tools</strong> let it act on the world, and without them it can only describe actions (<a href="tools-and-function-calling.html">Tools &amp; function calling</a>). The <strong>orchestration layer</strong> is the code that runs the loop, holds the history and enforces your budgets. If a pitch calls something an agent but it has no tools, no loop and no history, it's a single model call with a new name.</p>
+<h2 id="how-much-agency-not-whether">How much agency, not whether</h2>
+<p>"Agent or not" is the wrong question to ask. The useful question is how much of the path the model gets to choose, because cost, speed and risk all follow from that.</p>
 <table>
 <thead>
 <tr>
 <th>Level</th>
 <th>What decides the steps</th>
 <th>Example</th>
-<th>Failure style</th>
+<th>How it fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LLM call</td>
-<td>Nothing — one shot</td>
-<td>Summarize this ticket</td>
+<td>One model call</td>
+<td>Nothing, one shot</td>
+<td>Summarise this ticket</td>
 <td>Wrong output</td>
 </tr>
 <tr>
 <td>Workflow</td>
-<td>Your code; LLM fills slots</td>
-<td>Extract → classify → route pipeline</td>
-<td>Predictable, per-step</td>
+<td>Your code; the model fills slots</td>
+<td>Extract, classify, route</td>
+<td>Predictably, one step at a time</td>
 </tr>
 <tr>
 <td>Router</td>
-<td>LLM picks a branch, code runs it</td>
+<td>The model picks a branch, code runs it</td>
 <td>Support triage choosing a playbook</td>
 <td>Wrong branch</td>
 </tr>
 <tr>
 <td>Tool-using agent</td>
-<td>LLM picks actions from a toolbox, loops</td>
-<td>Research assistant with search + docs</td>
-<td>Wanders, over-calls tools</td>
+<td>The model picks actions from a toolbox and loops</td>
+<td>Research helper with search and docs</td>
+<td>Wanders, calls too many tools</td>
 </tr>
 <tr>
 <td>Autonomous agent</td>
-<td>LLM plans, acts, self-corrects over long horizons</td>
-<td>Coding agent fixing a bug end-to-end</td>
-<td>Expensive, novel failures</td>
+<td>The model plans, acts and corrects itself over a long run</td>
+<td>Coding agent fixing a bug end to end</td>
+<td>Costly, and in new ways each time</td>
 </tr>
 </tbody>
 </table>
-<p>Two heuristics carry most of the decision. <strong>Enumerable steps → workflow.</strong> If an expert
-can write down the procedure, encode the procedure. Use the model inside the steps only
-where judgment or language handling is needed. Workflows are cheaper, faster, testable,
-and their failures stay local. <strong>Open-ended path → agent.</strong> Sometimes the steps genuinely
-depend on what you discover along the way — debugging, research, negotiation. A fixed
-pipeline then either explodes into unmanageable branches or fails on the first surprise.
-That's what the loop is for.</p>
-<p>Anthropic's "Building effective agents" names five workflow patterns that sit below full
-agency: prompt chaining, routing, parallelization, orchestrator-workers, and
-evaluator-optimizer. It defines a workflow as LLMs and tools run through predefined code
-paths, and an agent as an LLM that directs its own process. Try these patterns before you
-reach for a free-roaming loop.</p>
-<p>A third heuristic comes from hard experience: <strong>match autonomy to stakes and
-reversibility</strong>. An agent drafting replies a human sends can be boldly autonomous. An
-agent with delete access to production data had better not be
-(<a href="safety-security-and-governance.html">safety &amp; security</a>).</p>
-<h2 id="a-loop-not-a-layer-cake">A loop, not a layer cake</h2>
-<p>You'll meet diagrams that present agentic AI as a tidy tower: infrastructure at the
-bottom, then protocols, tools, cognition, memory, applications, and governance stacked on
-top. They're useful as <em>inventories</em> — most of the named pieces exist. But they're
-misleading as <em>architecture</em>. The pieces aren't layers with dependencies. The model
-itself is usually missing from the picture. "Cognition" is mostly the model plus
-prompting patterns, not an installable component. And governance and observability are
-cross-cutting disciplines, not a penthouse floor. When you see such a stack, mentally
-rearrange it into the knowledge graph from the <a href="index.html">module overview</a>: a loop at
-the center, capabilities feeding it, disciplines bounding it. That picture predicts
-behavior. The tower doesn't.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Anthropic's guide <em>Building effective agents</em> draws the same line. It calls a <strong>workflow</strong> a system where models and tools run "through predefined code paths", and an <strong>agent</strong> a system where the model directs its own process and tool use. It names five workflow patterns that sit below full agency: prompt chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer. It also warns that agents "often trade latency and cost for better task performance", and it recommends the simplest solution that works.</p>
+<p>Two rules of thumb carry most decisions, and they're this lesson's judgment rather than a standard. If an expert can write the steps down, encode the steps as a workflow and use the model only inside the steps that need language or judgment. If the steps depend on what you find along the way, as in debugging or research, a fixed pipeline either grows endless branches or breaks on the first surprise, and that's what the loop is for. A third rule sits on top: match autonomy to stakes. An agent that drafts replies a person sends can be bold. An agent with delete access to production data should not be (<a href="safety-security-and-governance.html">Safety, security &amp; governance</a>).</p>
+<h2 id="from-the-show-autonomy-is-a-cost-not-a-badge">From the show: autonomy is a cost, not a badge</h2>
+<p>On The Growth Podcast, Pawel Huryn recalls building the same agent in three versions: mostly code with one model call, then a hybrid, then fully autonomous. His conclusion for production work is blunt.</p>
+<blockquote>
+<p>"in production everything that doesn't have to be autonomous shouldn't be autonomous"
+— Pawel Huryn, <a href="https://www.youtube.com/watch?v=bITUsUsrxjM"><em>PM's Guide to Claude - When to use Chat vs Cowork vs Code, with Pawel Huryn</em></a>, The Growth Podcast, around 01:27:07</p>
+</blockquote>
+<p>James McAulay makes a related point on another episode. The host describes a daily automation that reviews his posts and suggests the next experiment. McAulay says you could call that a proactive agent, or even autonomous if you use the word liberally, and then adds a caveat.</p>
+<blockquote>
+<p>"But as we both know, it's probably a skill that runs on a schedule."
+— James McAulay, <a href="https://www.youtube.com/watch?v=FTbkpiKWLKw"><em>Claude Code for Growth: Complete Masterclass with James McAulay</em></a>, The Growth Podcast, around 35:00</p>
+</blockquote>
+<p>Neither guest is against agents. Both are saying that the honest name for a thing sets the right expectations, and that a schedule plus a fixed procedure is often all the job needs.</p>
+<h2 id="where-you-build-it-the-vendors-disagree">Where you build it: the vendors disagree</h2>
+<p>The same argument shows up between tool vendors, and each side sells the answer it believes in. Flo Crivello, whom his episode title introduces as CEO and founder of Lindy AI, a company that sells agents, puts his position simply.</p>
+<blockquote>
+<p>"We don't build workflows. We build AI agents."
+— Flo Crivello, <a href="https://www.youtube.com/watch?v=fbeNnNh1LGY"><em>He built the top AI agent startup | Flo Crivello, Former PM, now CEO &amp; Founder, Lindy AI</em></a>, The Growth Podcast, around 20:13</p>
+</blockquote>
+<p>Jan Oberhauser, the CEO of the workflow company n8n, argues the other way in <a href="https://www.youtube.com/watch?v=PkoX6R5sn8Y"><em>n8n CEO: Why we aren't dead...</em></a>, around 22:20. In his view an agent alone gives you no guarantee that what worked yesterday will work tomorrow, so business-critical work should mix the model with fixed logic and human review steps. That is described here, not quoted. Both men run companies whose products match their views, so read them as positions, not findings. This lesson ranks no product. <a href="../agentic-workflows/choosing-a-workflow-pattern.html">Choosing a workflow pattern</a> goes deeper on where to build.</p>
+<h2 id="worked-example-an-expense-checker-two-ways">Worked example: an expense checker, two ways</h2>
+<p><em>An invented example. The step counts, token counts, price and volume are all assumed.</em></p>
+<p>Say your finance team wants software to check expense reports against policy. Picture two designs.</p>
+<p>The <strong>workflow</strong> makes three model calls in a fixed order: read the receipt, compare it to the policy, write a short verdict. Assume each call uses about 2,000 tokens, so one report costs 3 × 2,000 = 6,000 tokens.</p>
+<p>The <strong>agent</strong> gets the same goal and a toolbox, and decides its own steps. It might look up the policy, check the card feed, search past reports and ask a follow-up. Assume a typical run takes 12 steps and averages 8,000 tokens a step, because the context grows as it goes. One report costs 12 × 8,000 = 96,000 tokens.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tokens per report</th>
+<th>Reports a month</th>
+<th>Tokens a month</th>
+<th>Cost at $3 per million tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workflow</td>
+<td>6,000</td>
+<td>20,000</td>
+<td>120 million</td>
+<td>$360</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>96,000</td>
+<td>20,000</td>
+<td>1.92 billion</td>
+<td>$5,760</td>
+</tr>
+</tbody>
+</table>
+<p>The agent costs 16 times as much for this job. It might still be worth it if reports are messy enough that the workflow fails often and a person has to step in. That's the real comparison, and it's covered in <a href="agentic-ai-as-a-product.html">Agentic AI as a product</a>. If the workflow handles most reports, you could send only the odd ones to an agent and keep most of the bill at the workflow's price.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Agent-washing</strong> — calling a scripted workflow an agent, or calling an agent a
-  workflow. This misprices the work, mis-sets expectations, and hides where failures
-  will come from.</li>
-<li><strong>Maximum autonomy by default</strong> — reaching for a free-roaming agent because it demos
-  impressively, when the task is really a five-step flowchart.</li>
-<li><strong>No exits</strong> — loops without step budgets, cost caps, or an escalation path. The
-  failure surfaces on the invoice, or in the incident channel.</li>
-<li><strong>Unobservable actions</strong> — giving the agent tools whose outcomes it can't check, then
-  wondering why it never self-corrects.</li>
-<li><strong>Demo-horizon thinking</strong> — judging an agent on a three-step task when production
-  tasks take thirty. <a href="reliability-and-evals.html">Compounding error</a> does the rest.</li>
+<li><strong>Agent-washing:</strong> a scripted workflow is sold as an agent, or an agent is sold as a workflow. Either way the price and the failure modes are wrong from day one.</li>
+<li><strong>Maximum autonomy by default:</strong> the team reaches for a free-roaming agent because it demos well, when the task is a five-step flowchart.</li>
+<li><strong>No exits:</strong> the loop has no step budget, cost cap or escalation path, and you find out on the invoice or in the incident channel.</li>
+<li><strong>Actions it can't check:</strong> the agent gets tools whose results it can't see, and then never corrects itself.</li>
+<li><strong>Demo-length thinking:</strong> the team judges the agent on a three-step task, when real tasks take thirty. <a href="reliability-and-evals.html">Compounding error</a> does the rest.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">For my current "agent" proposal: where exactly does it sit on the autonomy
-      spectrum, and could one level less do the job?</li>
-<li class="task todo">Can I draw the loop for it — including what the agent <em>observes</em> after each
-      action to know whether the action worked?</li>
-<li class="task todo">What are the budgets (steps, cost, time) and what happens when they're hit?</li>
-<li class="task todo">Which actions are irreversible, and does autonomy drop where stakes rise?</li>
-<li class="task todo">If I removed the word "agent" from the pitch, would the design still make sense?</li>
+<li class="task todo">Place your current "agent" proposal in the table above, and ask whether one level less would do the job.</li>
+<li class="task todo">Ask the team to draw the loop, including what the agent sees after each action to know whether it worked.</li>
+<li class="task todo">Write down the budgets for steps, cost and time, and what happens when each is hit.</li>
+<li class="task todo">List the actions that can't be undone, and check that autonomy drops where the stakes rise.</li>
+<li class="task todo">Take the word "agent" out of the pitch and see if the design still makes sense.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
+<li><a href="../ai-agents/what-an-agent-is-and-how-much-autonomy-it-needs.html">What an agent is and how much autonomy it needs</a> covers the autonomy dial in more depth.</li>
+<li><a href="../ai-agents/when-not-to-build-an-agent.html">When not to build an agent</a></li>
+<li><a href="../agentic-workflows/choosing-a-workflow-pattern.html">Choosing a workflow pattern</a> covers the five patterns and where to build them.</li>
 <li><a href="tools-and-function-calling.html">Tools &amp; function calling</a></li>
-<li><a href="context-and-memory.html">Context &amp; memory</a></li>
 <li><a href="agentic-ai-as-a-product.html">Agentic AI as a product</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/building-effective-agents"><em>Building effective agents</em></a>, 19 December 2024. Source of the workflow and agent definitions, the five workflow patterns, the latency and cost tradeoff and the advice to start simple. As of 2026-12-12.</li>
+<li>Jan Oberhauser's view, <a href="https://www.youtube.com/watch?v=PkoX6R5sn8Y"><em>n8n CEO: Why we aren't dead, how to build great AI products, and what I look for in an AI PM</em></a>, The Growth Podcast, around 22:20. Described, not quoted.</li>
+<li>The worked example is invented. Its step counts, token counts, volume and the $3 per million tokens price are assumptions.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="index.html"><span class="lbl">← Previous</span><span class="ttl">Overview</span></a><a class="navcard next" href="tools-and-function-calling.html"><span class="lbl">→ Next</span><span class="ttl">Tools &amp; function calling</span></a></div><footer class="foot"><strong>Core insight:</strong> Teams win with agents by matching autonomy to stakes, making the work verifiable, and earning trust one tier at a time.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-loop">The loop</a><a class="h2" href="#the-canonical-anatomy-model-tools-orchestration">The canonical anatomy: model, tools, orchestration</a><a class="h2" href="#the-autonomy-spectrum">The autonomy spectrum</a><a class="h2" href="#a-loop-not-a-layer-cake">A loop, not a layer cake</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-loop">The loop</a><a class="h2" href="#how-much-agency-not-whether">How much agency, not whether</a><a class="h2" href="#from-the-show-autonomy-is-a-cost-not-a-badge">From the show: autonomy is a cost, not a badge</a><a class="h2" href="#where-you-build-it-the-vendors-disagree">Where you build it: the vendors disagree</a><a class="h2" href="#worked-example-an-expense-checker-two-ways">Worked example: an expense checker, two ways</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

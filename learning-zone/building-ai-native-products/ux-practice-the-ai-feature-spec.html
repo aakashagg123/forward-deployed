@@ -59,19 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 02</span>
     <h1>Practice: the AI feature spec</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>A classic spec lists screens and rules. An AI feature spec must say more, because the behaviour is not fixed. It needs the user's job, the scope, the input the model gets, what a good and a bad output look like, how uncertainty and errors appear, and how the feature will be measured. Without these, engineers and designers each fill the gaps with their own guesses.</p>
-<p>This lesson gives you a one-page <strong>AI feature spec</strong> and a small <strong>interaction-pattern library</strong> to reuse. It then walks through a teardown of the Relay draft-reply feature.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — The spec is where vague ambition becomes testable behaviour. A feature with no written definition of "good" cannot be evaluated, and it cannot be argued about fairly.</p>
-<p><strong>What it changes in your decisions</strong> — You write down examples of good and bad outputs before the build. You treat "what happens when the model is wrong" as a required section. You review the spec with design, engineering and support together.</p>
-<p><strong>Ask your team</strong> — <em>"Show me five real inputs and the exact output we would accept for each, and three outputs we would reject."</em></p>
-<p><strong>Risk if ignored</strong> — A launch where nobody can say whether the feature works, and a backlog of "the model feels off" bugs.</p>
-</blockquote>
-<h2 id="the-mental-model-a-spec-with-examples-at-its-centre">The mental model: a spec with examples at its centre</h2>
-<p>Specs for AI features work best when built around <strong>examples</strong>. A written rule such as "be polite and accurate" is open to many readings. Ten real inputs, each with an accepted and a rejected output, are not. The examples become the first test set.</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: medium</em></p>
+<!-- voice: human -->
+
+<p>It's the week before build starts, and the spec for your AI feature says the assistant should be "helpful, accurate and on-brand." Design reads that one way, engineering reads it another way, and support reads it a third way. Nobody is wrong, because the sentence can't be tested, so each person fills the gap with a guess. Three weeks later the feature "feels off" and nobody can say why. This practice lesson gives you a spec that closes those gaps before the build, built around examples rather than adjectives.</p>
+<h2 id="why-an-ai-spec-needs-more-than-screens">Why an AI spec needs more than screens</h2>
+<p>A classic spec lists screens and rules, and the software does what the rules say. An AI feature's behaviour isn't fixed, so the spec has to say more. It needs the user's job, the scope, the input the model gets, what a good and a bad output look like, how uncertainty and errors appear, and how the feature will be measured. Leave any of these out and the team will each invent their own version.</p>
+<p>The centre of the spec is a set of examples. A written rule such as "be polite and accurate" is open to many readings. Ten real inputs, each with an accepted output and a few with a rejected one, are much harder to misread. Those examples also become the first test set, so the time you spend on them pays twice. The picture below shows the flow, from job and scope through examples to the launch gate.</p>
 <style>
 .dgm-fs{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -104,7 +98,7 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-fs-sub">The accepted and rejected outputs become the first test set.</p>
   <div class="dgm-fs-grid">
     <div class="dgm-fs-c dgm-fs-info"><h5><span class="dgm-fs-n">1</span>Job and scope</h5><span class="dgm-fs-t">one sentence, plus what it will not do</span><p>The boundary.</p></div>
-    <div class="dgm-fs-c dgm-fs-discovery"><h5><span class="dgm-fs-n">2</span>Examples</h5><span class="dgm-fs-t">10 accepted, 3 rejected</span><p>Written before the build.</p></div>
+    <div class="dgm-fs-c dgm-fs-discovery"><h5><span class="dgm-fs-n">2</span>Examples</h5><span class="dgm-fs-t">at least 10 and 3 (this template's floor)</span><p>Written before the build.</p></div>
     <div class="dgm-fs-c dgm-fs-caution"><h5><span class="dgm-fs-n">3</span>Interaction pattern</h5><span class="dgm-fs-t">suggest · draft · preview · ask</span><p>How it appears, fails and undoes.</p></div>
     <div class="dgm-fs-c dgm-fs-warning"><h5><span class="dgm-fs-n">4</span>Success measures</h5><span class="dgm-fs-t">quality bar + product signals</span><p>Defined as numbers.</p></div>
     <div class="dgm-fs-c dgm-fs-success"><h5><span class="dgm-fs-n">5</span>Launch gate</h5><span class="dgm-fs-t">ship · widen · roll back</span><p>Decided in advance.</p></div>
@@ -112,21 +106,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-fs-foot">The examples become the first eval set.</p>
 </div>
 
-<h2 id="mechanics">Mechanics</h2>
-<h3 id="the-one-page-ai-feature-spec">The one-page AI feature spec</h3>
-<ol>
-<li><strong>Job and user.</strong> Who is doing what, in one sentence.</li>
-<li><strong>Scope.</strong> What the feature does, and what it does not do.</li>
-<li><strong>Inputs.</strong> What the model sees: the user's text, other context, tools. Where each piece comes from.</li>
-<li><strong>Examples.</strong> At least 10 real inputs, each with an accepted output, and at least 3 rejected outputs with the reason.</li>
-<li><strong>Interaction pattern.</strong> How the result appears: suggestion, draft, preview, action. How the user accepts, edits, rejects and undoes.</li>
-<li><strong>Uncertainty and failure.</strong> What the user sees when the model is unsure or wrong. What the system does when the model times out or refuses.</li>
-<li><strong>Quality bar.</strong> The pass rate on the examples that is good enough to ship, and what counts as a pass.</li>
-<li><strong>Product measures.</strong> What you will watch after launch: acceptance, edits, time saved, complaints.</li>
-<li><strong>Risks and limits.</strong> Cost per use, latency, privacy, safety, and what you will not log.</li>
-<li><strong>Launch gate.</strong> The conditions to ship, to widen and to roll back.</li>
-</ol>
-<h3 id="a-small-interaction-pattern-library">A small interaction-pattern library</h3>
+<h2 id="the-method-section-by-section">The method, section by section</h2>
+<p>Work through ten sections in order. Start with the job and the user, in one sentence that says who is doing what. Then the scope, which states what the feature does and, just as important, what it doesn't do. Then the inputs, which list what the model sees (the user's text, other context, tools) and where each piece comes from.</p>
+<p>The examples come next. This template asks for at least 10 real inputs, each with an accepted output, and at least 3 rejected outputs with the reason each one fails. Those floors are this lesson's rule of thumb rather than a research finding, and they're set low on purpose so a team actually writes them. Take inputs from logs, tickets or interviews, and include easy, typical and awkward cases. For each, write the output a careful expert would accept.</p>
+<p>The rejected outputs are where the spec earns its keep. Write the ones that worry you most: confident but wrong, correct but rude, correct but too long. Note the reason for each, because the reason turns into an eval criterion later, and <a href="from-pixels-to-evals.html">From pixels to evals</a> uses the same set.</p>
+<p>The remaining sections cover behaviour and measurement. The interaction pattern says how the result appears (a suggestion, a draft, a preview or an action) and how the user accepts, edits, rejects and undoes it. The uncertainty section says what the user sees when the model is unsure or wrong, and what happens on a timeout or a refusal. Then come the quality bar, written as a pass rate with a definition of pass, and the product measures you'll watch after launch. The risks and limits section covers cost per use, latency, privacy, safety and what you won't log. Last is the launch gate, which names the conditions to ship, to widen and to roll back.</p>
+<h2 id="a-small-pattern-library">A small pattern library</h2>
+<p>Many AI features use one of a handful of interaction patterns, and each has a typical way of going wrong. Pick the pattern on purpose, then design against its failure.</p>
 <table>
 <thead>
 <tr>
@@ -173,45 +159,24 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </tr>
 </tbody>
 </table>
-<h3 id="writing-good-examples">Writing good examples</h3>
-<p>Take real inputs from logs, tickets or interviews. Include easy, typical and awkward cases. For each, write the output a careful expert would accept. Add the rejected outputs that worry you most: confident but wrong, correct but rude, correct but too long. Note the reason, because the reason turns into an eval criterion. <a href="from-pixels-to-evals.html">Evals</a> uses the same set.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>Specific vs. flexible.</strong> A tight spec is testable. A loose one gives the model room, and it is hard to test.</li>
-<li><strong>More examples vs. time.</strong> Ten examples start the work. Fifty make it solid.</li>
-<li><strong>Quality bar vs. launch date.</strong> A high bar delays launch. A low one ships risk.</li>
-<li><strong>Spec as a contract vs. a living page.</strong> AI specs change as you learn. Version them.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>Rules with no examples.</strong> "Be helpful" cannot be tested.</li>
-<li><strong>Only happy-path examples.</strong> The spec ignores the cases that break.</li>
-<li><strong>No failure design.</strong> Nobody wrote what the user sees when the model is wrong.</li>
-<li><strong>Spec by committee.</strong> Everyone adds a requirement, and nothing is prioritized.</li>
-<li><strong>Frozen spec.</strong> The model, the data and the users change, and the page does not.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>Copy this template. It is the spec in plain text.</p>
-<pre><code class="language-text">AI FEATURE SPEC                                  version / date:
-1  Job and user:
-2  Scope — does:                               does NOT:
-3  Inputs (source of each):
-4  Examples (≥10)         input | accepted output | notes
-   Rejected outputs (≥3)  input | bad output | why rejected
-5  Pattern (suggest / draft / preview / explain / ask):
-   Accept: ___  Edit: ___  Reject: ___  Undo: ___
-6  When unsure: ___   When wrong: ___   On timeout or refusal: ___
-7  Quality bar (pass rate, definition of pass):
-8  Product measures after launch:
-9  Cost per use / latency target / privacy limits / not logged:
-10 Launch gate — ship if: ___  widen if: ___  roll back if: ___
-</code></pre>
-<h2 id="worked-example-the-relay-draft-reply-spec">Worked example: the Relay draft-reply spec</h2>
-<p><em>Relay is invented. The numbers and examples are made up for teaching.</em></p>
-<p><strong>Job and user.</strong> A support agent opens a ticket and needs a good first reply fast.</p>
-<p><strong>Scope.</strong> Relay drafts a reply from the customer's message and the order history. It does not decide refunds. It does not answer questions about policy that it cannot source.</p>
-<p><strong>Inputs.</strong> The customer's message, the last three messages in the thread, the order record, and the matching help-centre paragraphs from search.</p>
-<p><strong>Examples (three of twelve).</strong></p>
+<h2 id="the-tradeoffs-youre-making">The tradeoffs you're making</h2>
+<p>A tight spec is testable, while a loose one gives the model room and is hard to test, so the choice is between predictability and range. More examples cost time. This lesson's rule of thumb is that ten examples start the work and fifty make it solid, though your number depends on how varied your inputs are. A high quality bar delays launch and a low one ships risk, and only you know which costs more for this feature. Finally, an AI spec changes as you learn, so treat it as a versioned page rather than a signed contract.</p>
+<h2 id="from-the-show-does-the-eval-set-replace-the-prd">From the show: does the eval set replace the PRD?</h2>
+<p>Practitioners on the show pull in different directions here. Aman Khan, whom the episode introduces as having been an AI PM at Arize, Spotify and Cruise, suggested that the requirements document itself could turn into an eval.</p>
+<blockquote>
+<p>"What if that actually looked like an evals requirements doc?"
+— Aman Khan, <a href="https://www.youtube.com/watch?v=Ej4pBDaHspk"><em>AI PM Crash Course 2026</em></a>, The Growth Podcast, around 01:47:00</p>
+</blockquote>
+<p>In his version, the PM hands the team data and an eval score and asks them to improve it. Tom Occhino, whom the episode introduces as the CPO of Vercel, was talking about demos and prototypes rather than evals, but he made the opposite case for keeping a written document.</p>
+<blockquote>
+<p>"PRD still play a role. I actually think that you can't capture all of the nuance and all of the edge case and the strategy in the demo."
+— Tom Occhino, <a href="https://www.youtube.com/watch?v=-n8T6S_sD7Y"><em>Behind v0</em></a>, The Growth Podcast, around 50:47</p>
+</blockquote>
+<p>This template sits between the two. The examples section is an eval set in all but name, which is Khan's point. The scope, the failure design and the launch gate are the nuance and strategy that a test set or a demo doesn't carry, which is Occhino's. If your team leans hard toward one side, ask what the other side would catch that you would miss.</p>
+<h2 id="worked-example-the-mossdraft-draft-reply-spec">Worked example: the Mossdraft draft-reply spec</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. The numbers and examples below are made up for teaching.</em></p>
+<p>The job is simple to state: a support agent opens a ticket and needs a good first reply fast. On scope, Mossdraft drafts a reply from the customer's message and the order history. It doesn't decide refunds, and it doesn't answer policy questions it can't source. Its inputs are the customer's message, the last three messages in the thread, the order record, and the matching help-centre paragraphs from search.</p>
+<p>The team wrote twelve examples. Three of them look like this.</p>
 <table>
 <thead>
 <tr>
@@ -238,40 +203,62 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </tr>
 </tbody>
 </table>
-<p><strong>Rejected outputs.</strong> A reply that promises a refund the policy does not allow (confident and wrong). A reply that quotes the wrong order number (correct tone, wrong fact). A 300-word reply to a two-line message (too long).</p>
-<p><strong>Pattern.</strong> Draft. It appears in the reply box. The agent edits and sends. Policy statements are underlined with a source. A statement with no source is marked "check this".</p>
-<p><strong>Quality bar.</strong> At least 85% of the 60-case test set pass the rubric, and none of the "must not promise" cases fail.</p>
-<p><strong>Product measures.</strong> Share of drafts sent with light edits, time to first reply, and customer satisfaction on assisted tickets.</p>
-<p><strong>Launch gate.</strong> Ship to 10 agents if the quality bar is met. Widen to all agents if, after two weeks, light-edit rate is above 50% and complaints are flat. Roll back if a "must not promise" failure reaches a customer.</p>
+<p>They also wrote three rejected outputs. One promises a refund the policy doesn't allow, which is confident and wrong. One quotes the wrong order number, which has the right tone and a wrong fact. The third is a 300-word reply to a two-line message, which is simply too long.</p>
+<p>The pattern is a draft. It appears in the reply box, the agent edits and sends, and any policy statement is underlined with a source, while a statement with no source is marked "check this". The quality bar is at least 85% of the 60-case test set passing the rubric, with none of the "must not promise" cases failing. After launch the team will watch the share of drafts sent with light edits, time to first reply, and customer satisfaction on assisted tickets.</p>
+<p>The launch gate has three parts. Ship to 10 agents if the quality bar is met. Widen to all agents if, after two weeks, the light-edit rate is between 50% and 80% and complaints are flat. A very high rate may mean agents are skimming rather than reading. Roll back if a "must not promise" failure reaches a customer. All of these thresholds are invented for the example, and a real team would set them from its own costs.</p>
 <blockquote>
 <p><strong>Capstone step 1.</strong> Write your own feature's spec using the template. Keep it. You will add an eval set, a model choice, an agent design and a research plan to it in the next lessons.</p>
 </blockquote>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="the-template">The template</h2>
+<p>Copy this into a doc. It's the whole spec in plain text, and the numbered lines match the sections above.</p>
+<pre><code class="language-text">AI FEATURE SPEC                                  version / date:
+1  Job and user:
+2  Scope — does:                               does NOT:
+3  Inputs (source of each):
+4  Examples (≥10)         input | accepted output | notes
+   Rejected outputs (≥3)  input | bad output | why rejected
+5  Pattern (suggest / draft / preview / explain / ask):
+   Accept: ___  Edit: ___  Reject: ___  Undo: ___
+6  When unsure: ___   When wrong: ___   On timeout or refusal: ___
+7  Quality bar (pass rate, definition of pass):
+8  Product measures after launch:
+9  Cost per use / latency target / privacy limits / not logged:
+10 Launch gate — ship if: ___  widen if: ___  roll back if: ___
+</code></pre>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Is the job one sentence, and the scope explicit?</li>
-<li class="task todo">Are there at least 10 real examples with accepted outputs?</li>
-<li class="task todo">Are there rejected outputs with reasons?</li>
-<li class="task todo">Is the interaction pattern chosen, with accept, edit, reject and undo?</li>
-<li class="task todo">Does the spec say what happens when the model is wrong or slow?</li>
-<li class="task todo">Is the quality bar a number, with a definition of pass?</li>
-<li class="task todo">Is the launch gate written, with a rollback condition?</li>
-<li class="task todo">Is the spec versioned and reviewed by design, engineering and support?</li>
+<li><strong>Rules with no examples.</strong> "Be helpful" can't be tested, so every review turns into a debate about taste.</li>
+<li><strong>Only happy-path examples.</strong> The spec ignores the cases that break, and the first angry customer finds them for you.</li>
+<li><strong>No failure design.</strong> Nobody wrote what the user sees when the model is wrong, so engineering improvises it under deadline.</li>
+<li><strong>Spec by committee.</strong> Everyone adds a requirement and nothing is ranked, which leaves the model trying to satisfy all of them at once.</li>
+<li><strong>A frozen spec.</strong> The model, the data and the users change, the page doesn't, and the test set slowly stops describing the product.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Write the job as one sentence, and make the scope explicit, including what the feature won't do.</li>
+<li class="task todo">Collect at least 10 real examples with accepted outputs, and at least 3 rejected outputs with reasons.</li>
+<li class="task todo">Choose the interaction pattern, with accept, edit, reject and undo spelled out.</li>
+<li class="task todo">Say what happens when the model is wrong or slow.</li>
+<li class="task todo">Make the quality bar a number, with a definition of pass.</li>
+<li class="task todo">Write the launch gate, including the rollback condition.</li>
+<li class="task todo">Version the spec and review it with design, engineering and support together.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="designing-for-ambiguity.html">Designing for ambiguity</a> — the judgement behind this spec.</li>
-<li><a href="from-pixels-to-evals.html">From pixels to evals</a> — turning these examples into an eval set.</li>
-<li><a href="../technical-product-management/specs-prds-and-rfcs.html">Specs, PRDs and RFCs</a> — the general spec craft.</li>
-<li><a href="../context-engineering/context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a> — specifying what the model sees.</li>
-<li><a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a> — keeping prompts and specs in step.</li>
+<li><a href="designing-for-ambiguity.html">Designing for ambiguity</a> is the judgement behind this spec.</li>
+<li><a href="from-pixels-to-evals.html">From pixels to evals</a> turns these examples into an eval set.</li>
+<li><a href="../technical-product-management/specs-prds-and-rfcs.html">Specs, PRDs and RFCs</a> covers the general spec craft.</li>
+<li><a href="../context-engineering/context-as-a-spec-able-requirement.html">Context as a spec-able requirement</a> is about specifying what the model sees.</li>
+<li><a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a> keeps prompts and specs in step.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Saleema Amershi et al., <em>Guidelines for Human-AI Interaction</em>, CHI 2019, and the HAX Toolkit library (microsoft.com/en-us/haxtoolkit/library), read 2026-10: the patterns for correction, dismissal and scoping when in doubt.</li>
-<li>Relay, its examples, thresholds and numbers are invented for teaching. This track's fact-check is pending.</li>
+<li>Saleema Amershi and others, <a href="https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"><em>Guidelines for Human-AI Interaction</em></a>, Microsoft Research, 2019, as of 2026-12-08, and the <a href="https://www.microsoft.com/en-us/haxtoolkit/library/">HAX Toolkit guidelines library</a>, as of 2026-12-08: the guidelines on efficient correction, efficient dismissal and scoping services when in doubt, which the pattern library draws on.</li>
+<li>Mossdraft, its examples, thresholds and numbers are invented for teaching. The example floors and the "ten start, fifty solid" guide are this lesson's rules of thumb.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="designing-for-ambiguity.html"><span class="lbl">← Previous</span><span class="ttl">Designing for ambiguity</span></a><a class="navcard next" href="model-intuition.html"><span class="lbl">→ Next</span><span class="ttl">Model intuition</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-a-spec-with-examples-at-its-centre">The mental model: a spec with examples at its centre</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#the-one-page-ai-feature-spec">The one-page AI feature spec</a><a class="h3" href="#a-small-interaction-pattern-library">A small interaction-pattern library</a><a class="h3" href="#writing-good-examples">Writing good examples</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-the-relay-draft-reply-spec">Worked example: the Relay draft-reply spec</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#why-an-ai-spec-needs-more-than-screens">Why an AI spec needs more than screens</a><a class="h2" href="#the-method-section-by-section">The method, section by section</a><a class="h2" href="#a-small-pattern-library">A small pattern library</a><a class="h2" href="#the-tradeoffs-youre-making">The tradeoffs you&#x27;re making</a><a class="h2" href="#from-the-show-does-the-eval-set-replace-the-prd">From the show: does the eval set replace the PRD?</a><a class="h2" href="#worked-example-the-mossdraft-draft-reply-spec">Worked example: the Mossdraft draft-reply spec</a><a class="h2" href="#the-template">The template</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

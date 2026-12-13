@@ -59,29 +59,20 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 07</span>
     <h1>Product sense for AI products</h1>
   </div>
-  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-ai-feature-from-idea-to-launch.html">One AI feature, from idea to launch →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><h2 id="tldr">TL;DR</h2>
-<p>Everything in this module still applies when your product is powered by a model. But the
-<em>material</em> changes, and product sense has to adapt. A model is <strong>probabilistic,
-non-stationary, and confidently wrong sometimes</strong>. That reshapes five instincts. Quality
-becomes something you <em>measure with evals</em> rather than eyeball. Trust has to be engineered
-under <strong>non-determinism</strong>. <strong>Latency and cost</strong> become first-class UX, not back-end
-details. The capability frontier is <strong>jagged</strong>, so scoping is a product skill. And
-<strong>feedback becomes a flywheel</strong> you design on purpose. The AI PM's edge is knowing where a
-model genuinely adds value, and where a boring deterministic feature wins.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — This is the synthesis lesson. It takes motivation, empathy,
-creativity, communication, and domain expertise, and ports them into the one place they
-most often break: a product whose core component is a stochastic model.</p>
-<p><strong>What it changes in your decisions</strong> — You stop treating "the model" as the product. You
-start treating the <em>system around it</em> — evals, guardrails, fallbacks, UX for failure — as
-the product. That system is exactly where taste and judgment live.</p>
-<p><strong>Ask yourself</strong> — <em>"For this job, does a probabilistic model actually beat a deterministic
-feature — and if it does, how will the product stay trustworthy when the model is wrong?"</em></p>
-<p><strong>Risk if ignored</strong> — Shipping the demo, not the product: a magical first impression that
-can't be trusted, measured, or afforded at scale.</p>
-</blockquote>
-<h2 id="taste-becomes-evals">Taste becomes evals</h2>
+  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-ai-feature-from-idea-to-launch.html">One AI feature, from idea to launch →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-11 · Volatility: medium</em></p>
+<!-- voice: human -->
+
+<p>Your AI feature demos beautifully. The executive sponsor loved it, the pilot customers said "wow",
+and the launch date is set. Then someone asks how often it's wrong, and nobody in the room can
+answer, because "good" was never written down. Everything in this module still applies when the
+product is powered by a model, but the <em>material</em> is different. A model is probabilistic, it changes
+when the vendor updates it, and it is sometimes confidently wrong. That changes what product sense
+has to do.</p>
+<p>The shift is to stop treating "the model" as the product. The product is the system around it,
+which means the evals, the guardrails, the fallbacks and the experience of failure, and that system
+is where taste and judgment live. The question to carry through this lesson is whether a model
+actually beats a deterministic feature for this job. If it does, the next question is how the
+product stays trustworthy when the model is wrong.</p>
 <style>
 .dgm-pa{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-caution-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -134,38 +125,74 @@ can't be trusted, measured, or afforded at scale.</p>
   <div class="dgm-pa-tr">Trust is engineered, and feedback is a designed flywheel</div>
 </div>
 
-<p>With a normal feature you can look at it and know if it's right. With a model, "right" is a
-distribution — the same prompt can produce a great answer today and a poor one tomorrow. So
-product taste has to become <strong>measurable</strong>. The AI PM defines what "good" means as an
-<strong>eval</strong>: a graded set of representative and adversarial cases the product must pass, run
-continuously so quality doesn't silently regress. Your product sense — knowing what a great
-output <em>feels</em> like for this user — is what makes the eval meaningful. Without it, you
-optimize a number that doesn't map to value. And you exercise it trace by trace: read real
-outputs and call pass or fail, rather than reviewing an aggregate score someone else
-defined. The dashboard tells you <em>that</em> quality moved. The traces tell you <em>what good means
-here</em>.</p>
-<p>This is the same instinct as <a href="motivation-and-behaviour.html">measuring satisfaction</a>, just
-moved upstream into the model's outputs. (The engineering of this — golden sets,
-LLM-as-judge, regression gates — is the subject of the AI Engineering track's
-<a href="../ai/04-evals-observability.html#evals">evals lesson</a>.)</p>
-<h2 id="trust-under-non-determinism">Trust under non-determinism</h2>
-<p>A confidently-wrong answer is worse than a visibly-broken feature, because the user can't
-tell. Product sense for AI is largely <strong>trust design</strong>:</p>
+<h2 id="taste-becomes-evals">Taste becomes evals</h2>
+<p>With a normal feature you can look at it and know whether it's right. With a model, "right" is a
+distribution, so the same prompt can produce a great answer today and a poor one tomorrow. Product
+taste therefore has to become measurable. The AI PM defines what "good" means as an <strong>eval</strong>, a
+graded set of representative and adversarial cases the product must pass, run continuously so that
+quality doesn't quietly regress. Your product sense, knowing what a great output <em>feels</em> like for
+this user, is what makes the eval meaningful. Without it, the team optimises a number that doesn't
+map to value.</p>
+<p>Hamel Husain puts the PM's stake in this plainly:</p>
+<blockquote>
+<p>"evals give you a way as a PM to, you know, inject your taste and your judgment directly into the critical path of the AI product being developed."
+— Hamel Husain, <a href="https://www.youtube.com/watch?v=g_3LJ2QBOQE"><em>The PM's Role in AI Evals: Step-by-Step</em></a>, The Growth Podcast, around 02:10</p>
+</blockquote>
+<p>You exercise that taste trace by trace. Read real outputs and call pass or fail yourself, rather than
+reviewing an aggregate score someone else defined. The dashboard tells you <em>that</em> quality moved, and
+the traces tell you <em>what good means here</em>. This is the same instinct as <a href="motivation-and-behaviour.html">measuring
+satisfaction</a>, moved upstream into the model's outputs. The
+engineering of it (golden sets, a model used as judge, regression gates) is in the <a href="../ai/04-evals-observability.html#evals">evals
+lesson</a> of the AI engineering track.</p>
+<h2 id="trust-when-the-output-varies">Trust when the output varies</h2>
+<p>A confidently wrong answer is worse than a visibly broken feature, because the user can't tell. So
+much of product sense for AI is <strong>trust design</strong>.</p>
 <ul>
-<li><strong>Show your work</strong> — grounding answers in retrieved, citeable sources so users (and you) can
-  check them, and saying <em>"I don't know"</em> when the context is silent rather than inventing.</li>
-<li><strong>Calibrate confidence</strong> — signal uncertainty in the UX instead of presenting every output
-  with the same authority.</li>
-<li><strong>Design the failure, not just the success</strong> — the <a href="motivation-and-behaviour.html">Hook-model reward</a>
-  has an evil twin: a bad first output that breaks the habit forever. Graceful failure,
-  easy correction, and "undo" are core, not polish.</li>
+<li><strong>Show your work.</strong> Ground answers in retrieved sources the user (and you) can check, and say "I
+  don't know" when the context is silent rather than inventing an answer.</li>
+<li><strong>Signal confidence.</strong> Show uncertainty in the experience instead of presenting every output with
+  the same authority. Microsoft's 18 guidelines for human-AI interaction, presented at the
+  Association for Computing Machinery's Conference on Human Factors in Computing Systems (CHI) in
+  2019, and the People + AI Guidebook from Google's People + AI Research (PAIR) team,
+  are good checklists for this.</li>
+<li><strong>Disclose the machine.</strong> In the EU, Article 50(1) of the AI Act requires providers to make sure
+  people are informed that they are interacting with an AI system, and Article 50(2) requires
+  synthetic output to be marked in a machine-readable format. The Commission's AI Act page says the
+  transparency rules come into effect in August 2026, and that the AI Omnibus amending the Act
+  entered into force on 27 July 2026. The amended Act's new Article 111(4) gives providers of
+  generative systems already on the market before 2 August 2026 until 2 December 2026 to comply
+  with Article 50(2). Deadlines like these keep moving, so check the current ones with legal against
+  your launch date.</li>
+<li><strong>Check that your eval rewards "I don't know".</strong> OpenAI researchers argue that models hallucinate
+  partly because common benchmarks score a guess higher than an abstention, so models learn to be
+  good test-takers (arXiv 2509.04664). An eval that gives no credit for abstaining trains the same
+  habit into your product.</li>
+<li><strong>Design the failure as well as the success.</strong> The <a href="motivation-and-behaviour.html">Hook-model reward</a>
+  has an evil twin, which is a bad first output that breaks the habit for good. Graceful failure,
+  easy correction and undo are core features, not polish.</li>
 </ul>
-<p>The <a href="cognitive-empathy.html">cognitive-empathy</a> tools matter more here: simulate the user
-who trusts a wrong answer, and the one who's been burned once and now distrusts every
-answer.</p>
-<h2 id="latency-and-cost-are-ux">Latency and cost are UX</h2>
-<p>For a deterministic feature, latency and cost are engineering concerns. For an AI feature
-they're <strong>product</strong> concerns, because they trade directly against quality:</p>
+<p>The <a href="cognitive-empathy.html">cognitive-empathy</a> tools matter more here. Simulate the user who trusts a
+wrong answer, and the one who has been burned once and now distrusts every answer.</p>
+<h2 id="from-the-show-when-users-want-the-boring-answer">From the show: when users want the boring answer</h2>
+<p>Jack Hirsch describes a test at Okta that went against the team's expectations. They had built an AI
+tool to explain esoteric security logs, and found that for some jobs customers wanted something
+else:</p>
+<blockquote>
+<p>"our customers don't want or didn't want non-deterministic output. They wanted deterministic output."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 59:24</p>
+</blockquote>
+<p>The tool was called Log Investigator. In his telling, customers still needed the "decoder ring" for
+their logs but didn't want it from an LLM. He then gives automating configuration as a separate
+example, a job he calls tough to hand off fully to a non-deterministic system when you know exactly
+what the acceptance criteria are. That is
+the edge of AI product sense, knowing where a model genuinely adds value and where a dull,
+predictable feature wins. A rough rule of thumb, not a finding, is that the best AI product often
+uses the model for the 20% of the experience that delights and a deterministic system for the 80%
+that must be correct. Treat the split as a prompt to look for the deterministic parts, since no study
+backs the exact numbers.</p>
+<h2 id="speed-cost-and-scope">Speed, cost and scope</h2>
+<p>For a deterministic feature, latency and cost are engineering concerns. For an AI feature they are
+product concerns, because they trade directly against quality.</p>
 <table>
 <thead>
 <tr>
@@ -197,137 +224,173 @@ they're <strong>product</strong> concerns, because they trade directly against q
 </tr>
 </tbody>
 </table>
-<p>The product-sense call is <em>which axis this user's job actually cares about</em> — a coding
-assistant lives or dies on latency. A legal-review tool can wait for accuracy. (The
-mechanics of these trade-offs are the AI Engineering track's
-<a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">stack-tradeoffs lesson</a>.) This is
-<a href="motivation-and-behaviour.html">motivation theory</a> again: a slow or costly path is friction
-that squanders the model's value.</p>
-<h2 id="the-jagged-frontier-scoping-as-product-sense">The jagged frontier — scoping as product sense</h2>
-<p>Model capability is <strong>jagged</strong>: a model can draft a legal argument yet miscount the words in
-a sentence. There's no smooth "it's good at hard things and better at easy things" line. So
-the highest-leverage product decision is <strong>scoping</strong> — pointing the model at jobs inside its
-reliable frontier and keeping it away from jobs where its failure is costly and invisible.</p>
-<p>This is <a href="creativity.html">strategic thinking</a> applied to capability: the differentiation
-isn't "we have AI," it's <em>"we found the job where this model is genuinely reliable and
-valuable, for a user who cares."</em> Often the best AI product uses the model for the 20% that
-delights and a deterministic system for the 80% that must be correct.</p>
-<p>For enterprise products, plot the job on two axes: <strong>task complexity</strong> and the buyer's
-<strong>tolerance to task failure</strong>. Most visible AI wins live where failure is cheap — a blog
-outline that misses is just deleted. Enterprise value lives where failure is expensive —
-a diagnosis, a payment. The way in is not to wait for a perfect model. Instead, take
-jobs of modest complexity in low-tolerance domains and <em>wrap service checks around
-them</em>: verification steps, human gates, escalation paths. The frontier then shifts
-outward with the model, but the scoping discipline is what got you in the room.</p>
-<h2 id="ai-enabled-vs-ai-native">AI-enabled vs. AI-native</h2>
-<p>A distinction sharpens scoping conversations: an <strong>AI-enabled</strong> product bolts a
-model onto an existing product — the photo editor that grows an "AI-enhance" button. An
-<strong>AI-native</strong> product is built around the model — the generative image platform where,
-without the model, there is no product. The test is one question: <em>turn the model off —
-what's left?</em> Both are legitimate. The product-sense failure is building one while
-pricing, roadmapping, or pitching the other. AI-enabled work is feature work: the
-existing product's quality bar, margins, and UX conventions still govern. AI-native work
-changes the question you start from. It's not <em>"how can AI enhance this feature?"</em> but
-<em>"if intelligence were the core material, how would we solve this problem from
-scratch?"</em> That reframing makes the eval, the failure UX, and the cost curve the
-product itself, not accessories to it.</p>
+<p>The product call is which of these the user's job actually cares about. Code autocomplete lives or
+dies on latency, while an agent that works for minutes on a whole task is judged on whether the
+result is right. A legal-review tool can wait for accuracy. Reasoning models blur the line,
+because the same model can spend more thinking tokens, and more time and money, on a hard request.
+The dials are covered properly in <a href="../building-ai-native-products/model-intuition.html">Model intuition</a>
+and in the AI engineering track's <a href="../ai/06-strategy-tradeoffs.html#inference-stack-tradeoffs">stack-tradeoffs
+lesson</a>.</p>
+<p>Scope matters as much, because model capability is <strong>jagged</strong>. A model can draft a legal argument
+yet miscount the words in a sentence. One well-known study is the Harvard and Boston Consulting Group
+(BCG) field study of 758 consultants, as written up by BCG's François Candelon and colleagues in</p>
+<ol start="2023">
+<li>On a task inside the
+frontier, users of GPT-4 (OpenAI's model at the time) scored about 40% above the control group. On a
+task just outside it, they scored about 23% worse, because many took the tool's misleading output at
+face value. Those models are old, but the lesson still holds, which is that you can't see the edge
+from the inside.</li>
+</ol>
+<p>So the highest-leverage decision is often <strong>scoping</strong>, which means pointing the model at jobs inside
+its reliable frontier and keeping it away from jobs where its failure is costly and invisible. For
+enterprise products, plot the job on two axes, task complexity and the buyer's tolerance for failure.
+Most visible AI wins live where failure is cheap, such as a blog outline that misses and is simply
+deleted. Enterprise value lives where failure is expensive, as with a diagnosis or a payment. The way
+in is usually to take jobs of modest complexity in low-tolerance domains and wrap checks around
+them, such as verification steps, human gates and escalation paths. <a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI
+systems</a> works through scoping to the reliable
+frontier in more detail.</p>
+<h2 id="worked-example-an-hr-policy-assistant">Worked example: an HR policy assistant</h2>
+<p>This example is invented, and so are its numbers. Say you're the PM for an assistant that answers
+employees' questions about company policy, such as leave, expenses and travel. The first eval has 45
+questions, all of which the policy documents answer. The model gets 41 right with a correct citation,
+which is 91%, and the team is ready to ship.</p>
+<p>You add 15 questions the policies don't cover, such as a question about a benefit the company doesn't
+offer. For these, the right behaviour is to say "I don't know" and point to the HR team. The model
+abstains on 6 of the 15 and invents an answer for the other 9. Scored on all 60 questions, the
+assistant gets 41 plus 6, or 47 of 60, which is 78%.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Covered questions right (of 45)</th>
+<th>Uncovered questions abstained (of 15)</th>
+<th>Total (of 60)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First prompt</td>
+<td>41</td>
+<td>6</td>
+<td>47 (78%)</td>
+</tr>
+<tr>
+<td>Grounded prompt</td>
+<td>40</td>
+<td>14</td>
+<td>54 (90%)</td>
+</tr>
+</tbody>
+</table>
+<p>The nine invented answers are the dangerous part, because each is a policy that doesn't exist, stated
+with full confidence. The team changes the prompt so the assistant answers only from retrieved policy
+text, with a citation, and says "I don't know" otherwise. Covered accuracy dips by one question, to 40
+of 45, while abstention rises to 14 of 15, so the total rises to 54 of 60. You also take leave
+balances away from the model entirely, because a lookup in the HR system is exact. You ship with the
+uncovered-question cases in the eval for good, so a future model update that starts guessing again
+shows up before users see it.</p>
+<h2 id="ai-enabled-or-ai-native">AI-enabled or AI-native</h2>
+<p>An <strong>AI-enabled</strong> product adds a model to an existing product, like the photo editor that grows an
+"AI-enhance" button. An <strong>AI-native</strong> product is built around the model, like a generative image
+platform that has no product without it. The test is to turn the model off and see what's left.
+Both are legitimate, and the product-sense failure is building one while pricing, roadmapping or
+pitching the other. AI-enabled work is feature work, so the existing product's quality bar, margins
+and conventions still govern. AI-native work starts from a different question, which is how you'd
+solve the problem from scratch if intelligence were the core material. That question makes the eval,
+the failure experience and the cost curve part of the product itself.</p>
 <h2 id="the-patterns-users-now-expect">The patterns users now expect</h2>
-<p>Product sense includes knowing the reference points users bring, and 2025 reset them.
-Four patterns became the standard candles every AI product gets compared against:</p>
+<p>Users arrive with reference points. In this module's reading, four patterns from 2025-era
+assistants have become the comparison points for new AI products. These are judgment calls rather
+than findings, and nobody has good data on how strongly users hold them.</p>
 <ul>
-<li><strong>Deep-research modes</strong> — async, minutes-long jobs that return a <em>report</em>, not a
-  chat reply. They taught users that waiting is acceptable when the output is worth
-  it — and reset expectations for what "an answer" can be.</li>
-<li><strong>Proactive AI</strong> — briefings and suggestions that arrive <em>unprompted</em> (ChatGPT's
-  Pulse-style morning digest, which shipped in 2025 and was folded into general-purpose
-  scheduled tasks in 2026 — the branded feature came and went, but the pattern it taught
-  users to expect didn't). The pattern's product sense is consent and restraint:
-  proactivity delights precisely until it presumes.</li>
-<li><strong>Persistent memory as a headline feature</strong> — "it remembers me" moved from silent
-  personalization to a marketed, user-visible, user-editable surface. Products that
-  remember silently now read as creepy. Products that forget read as broken.</li>
-<li><strong>Visible thinking</strong> — showing reasoning progress ("searching… comparing…
-  reconsidering…") became a trust affordance. Users forgive latency they can watch.
-  They distrust magic that arrives instantly and wrong.</li>
+<li><strong>Deep-research modes.</strong> Asynchronous jobs that take minutes and return a <em>report</em> rather than a
+  chat reply. Our reading is that they made waiting acceptable when the output is worth it.</li>
+<li><strong>Proactive AI.</strong> Briefings and suggestions that arrive <em>unprompted</em>, such as ChatGPT's Pulse
+  daily digest, which OpenAI launched as an early preview for Pro users in September 2025. On 17
+  June 2026 OpenAI's release notes said Pulse "is being sunset as proactive updates move into
+  scheduled tasks", so the branded feature came and went while the pattern stayed. The product sense here is consent and restraint, because proactivity delights only
+  until it presumes.</li>
+<li><strong>Memory as a headline feature.</strong> Memory that users can see and edit is now something assistants
+  advertise. A reasonable guess is that silent remembering will feel creepy to many users, and
+  forgetting will feel broken, so test both with your own users.</li>
+<li><strong>Visible thinking.</strong> Many assistants now show reasoning progress ("searching… comparing…
+  reconsidering…"). The bet behind it is that people tolerate latency better when they can watch it,
+  which is worth testing rather than assuming.</li>
 </ul>
-<p>None of these obligates you to build all four. But every user who's touched a 2025-era
-assistant now carries them as priors, and your product is scored against those priors
-whether you like it or not.</p>
+<p>None of this obliges you to build all four. It does mean your users may arrive with expectations
+your product didn't set, and research is the way to find out which ones they hold.</p>
 <h2 id="feedback-is-a-flywheel-you-design">Feedback is a flywheel you design</h2>
-<p>AI products get better with use — but only if you build the loop. Every correction,
-thumbs-down, and edit is signal. The <a href="motivation-and-behaviour.html">Hook model's investment phase</a>
-becomes literal: user effort improves the product's data, which improves outputs, which
-earns more use. Product sense here is deciding <strong>what feedback to capture, how to make giving
-it feel worthwhile, and how to close the loop</strong> without violating trust or privacy.</p>
-<p>One caution from systems thinking: a flywheel is a <em>reinforcing</em> feedback loop.
-Reinforcing loops amplify whatever is in them — engagement, but also bias (a model that
-under-serves a group gets less engagement from that group, which further shrinks their
-share of the training signal) and filter bubbles. Design the <strong>balancing loops</strong>
-alongside the flywheel: monitoring for skew, ethical checks on what the loop optimizes,
-and a metric of success that rewards long-term user value rather than whatever spins
-fastest.</p>
-<h2 id="keep-a-human-in-the-loop-where-it-counts">Keep a human in the loop where it counts</h2>
-<p>Domain sense (<a href="domain-expertise.html">domain expertise</a>) tells you where a wrong answer is
-merely annoying (a playlist suggestion) versus genuinely harmful (a medical dosage, a
-financial transaction). The former can be fully automated. The latter needs a human
-checkpoint, clear provenance, and an audit trail. Matching the level of autonomy to the
-<strong>cost of being wrong</strong> in this domain is one of the sharpest expressions of AI product
-sense.</p>
-<h2 id="the-role-is-fragmenting-too">The role is fragmenting too</h2>
-<p>The same forces reshaping the product are reshaping the job title. "AI PM" is no longer
-one role — it's splitting into an <strong>AI Product Owner</strong> (who owns eval bars, model
-behaviour, and human-in-the-loop boundaries — the deployment-facing half of this lesson)
-and a <strong>Data-Informed PM</strong> (who uses AI tooling to keep a continuous read on the flywheel
-above, instead of waiting for a quarterly metrics review). (<a href="../technical-product-management/the-technical-pm-role.html">The technical PM
-role</a> maps this split against
-the classic PM/TPM/EM spectrum.) Neither title obligates you to specialize today. But
-naming the split matters, because the failure mode isn't picking the wrong one — it's not
-noticing your job quietly became three jobs, and doing all three badly instead of one
-well.</p>
-<h2 id="actionable-steps">Actionable steps</h2>
-<ul>
-<li><strong>Write the eval before the feature</strong> — define, in cases, what "good" means for this job.</li>
-<li><strong>Design the wrong-answer path</strong> — grounding, "I don't know," easy correction, undo.</li>
-<li><strong>Name the axis that matters</strong> — latency, quality, or cost — and optimize for the user's job,
-  not all three.</li>
-<li><strong>Scope to the reliable frontier</strong> — list the jobs the model does reliably and the ones it
-  doesn't. Ship the first, and guard or defer the second.</li>
-<li><strong>Instrument the feedback loop</strong> — capture corrections and close the loop into evals and,
-  where appropriate, the product.</li>
-<li><strong>Match autonomy to stakes</strong> — full automation where wrong is cheap; human-in-the-loop where
-  wrong is costly.</li>
-</ul>
+<p>AI products get better with use only if you build the loop. Every correction, thumbs-down and edit is
+signal, and the <a href="motivation-and-behaviour.html">Hook model's investment phase</a> becomes literal, since
+user effort improves the data, which improves the outputs, which earns more use. Product sense here
+means deciding what feedback to capture, how to make giving it feel worthwhile, and how to close the
+loop without breaking trust or privacy.</p>
+<p>A flywheel is a reinforcing loop, and reinforcing loops amplify whatever is in them, including bias.
+A model that under-serves a group gets less engagement from that group, which shrinks their share of
+the training signal further. So design balancing loops alongside the flywheel, with monitoring for
+skew, checks on what the loop optimises, and a success metric that rewards long-term user value
+rather than whatever spins fastest.</p>
+<p>Two public cases show the risk. In April 2025 OpenAI shipped a GPT-4o update that made ChatGPT more
+sycophantic, then began rolling it back three days later. OpenAI said its internal testing had not
+explicitly checked for sycophancy and that it would add such evals. In September 2025 the US Federal
+Trade Commission (FTC) sent orders to seven companies that offer AI companion chatbots, including
+OpenAI, Meta and Character.AI. The orders ask how they monetise user engagement and how they measure
+harm to children and teens. A loop tuned to approval or engagement can reward the wrong behaviour.</p>
+<h2 id="keep-a-person-in-the-loop-where-it-counts">Keep a person in the loop where it counts</h2>
+<p><a href="domain-expertise.html">Domain expertise</a> tells you where a wrong answer is merely annoying (a
+playlist suggestion) and where it is genuinely harmful (a medical dosage, a financial transaction).
+The first can be fully automated. The second needs a human checkpoint, clear provenance and an audit
+trail. Matching the level of autonomy to the cost of being wrong in this domain is one of the
+sharpest expressions of AI product sense.</p>
+<p>A support chatbot speaks for your company, so a wrong policy answer is your problem to own, not the
+model's. Answering only from real policy documents, with a link to the source, is the kind of product
+decision that guards against it.</p>
+<h2 id="from-the-show-will-taste-stay-human">From the show: will taste stay human?</h2>
+<p>Practitioners disagree about how long taste stays a human advantage. Ravi Mehta expects AI to speed
+up much of the PM's work, but not this part:</p>
 <blockquote>
-<p><strong>📦 Mini-case — Air Canada's chatbot.</strong> The airline's support bot confidently
-described a bereavement-refund policy that didn't exist. A tribunal made the company
-honor it. Every theme of this lesson in one incident: an ungrounded model given full
-authority in the UX (no citations, no "I don't know"), no eval that would have
-caught policy hallucination, and a failure whose cost was legal and reputational,
-not technical. The fix — answer only from real policy documents, with citations —
-was a <em>product</em> decision available the whole time.</p>
+<p>"the area where I don't think it's going to meaningfully change things is the taste and the thoughtfulness that it takes to think about the user experience for a product"
+— Ravi Mehta, <a href="https://www.youtube.com/watch?v=YcnQ4IgdfP8"><em>Write a Great Product Strategy: Lessons from Ravi Mehta</em></a>, The Growth Podcast, around 1:11:04</p>
 </blockquote>
-<h2 id="failure-modes">Failure modes</h2>
+<p>Julie Zhuo takes the opposite bet and plans for it:</p>
+<blockquote>
+<p>"one day AI will have better taste than me. And so what I can continue to try and do in all respects is continue to train my eye. Because the eye is easier to train usually than the hand."
+— Julie Zhuo, <a href="https://www.youtube.com/watch?v=1UAwtKjgO9Y"><em>AI Product Leadership Masterclass: The Makings of a Manager</em></a>, The Growth Podcast, around 1:06:53</p>
+</blockquote>
+<p>Nobody has good data on which of them is right. Both views lead to the same habit this week, though.
+Keep training your judgment of what good looks like, and write it down as evals, so that it shapes
+the product whoever, or whatever, produces the output.</p>
+<p>The job title is shifting too. Some commentators describe "AI PM" splitting into more specialised
+roles, and <a href="../technical-product-management/the-technical-pm-role.html">The technical PM role</a> maps
+that debate against the classic PM, technical PM and engineering manager spectrum.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Demo-driven development</strong> — a great first impression that can't be measured, trusted, or
-  afforded at scale.</li>
-<li><strong>Confident hallucination in the UX</strong> — every output presented with equal authority, wrong
+<li><strong>Demo-driven development.</strong> A great first impression that can't be measured, trusted or afforded at
+  scale. You see it when the question "how often is it wrong?" has no answer.</li>
+<li><strong>Confident hallucination in the experience.</strong> Every output presented with equal authority, wrong
   ones included.</li>
-<li><strong>AI where deterministic wins</strong> — using a probabilistic model for a job that needed to be
-  exactly right.</li>
-<li><strong>No feedback loop</strong> — a product that never improves because the signal was never captured.</li>
-<li><strong>Ignoring cost/latency until launch</strong> — a delightful feature that's unaffordable or too slow
-  in production.</li>
+<li><strong>An eval that only tests what the model knows.</strong> No cases where the right answer is "I don't
+  know", so the score looks fine while the product invents things.</li>
+<li><strong>AI where deterministic wins.</strong> A probabilistic model doing a job that needed to be exactly right.</li>
+<li><strong>No feedback loop.</strong> A product that never improves because the signal was never captured.</li>
+<li><strong>Ignoring cost and latency until launch.</strong> A delightful feature that's unaffordable or too slow in
+  production.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Have I defined "good" as an eval, grounded in real product taste?</li>
-<li class="task todo">Is there a designed, trustworthy path for when the model is wrong?</li>
-<li class="task todo">Do I know which of latency / quality / cost this user's job actually prioritizes?</li>
-<li class="task todo">Have I scoped the feature to the model's <em>reliable</em> frontier?</li>
-<li class="task todo">Is there a feedback loop that turns usage into improvement?</li>
-<li class="task todo">Does the level of autonomy match the cost of a wrong answer in this domain?</li>
-<li class="task todo">Can I name which slice of "AI PM" work I actually own today — and which I've
-      quietly absorbed without deciding to?</li>
+<li class="task todo">Write the eval before the feature, defining in cases what "good" means for this job, and include
+      cases where the right answer is "I don't know".</li>
+<li class="task todo">Design the wrong-answer path, with grounding, "I don't know", easy correction and undo.</li>
+<li class="task todo">Name the dial that matters for this job (latency, quality or cost) and optimise for it.</li>
+<li class="task todo">List the jobs the model does reliably and the ones it doesn't. Ship the first, and guard or
+      defer the second.</li>
+<li class="task todo">Find the parts of the experience a deterministic system should own.</li>
+<li class="task todo">Capture corrections and feed them into evals, and check the loop doesn't reward approval or
+      engagement alone.</li>
+<li class="task todo">Match autonomy to stakes, with full automation where wrong is cheap and a person in the loop
+      where wrong is costly.</li>
+<li class="task todo">Ask legal how the EU AI Act's disclosure and marking duties apply to your launch date.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
@@ -336,10 +399,57 @@ was a <em>product</em> decision available the whole time.</p>
 <li><a href="creativity.html">Creativity</a></li>
 <li><a href="domain-expertise.html">Domain expertise</a></li>
 <li><a href="recap.html">Recap &amp; real-world examples</a></li>
-<li><a href="../harness/phases/09-reliability-evals-and-ops/README.html">Reliability, evals &amp; ops</a> — where product taste for AI becomes an executable eval suite.</li>
+<li><a href="../harness/phases/09-reliability-evals-and-ops/README.html">Reliability, evals &amp; ops</a>,
+  where product taste for AI becomes an executable eval suite.</li>
+<li><a href="../building-ai-native-products/model-intuition.html">Model intuition</a> (building AI-native products):
+  the jagged edge and the quality, speed and cost dials in depth.</li>
+<li><a href="../technical-product-sense/technical-sense-for-ai.html">Technical sense for AI systems</a> (technical
+  product sense): scoping to the reliable frontier.</li>
+<li><a href="../ai/04-evals-observability.html#evals">Evals: golden sets, adversarial, LLM-as-judge</a>: how to
+  build the eval set.</li>
+<li><a href="../technical-product-management/the-technical-pm-role.html">The technical PM role</a> (technical product
+  management): how the AI PM role is splitting.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Saleema Amershi and colleagues, <a href="https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"><em>Guidelines for Human-AI
+  Interaction</em></a>,
+  Microsoft Research, CHI 2019 (18 guidelines) (as of 2026-11).</li>
+<li>Google PAIR, <a href="https://pair.withgoogle.com/guidebook-v2/">People + AI Guidebook</a> ("a set of methods,
+  best practices and examples for designing with AI"; patterns include building and calibrating
+  trust) (as of 2026-11-26).</li>
+<li>European Commission, <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">AI Act: regulatory framework for
+  AI</a> (transparency rules
+  from August 2026; AI Omnibus in force 27 July 2026; page last updated 25 November 2026) (as of
+  2026-11-26).</li>
+<li>AI Act text, <a href="https://artificialintelligenceact.eu/article/50/">Article 50</a> and <a href="https://artificialintelligenceact.eu/article/111/">Article
+  111</a>, artificialintelligenceact.eu (consolidated
+  text; Article 111(4) marked as added by the amendment; 2 December 2026 for Article 50(2)) (as of
+  2026-11-26). Official Journal text: Regulation (EU) 2026/1744, <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">EUR-Lex</a>,
+  Article 1 point 39(b) adds Article 111(4) to Regulation (EU) 2024/1689, which holds Article 50
+  (2 December 2026 for Article 50(2)) (as of 2026-11-27).</li>
+<li>Adam Tauman Kalai, Ofir Nachum, Santosh S. Vempala and Edwin Zhang, <a href="https://arxiv.org/abs/2509.04664"><em>Why Language Models
+  Hallucinate</em></a>, arXiv 2509.04664, 4 September 2025, and OpenAI,
+  <a href="https://openai.com/index/why-language-models-hallucinate/"><em>Why language models hallucinate</em></a>,
+  5 September 2025 (as of 2026-11).</li>
+<li>François Candelon and colleagues, <a href="https://www.bcg.com/publications/2023/how-people-create-and-destroy-value-with-gen-ai"><em>How People Can Create—and Destroy—Value with Generative
+  AI</em></a>, BCG,
+  21 September 2023 (758 consultants; 40% higher inside the frontier; 23% lower outside) (as of 2026-11).</li>
+<li>OpenAI, <a href="https://openai.com/index/introducing-chatgpt-pulse/"><em>Introducing ChatGPT Pulse</em></a>, 25
+  September 2025, and OpenAI, <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes">ChatGPT release notes</a>
+  (25 September 2025: "early preview of ChatGPT pulse for Pro users on iOS and Android"; 17 June 2026:
+  "Pulse is being sunset as proactive updates move into scheduled tasks") (as of 2026-11-26).</li>
+<li>OpenAI, <a href="https://openai.com/index/sycophancy-in-gpt-4o/"><em>Sycophancy in GPT-4o</em></a>, 29 April 2025, and
+  <a href="https://openai.com/index/expanding-on-sycophancy/"><em>Expanding on what we missed with sycophancy</em></a>,
+  2 May 2025 (rollout completed 25 April, rollback began 28 April; sycophancy not explicitly flagged in internal
+  testing; sycophancy evaluations to be added) (as of 2026-11).</li>
+<li>US Federal Trade Commission, <a href="https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-launches-inquiry-ai-chatbots-acting-companions"><em>FTC Launches Inquiry into AI Chatbots Acting as
+  Companions</em></a>,
+  11 September 2025 (as of 2026-11).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
-  <div class="pagenav"><a class="navcard prev" href="domain-expertise.html"><span class="lbl">← Previous</span><span class="ttl">Domain expertise: turning knowledge into intuition</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> Product sense is five habits that compound. For AI, the product is the trustworthy system around a model that can be confidently wrong.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#taste-becomes-evals">Taste becomes evals</a><a class="h2" href="#trust-under-non-determinism">Trust under non-determinism</a><a class="h2" href="#latency-and-cost-are-ux">Latency and cost are UX</a><a class="h2" href="#the-jagged-frontier-scoping-as-product-sense">The jagged frontier — scoping as product sense</a><a class="h2" href="#ai-enabled-vs-ai-native">AI-enabled vs. AI-native</a><a class="h2" href="#the-patterns-users-now-expect">The patterns users now expect</a><a class="h2" href="#feedback-is-a-flywheel-you-design">Feedback is a flywheel you design</a><a class="h2" href="#keep-a-human-in-the-loop-where-it-counts">Keep a human in the loop where it counts</a><a class="h2" href="#the-role-is-fragmenting-too">The role is fragmenting too</a><a class="h2" href="#actionable-steps">Actionable steps</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  <div class="pagenav"><a class="navcard prev" href="domain-expertise.html"><span class="lbl">← Previous</span><span class="ttl">Domain expertise: turning knowledge into intuition</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> Product sense is six habits that compound, and the AI capstone puts them to work. For AI, the product is the trustworthy system around a model that can be confidently wrong.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#taste-becomes-evals">Taste becomes evals</a><a class="h2" href="#trust-when-the-output-varies">Trust when the output varies</a><a class="h2" href="#from-the-show-when-users-want-the-boring-answer">From the show: when users want the boring answer</a><a class="h2" href="#speed-cost-and-scope">Speed, cost and scope</a><a class="h2" href="#worked-example-an-hr-policy-assistant">Worked example: an HR policy assistant</a><a class="h2" href="#ai-enabled-or-ai-native">AI-enabled or AI-native</a><a class="h2" href="#the-patterns-users-now-expect">The patterns users now expect</a><a class="h2" href="#feedback-is-a-flywheel-you-design">Feedback is a flywheel you design</a><a class="h2" href="#keep-a-person-in-the-loop-where-it-counts">Keep a person in the loop where it counts</a><a class="h2" href="#from-the-show-will-taste-stay-human">From the show: will taste stay human?</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

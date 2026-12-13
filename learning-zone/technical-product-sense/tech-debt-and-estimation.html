@@ -59,30 +59,32 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 06</span>
     <h1>Tech debt &amp; estimation</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p><strong>Technical debt</strong> is the accumulated cost of past shortcuts — code and architecture that made
-sense (or didn't) at the time and now slow every future change. It's not "bad engineering."
-Some debt is a deliberate, smart trade to ship faster, as long as you pay it down.
-<strong>Estimates</strong> are the other half of this literacy. They're probabilistic ranges, not promises,
-and knowing <em>why</em> something is "small" or "large" is what lets you sequence work and negotiate
-scope. The PM's job isn't to write the code or the estimate. It's to make the debt and the
-trade-offs <strong>visible</strong> and to prioritize them honestly.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — AI features accrue a distinctive debt: prompt spaghetti, no evals,
-untracked model versions, a data pipeline held together with tape. This debt stays invisible
-until quality silently regresses and nobody can tell why.</p>
-<p><strong>What it changes in your decisions</strong> — Budget for the unglamorous foundations — evals,
-observability, data quality — as first-class roadmap items, because in AI they <em>are</em> the
-product's reliability.</p>
-<p><strong>Ask yourself</strong> — <em>"What's the shortcut we're taking to ship this, and when do we pay it
-back — or is it debt we can never afford?"</em></p>
-<p><strong>Risk if ignored</strong> — A feature that ships fast, then can't be improved because every change
-fights the mess underneath it.</p>
-</blockquote>
-<h2 id="prioritizing-effort-vs-impact">Prioritizing: effort vs. impact</h2>
-<p>Most technical work — features <em>and</em> debt paydown — sorts onto one map. Making it explicit is
-half the battle:</p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: stable</em></p>
+<!-- voice: human -->
+
+<p>You ask for two extra fields on the sign-up form, and engineering says three weeks (an invented
+case we'll take apart below). Your first instinct is to say "it's a form", and you can feel how
+badly that would land. This lesson is about the two things hiding behind numbers like that one.
+The first is technical debt, the cost of past shortcuts that every new change has to pay. The
+second is the estimate itself, which is a range with reasons inside it, and the reasons are where
+the useful conversation lives.</p>
+<h2 id="debt-charges-interest">Debt charges interest</h2>
+<p><strong>Technical debt</strong> is the accumulated cost of shortcuts: code and design choices that made sense
+at the time, or didn't, and now slow down every future change. It isn't the same as bad
+engineering. Some debt is a deliberate trade to ship sooner, and that's legitimate as long as the
+"later" in "we'll fix it later" is real and scheduled. Other debt builds up by accident, as
+requirements shift and rushed decisions pile on each other.</p>
+<p>Either way, debt charges interest. Every feature built on a shaky base takes longer and breaks more
+often, and left unpaid, it can reach the point where simple changes take weeks. Your role is to
+keep the debt visible and prioritised. That usually means translating "the code is a mess" into
+something like "this is why the last three features slipped, and here's what paying it down buys
+us".</p>
+<p>AI features pick up a debt of their own. Prompts nobody can safely edit, no evals, model versions
+nobody tracks and a data pipeline held together by hand all stay invisible until quality slips and
+nobody can say why. Funding evals and observability early is how you avoid that kind of debt.</p>
+<h2 id="put-debt-on-the-same-map-as-features">Put debt on the same map as features</h2>
+<p>Technical work, features and debt paydown alike, can sit on one effort-and-impact map. Putting
+them side by side is what stops debt from losing to the next new idea every single quarter.</p>
 <style>
 .dgm-td{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -139,78 +141,126 @@ half the battle:</p>
   </div>
 </div>
 
-<p><strong>Quick wins</strong> (low effort, high impact) go first. <strong>Big bets</strong> (high effort, high impact) get
-planned deliberately. <strong>Time sinks</strong> (high effort, low impact) get questioned hard. Debt
-paydown items <em>belong on this map alongside features</em> — that's how you avoid the trap where
-debt never wins against the next shiny thing.</p>
-<h2 id="understanding-technical-debt">Understanding technical debt</h2>
-<ul>
-<li><strong>Deliberate debt</strong> — A conscious "we'll do it the quick way now and fix it later" to hit a
-  deadline. Legitimate — <em>if</em> the "later" is real and scheduled.</li>
-<li><strong>Accidental debt</strong> — Mess that accrues from changing requirements and rushed decisions.</li>
-<li><strong>The interest</strong> — Debt charges <em>interest</em>. Every feature built on shaky foundations takes
-  longer and breaks more. Left unpaid, teams reach the point where simple changes take weeks.</li>
-</ul>
-<p>The PM's role is to keep debt <strong>visible and prioritized</strong>. Translate "the code is a mess" into
-"this is why the last three features slipped, and here's what paying it down buys us."</p>
+<p>Quick wins (low effort, high impact) usually go first. Big bets (high effort, high impact) get
+planned deliberately, and time sinks (high effort, low impact) deserve hard questions. The items
+on this map are illustrations, and where any real item lands is a judgment you make with your
+engineering lead, not something the chart decides.</p>
 <h2 id="reading-an-estimate">Reading an estimate</h2>
-<p>An estimate is a <strong>probability distribution</strong>, not a date. When an engineer says "about two
-weeks," hear "probably two, could be one, could be four." Useful instincts:</p>
+<p>An estimate is a range of likely outcomes, not a date. When an engineer says "about two weeks",
+it's fair to hear "probably two, could be one, could be four". A few habits help.</p>
 <ul>
-<li><strong>Ask what makes it big or small.</strong> The <em>why</em> — "we've done this before" vs. "we've never
-  touched that system" — tells you more than the number does.</li>
-<li><strong>Uncertainty is data.</strong> A wide range ("2–6 weeks") tells you there's unknown risk. The fix
-  is often a spike — a short timeboxed investigation — to shrink the range, not to demand a
-  tighter guess.</li>
-<li><strong>Beware the 90% done trap.</strong> The last 10% — edge cases, error handling, polish — routinely
-  takes as long as the first 90%. "Almost done" is the most dangerous status.</li>
-<li><strong>Complexity compounds.</strong> Two features that each touch the same system aren't additive.
-  Integration is where estimates blow up.</li>
+<li><strong>Ask what makes it big or small.</strong> "We've done this before" and "we've never touched that
+  system" tell you more than the number does.</li>
+<li><strong>Treat a wide range as information.</strong> "Two to six weeks" says there's unknown risk. The usual
+  fix is a <strong>spike</strong>, a short, time-boxed investigation that narrows the range, rather than a
+  demand for a tighter guess.</li>
+<li><strong>Watch the last stretch.</strong> In this lesson's view, the last stretch of a project often takes longer than
+  the plan says, because edge cases, error handling and polish tend to arrive late. So treat
+  "almost done" as a status to probe, and ask what is still unknown.</li>
+<li><strong>Ask whether AI coding tools are in the number.</strong> The evidence on how much they speed teams up
+  is mixed. A 2025 trial by Model Evaluation and Threat Research (METR) found experienced
+  open-source developers took 19% longer with AI tools, and METR describes its later follow-up
+  data as an unreliable signal. Don't shave an estimate on the promise of AI help, and ask what
+  the team has measured on its own codebase. The detail is in <a href="../ai-assisted-development/measuring-and-governing.html">measuring and
+  governing</a>.</li>
+<li><strong>Expect integration to cost more than the parts.</strong> Two features that touch the same system
+  don't add up neatly, and the overlap is where estimates tend to blow up.</li>
 </ul>
-<p>You're not there to squeeze the number down. You're there to <em>understand</em> it, so you can
-sequence work, cut scope intelligently, and set expectations you can keep.</p>
-<h2 id="a-worked-pass-reading-a-3-weeks-for-a-form">A worked pass: reading a "3 weeks for a form"</h2>
-<p>Here's an estimate that sounds absurd until you decompose it. You ask for two extra fields on
-the signup form; engineering says three weeks. The wrong response is "it's a <em>form</em>."
-The right response is "walk me through it." The walk reveals: the fields need a schema
-migration on a 40-million-row table (which, on this database version, locks the table unless
-done in stages), a backfill for existing users, changes to three services that validate signup
-payloads, handling for old app versions that will keep submitting the old shape for months,
-and updates to the data-export pipeline a partner depends on. The form is two days. The
-<em>system the form touches</em> is three weeks.</p>
-<p>Now the negotiation is honest and specific instead of adversarial. Do old app versions really
-need support, or can the fields be optional until the next forced upgrade? Does the partner
-export need the fields at launch, or in Q3? Can the backfill run lazily on next login instead
-of up front? Each question trades scope against time <em>knowingly</em>, and each is only askable
-because you asked what the three weeks was made of. That's what "reading an estimate" means:
-not challenging the number, decomposing it.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p>You're not there to squeeze the number down. You're there to understand it, so you can sequence
+the work, cut scope with your eyes open and set expectations you can keep.</p>
+<h2 id="from-the-show-how-much-time-for-debt">From the show: how much time for debt?</h2>
+<p>Jayesh Govindarajan, describing what he tells PMs at Salesforce, puts the ownership plainly.</p>
+<blockquote>
+<p>"if you have tech debt on your teams, that's still your problem because you're going to eventually slow down and you won't know why because your engineers are fixing problems."
+— Jayesh Govindarajan, <a href="https://www.youtube.com/watch?v=_jBa_YEobGI"><em>What an AI-Native Product Team Actually Looks Like at Salesforce</em></a>, The Growth Podcast, around 45:23</p>
+</blockquote>
+<p>Practitioners budget for it in different ways. At a couple of previous companies, Stephanie Leue
+says, tech debt and platform work was a strategic pillar with a share of the whole organisation's
+time.</p>
+<blockquote>
+<p>"we want to invest at least 20% of our time as an organization into tech debt or into evolving the platform."
+— Stephanie Leue, <a href="https://www.youtube.com/watch?v=erql22ZbLWI"><em>How to Build High Performing Product Teams | Lessons from 15+ Years in Product with Stephanie Leue</em></a>, The Growth Podcast, around 38:12</p>
+</blockquote>
+<p>Hila Qu, a former vice president (VP) of growth at GitLab and Acorns, speaking about growth teams,
+sizes it as a dedicated lane of work instead.</p>
+<blockquote>
+<p>"My rule of thumb is at least there should be one swim lane dedicated to either tech debt, as you mentioned, infrastructure work."
+— Hila Qu, <a href="https://www.youtube.com/watch?v=AdSoYYPPfNc"><em>How to Crush Your Growth Role, with Former Gitlab and Acorns VP of Growth Hila Qu</em></a>, The Growth Podcast, around 03:30</p>
+</blockquote>
+<p>A little later in the same episode she puts that lane at about one third of the team's effort. So
+the two differ in size, a fifth against a third, and in shape, an organisation-wide share against
+a lane inside each team. Both are practitioners' rules of thumb, and neither guest gives data
+behind the number. An organisation-wide share is easy to defend in planning but can turn into a
+tax nobody steers. A dedicated lane keeps the work visible, but it can starve when that lane's
+people get pulled onto a launch. Pick one with your
+engineering lead, and revisit it when the debt map changes.</p>
+<p>On AI speed-ups, Charles Zedlewski of Together AI is openly sceptical of the large claims.</p>
+<blockquote>
+<p>"I find claims of 3x to be very suspicious."
+— Charles Zedlewski, <a href="https://www.youtube.com/watch?v=8TgxUPSuvNQ"><em>Inside the AI Stack of an $8.3B AI Company's Product Team | Together AI</em></a>, The Growth Podcast, around 55:51</p>
+</blockquote>
+<p>His reason is that much of building software is discovery, debate and coordination, which don't
+get much faster with AI.</p>
+<h2 id="worked-example-three-weeks-for-a-form">Worked example: "three weeks for a form"</h2>
+<p>This example is invented, and so are its numbers. Instead of "it's a form", you ask the engineer to
+walk you through the three weeks. The walk turns up five pieces of work.</p>
+<ol>
+<li>The new fields need a schema change on a 40-million-row table. On this database, assume, that
+   change locks the table unless it's done in stages.</li>
+<li>Existing users need a backfill, so their records have values for the new fields.</li>
+<li>Three services validate sign-up data, and all three need changing.</li>
+<li>Old versions of the mobile app will keep sending the old shape for months, so the server has to
+   accept both.</li>
+<li>A partner depends on a data export that has to carry the new fields.</li>
+</ol>
+<p>The form itself is about two days. The system the form touches is the three weeks.</p>
+<p>Now the negotiation becomes specific instead of adversarial. Do old app versions really need
+support, or can the fields stay optional until the next forced upgrade? Does the partner export
+need the fields at launch, or can it wait for a later quarter? Could the backfill run lazily, the
+next time each user logs in, instead of all at once? Each question trades scope against time on
+purpose, and each one only exists because you asked what the three weeks were made of. Reading an
+estimate means taking it apart rather than challenging the total.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Invisible debt</strong> — Debt never makes the roadmap, so it compounds until the team grinds to
-  a halt.</li>
-<li><strong>Treating estimates as promises</strong> — A team commits externally to the optimistic end of a
-  range.</li>
-<li><strong>Debt always loses</strong> — Features always beat paydown, because the cost of debt was never
-  made concrete.</li>
-<li><strong>No AI foundations</strong> — Model features ship with no evals or observability, and then no one
-  can diagnose quality regressions.</li>
+<li><strong>Invisible debt</strong> never reaches the roadmap, so it compounds until the team grinds to a halt.</li>
+<li><strong>Estimates treated as promises</strong> get committed to customers at the optimistic end of the range.</li>
+<li><strong>Debt always losing</strong> happens when features beat paydown every time, because the cost of the
+  debt was never made concrete.</li>
+<li><strong>AI features with no foundations</strong> ship without evals or observability, and nobody can
+  diagnose the first quality drop.</li>
+<li><strong>Squeezing instead of decomposing</strong> talks the number down without changing the scope, which
+  tends to produce the original date anyway, minus the tests.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Is the debt we're taking on deliberate and scheduled for paydown — or silent?</li>
-<li class="task todo">Are debt-paydown items on the <em>same</em> priority map as features?</li>
-<li class="task todo">Do I understand <em>why</em> an estimate is what it is, not just the number?</li>
-<li class="task todo">Have I treated wide estimates as a signal to investigate, not to squeeze?</li>
-<li class="task todo">For AI work, are evals and observability funded as first-class, not "later"?</li>
+<li class="task todo">Put this quarter's debt items on the same effort-and-impact map as your features.</li>
+<li class="task todo">For the next large estimate, ask what makes it large and write down the pieces.</li>
+<li class="task todo">When a range is wide, ask for a spike before you commit to a date.</li>
+<li class="task todo">Agree with your engineering lead how debt gets time, as a share or as a lane, and check it
+      each quarter.</li>
+<li class="task todo">For each AI feature, confirm that evals and observability are funded, not deferred.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="how-systems-are-built.html">How systems are built</a></li>
-<li><a href="reliability-and-failure.html">Reliability &amp; failure</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
+<li><a href="how-systems-are-built.html">How systems are built</a>: why a change in one box spreads to others.</li>
+<li><a href="reliability-and-failure.html">Reliability &amp; failure</a>: what unpaid debt looks like in production.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: the debt specific to AI features.</li>
+<li><a href="../technical-product-management/prioritization-and-roadmaps.html">Prioritization &amp; roadmaps</a>
+  (technical product management): putting debt into the order of work.</li>
+<li><a href="../ai-assisted-development/measuring-and-governing.html">Measuring and governing</a> (AI-assisted
+  development): what to measure when agents write some of the code.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>METR, <a href="https://metr.org/blog/2026-02-24-uplift-update/"><em>We are Changing our Developer Productivity Experiment
+  Design</em></a>, 24 February 2026 (the 2025 result of
+  19% longer, and the follow-up described as an unreliable signal) (as of 2026-12-06).</li>
+<li>METR, <a href="https://metr.org/about"><em>About</em></a> (the full name, Model Evaluation and Threat Research) (as
+  of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="reliability-and-failure.html"><span class="lbl">← Previous</span><span class="ttl">Reliability &amp; failure</span></a><a class="navcard next" href="security-and-privacy.html"><span class="lbl">→ Next</span><span class="ttl">Security &amp; privacy sense</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#prioritizing-effort-vs-impact">Prioritizing: effort vs. impact</a><a class="h2" href="#understanding-technical-debt">Understanding technical debt</a><a class="h2" href="#reading-an-estimate">Reading an estimate</a><a class="h2" href="#a-worked-pass-reading-a-3-weeks-for-a-form">A worked pass: reading a &quot;3 weeks for a form&quot;</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#debt-charges-interest">Debt charges interest</a><a class="h2" href="#put-debt-on-the-same-map-as-features">Put debt on the same map as features</a><a class="h2" href="#reading-an-estimate">Reading an estimate</a><a class="h2" href="#from-the-show-how-much-time-for-debt">From the show: how much time for debt?</a><a class="h2" href="#worked-example-three-weeks-for-a-form">Worked example: &quot;three weeks for a form&quot;</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

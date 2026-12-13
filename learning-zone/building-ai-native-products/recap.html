@@ -59,12 +59,15 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Recap</span>
     <h1>Building AI-native products — recap &amp; real-world examples</h1>
   </div>
-  <div class="MarkdownContent"><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>This page pulls the track together. It starts with a few real, sourced cases where the ideas show up, then a table with one judgement lesson and one practice lesson per skill, and it ends with a self-test you can use to check what stuck. The worked examples in the lessons all follow Mossdraft, an invented support copilot, so any question below that uses its numbers is an illustration rather than a report.</p>
 <h2 id="real-world-examples">Real-world examples</h2>
-<p><strong>Eighteen guidelines for human-AI interaction (2019).</strong> Researchers at Microsoft proposed 18 design guidelines for human-AI interaction and published them as an interactive library. They include "Make clear what the system can do", "Make clear how well the system can do what it can do", "Support efficient correction" and "Scope services when in doubt". 🎯 <em>Takeaway:</em> the practices in <a href="designing-for-ambiguity.html">designing for ambiguity</a> are written down and testable. Use them as a review checklist.</p>
-<p><strong>Workflows and agents are different things (2024).</strong> Anthropic's engineering team describes workflows as systems where models and tools follow code paths set in advance, and agents as systems where the model directs its own process and tool use. It advises finding the simplest solution and adding complexity only when it demonstrably improves outcomes, and notes that agents bring higher costs and the potential for compounding errors. 🎯 <em>Takeaway:</em> <a href="designing-agentic-flows.html">start with a workflow</a>, and add agent freedom where the task needs it.</p>
-<p><strong>Tool design is interface design (2024).</strong> The same post reports that, for a coding benchmark, changing a tool so that it always required absolute file paths made the model use it flawlessly. It also advises giving tools the same prompt-engineering care as prompts and making mistakes hard. 🎯 <em>Takeaway:</em> the <a href="agentic-flows-practice.html">tool table</a> is a design artifact, not an engineering detail.</p>
-<p><strong>Capability is uneven (2023).</strong> A Harvard Business School working paper on consultants using a language model described a "jagged technological frontier": tasks that look similar can fall on either side of what the model does well. This source was not re-opened for this track. 🎯 <em>Takeaway:</em> <a href="model-intuition-practice.html">probe on your own tasks</a>, because a general score will not tell you where your edge lies.</p>
+<p><strong>Eighteen guidelines for human-AI interaction (2019).</strong> Researchers at Microsoft proposed 18 design guidelines for human-AI interaction and later published them as an interactive library. They include "Make clear what the system can do", "Make clear how well the system can do what it can do", "Support efficient correction" and "Scope services when in doubt". The practices in <a href="designing-for-ambiguity.html">Designing for ambiguity</a> are written down and testable, so a team can use them as a review checklist rather than relying on taste.</p>
+<p><strong>Workflows and agents are different things (2024).</strong> Anthropic's engineering team describes workflows as systems where models and tools follow code paths set in advance, and agents as systems where the model directs its own process and tool use. It advises finding the simplest solution and adding complexity only when needed. That's the reason <a href="designing-agentic-flows.html">Designing agentic flows</a> starts from a workflow and adds agent freedom only where the task needs it.</p>
+<p><strong>Tool design is interface design (2024).</strong> The same post reports that, in its coding agent work, changing a tool so that it always required absolute file paths led the model to use it flawlessly. It also advises giving tool descriptions the same care as prompts. The <a href="agentic-flows-practice.html">tool table</a> is a design artifact for that reason, not an engineering detail left to the end.</p>
+<p><strong>Capability is uneven (2023).</strong> BCG's write-up of an experiment with its own consultants found that on a task chosen to sit outside the model's capability, consultants using GPT-4 performed 23% worse than those working without it. Tasks that look similar can fall on either side of what a model does well. <a href="model-intuition-practice.html">Probe on your own tasks</a>, because a general score won't tell you where your edge lies, and <a href="../product-sense/product-sense-for-ai.html">Product sense for AI</a> covers the study in more depth.</p>
 <h2 id="module-recap">Module recap</h2>
 <table>
 <thead>
@@ -108,7 +111,7 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </tr>
 </tbody>
 </table>
-<p><strong>The through-line.</strong> An AI-native product is designed around uncertainty. You decide what the model should do. You measure it with evals and improve it step by step. You shape the flow so that people can trust it, check it and correct it. And you keep watching how real people behave, because their trust moves.</p>
+<p>The through-line is that an AI-native product is designed around uncertainty. You decide what the model should do, measure it with evals and improve it step by step. You shape the flow so that people can trust it, check it and correct it. And you keep watching how real people behave, because their trust moves over weeks and months, not only at launch.</p>
 <blockquote>
 <p><strong>Walk-away question:</strong> <em>"For our feature, can I show the spec, the model choice, the eval set with a holdout, the agent's limits and risks, the research findings and the launch gate, and name the weakest of the five?"</em></p>
 </blockquote>
@@ -117,7 +120,7 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 <li>
 <p><strong>A new AI feature opens with a blank chat box. What is the likely problem, and what do you do first?</strong>
  <br />
-<details><summary>Answer</summary>Users do not know what to ask or what the system can do. Make it opinionated: set the scope, offer a starting point such as a ready draft, and design how uncertainty and correction appear. (<a href="designing-for-ambiguity.html">Lesson 1</a>)</details></p>
+<details><summary>Answer</summary>Users don't know what to ask or what the system can do. Make it opinionated: set the scope, offer a starting point such as a ready draft, and design how uncertainty and correction appear. (<a href="designing-for-ambiguity.html">Lesson 1</a>)</details></p>
 </li>
 <li>
 <p><strong>Name the parts of a one-page AI feature spec that a classic spec leaves out.</strong>
@@ -125,9 +128,9 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 <details><summary>Answer</summary>Examples of accepted and rejected outputs, what happens when the model is unsure or wrong, a quality bar with a definition of pass, and a launch gate. (<a href="ux-practice-the-ai-feature-spec.html">Lesson 2</a>)</details></p>
 </li>
 <li>
-<p><strong>What is the jagged frontier, and how do you find it for your product?</strong>
+<p><strong>Model capability is uneven. What does that mean, and how do you find the edge for your product?</strong>
  <br />
-<details><summary>Answer</summary>Capability is uneven: a model can do a hard task and fail at an easy-looking one. You find the edge by probing on real inputs and reading the failures. (<a href="model-intuition.html">Lesson 3</a>)</details></p>
+<details><summary>Answer</summary>Capability is uneven, so a model can do a hard task and fail at an easy-looking one. You find the edge by probing on real inputs, reading the failures and keeping the cases that still fail. (<a href="model-intuition.html">Lesson 3</a>)</details></p>
 </li>
 <li>
 <p><strong>A model fails because it lacks a policy fact. What is the first lever to try?</strong>
@@ -137,12 +140,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 <li>
 <p><strong>In a bake-off, what do you set before you look at any result?</strong>
  <br />
-<details><summary>Answer</summary>The constraints: the quality bar, the latency the user will tolerate, the cost per use, and the must-not-fail cases. Then pick the cheapest model that meets all of them. (<a href="model-intuition-practice.html">Lesson 4</a>)</details></p>
+<details><summary>Answer</summary>The constraints: the quality bar, the latency the user will tolerate, the cost per use, and the must-not-fail cases. Then pick the cheapest model that meets all of them, and name a fallback. (<a href="model-intuition-practice.html">Lesson 4</a>)</details></p>
 </li>
 <li>
 <p><strong>61% of drafts are sent with no edit. Is that good?</strong>
  <br />
-<details><summary>Answer</summary>Not necessarily. It may mean the output is good or that users did not look. Sample and read the no-edit cases. In the example, 6 of 40 held a wrong detail. (<a href="from-pixels-to-evals.html">Lesson 5</a>)</details></p>
+<details><summary>Answer</summary>Not necessarily. It may mean the output is good or that users didn't look, so sample and read the no-edit cases. In the lesson's invented example, 6 of 40 held a wrong detail. (<a href="from-pixels-to-evals.html">Lesson 5</a>)</details></p>
 </li>
 <li>
 <p><strong>Why is a 2-point gain on a 200-case eval not a win?</strong>
@@ -152,34 +155,34 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 <li>
 <p><strong>Why use offline evals and A/B tests together?</strong>
  <br />
-<details><summary>Answer</summary>Offline evals are fast and controlled, so they pick what to try. A/B tests measure real value, so they confirm what ships. (<a href="from-pixels-to-evals.html">Lesson 5</a>)</details></p>
+<details><summary>Answer</summary>Offline evals are fast and controlled, so they pick what to try. A/B tests measure what real users do, so they confirm what ships. Online scorers on live logs feed new failures back into the offline set. (<a href="from-pixels-to-evals.html">Lesson 5</a>)</details></p>
 </li>
 <li>
-<p><strong>The dev score rose from 80% to 88%, and the holdout barely moved. What happened?</strong>
+<p><strong>The dev score rose from 79% to 88%, and the holdout barely moved. What happened?</strong>
  <br />
-<details><summary>Answer</summary>The prompt was overfitted to the dev set, in the example by copying dev-like cases into it. Trust the holdout, refresh the dev set from production and keep the log. (<a href="hill-climbing-in-practice.html">Lesson 6</a>)</details></p>
+<details><summary>Answer</summary>The prompt was overfitted to the dev set, in the lesson's invented example by adding examples close to dev cases. Trust the holdout, refresh the dev set from production and keep the log. (<a href="hill-climbing-in-practice.html">Lesson 6</a>)</details></p>
 </li>
 <li>
 <p><strong>Workflow or agent: how do you choose?</strong>
-    <details><summary>Answer</summary>Use a workflow when you can write the steps in advance. Use an agent when the number of steps is unknown and the path cannot be fixed. Add complexity only when it demonstrably helps. (<a href="designing-agentic-flows.html">Lesson 7</a>)</details></p>
+    <details><summary>Answer</summary>Use a workflow when you can write the steps in advance. Use an agent when the number of steps is unknown and the path can't be fixed. Add complexity only when it helps. (<a href="designing-agentic-flows.html">Lesson 7</a>)</details></p>
 </li>
 <li><strong>What are the four levels of autonomy, and how does a product move up?</strong>
-    <details><summary>Answer</summary>Suggest, act with approval, act and notify, act silently. Move up only on evidence, such as approval and edit rates and zero severe errors over a stated volume. (<a href="designing-agentic-flows.html">Lesson 7</a>)</details></li>
+    <details><summary>Answer</summary>Suggest (the agent proposes, the user does everything), act with approval (the user approves each action), act and notify (the agent acts within limits and tells the user), and act silently (the agent acts within limits and only logs what it did). Place each action by how good the model is at it and how high the stakes are, and move up only on evidence written down in advance. (<a href="designing-agentic-flows.html">Lesson 7</a>)</details></li>
 <li><strong>What makes an approval prompt protect users?</strong>
     <details><summary>Answer</summary>A plain preview of who, what and how much, with the reason and source, a safe default and no prompts on low-risk actions. Track approval and edit rates. (<a href="agentic-flows-practice.html">Lesson 8</a>)</details></li>
 <li><strong>Define over-reliance and under-reliance, and say what the goal is.</strong>
-    <details><summary>Answer</summary>Over-reliance is accepting output without checking. Under-reliance is ignoring or redoing good output. The goal is calibrated trust: reliance that matches reliability on each task. (<a href="how-users-behave-with-agents.html">Lesson 9</a>)</details></li>
+    <details><summary>Answer</summary>Over-reliance is accepting output without checking. Under-reliance is ignoring or redoing good output. The goal is calibrated trust, meaning reliance that matches reliability on each task. (<a href="how-users-behave-with-agents.html">Lesson 9</a>)</details></li>
 <li><strong>Why ask "tell me about the last time the agent was wrong" instead of "do you trust it"?</strong>
-    <details><summary>Answer</summary>Specific past episodes show real behaviour. Opinions about trust do not predict what people do. (<a href="researching-agent-interactions.html">Lesson 10</a>)</details></li>
+    <details><summary>Answer</summary>Specific past episodes show what people actually did. General opinions about trust often differ from behaviour, so they're a weak guide on their own. (<a href="researching-agent-interactions.html">Lesson 10</a>)</details></li>
 <li><strong>What are the three parts of a launch gate?</strong>
     <details><summary>Answer</summary>Ship, widen and roll back, each with numbers: quality on the holdout, severe incidents, rates such as light-edit, cost and latency, and a named kill-switch owner. (<a href="capstone-ship-one-ai-native-feature.html">Capstone</a>)</details></li>
 </ol>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>Saleema Amershi et al., <em>Guidelines for Human-AI Interaction</em>, CHI 2019, and Microsoft's HAX Toolkit design library (microsoft.com/en-us/haxtoolkit/library), read 2026-10.</li>
-<li>Anthropic, "Building effective agents", anthropic.com/engineering/building-effective-agents, 2024-12-19, read 2026-10. The page notes that much of its tooling description has changed since December 2024.</li>
-<li>Fabrizio Dell'Acqua et al., <em>Navigating the Jagged Technological Frontier</em>, Harvard Business School working paper, 2023. Not re-opened.</li>
-<li>Relay and all numbers in the questions come from invented teaching examples. This track's fact-check is pending.</li>
+<li>Saleema Amershi and others, <a href="https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/"><em>Guidelines for Human-AI Interaction</em></a>, Microsoft Research, 2019, and the <a href="https://www.microsoft.com/en-us/haxtoolkit/library/">HAX Toolkit guidelines library</a>, both as of 2026-12-08.</li>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, 19 December 2024, as of 2026-12-08. The page notes that much of the tooling it describes has changed since December 2024.</li>
+<li>BCG, <a href="https://www.bcg.com/publications/2023/how-people-create-and-destroy-value-with-gen-ai">How People Can Create—and Destroy—Value with Generative AI</a>, 21 September 2023, as of 2026-12-08: participants using GPT-4 on a task outside the model's frontier performed 23% worse than those without it.</li>
+<li>Mossdraft and all numbers in the questions come from invented teaching examples.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="capstone-ship-one-ai-native-feature.html"><span class="lbl">← Previous</span><span class="ttl">Capstone: ship one AI-native feature</span></a><span></span></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
   </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#real-world-examples">Real-world examples</a><a class="h2" href="#module-recap">Module recap</a><a class="h2" href="#test-yourself">Test yourself</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>

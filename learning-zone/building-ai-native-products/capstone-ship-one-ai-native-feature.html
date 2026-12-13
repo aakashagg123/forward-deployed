@@ -59,18 +59,13 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 11</span>
     <h1>Capstone: ship one AI-native feature</h1>
   </div>
-  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-ai-feature-from-idea-to-launch.html">One AI feature, from idea to launch →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-10 · Volatility: fast</em></p>
-<h2 id="tldr">TL;DR</h2>
-<p>Each practice lesson gave you one artifact. Together they are the plan for shipping a feature: a spec, a model choice, an eval set and log, an agent spec with a risk register, and a research plan. This capstone puts them in order, checks that they agree with each other and ends with a <strong>launch gate</strong>: a short list of conditions that must be true before you ship, before you widen and when you roll back.</p>
-<p>The point is to see the five skills as one system. The spec sets the job. Model intuition says what is possible. Evals show whether it works. The agent design bounds what it can do. User research shows what happens when real people use it. A gap in any one of them shows up in the others.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI product leader</strong></p>
-<p><strong>Why it matters</strong> — Most AI launches fail in the joints between skills: a great model with no evals, a clever agent with no research, a polished UI over a weak model. The capstone checks the joints.</p>
-<p><strong>What it changes in your decisions</strong> — You review a feature by its whole plan, and you hold the launch until each skill has evidence. You set widening and rollback conditions in advance.</p>
-<p><strong>Ask your team</strong> — <em>"Which of the five skills has the weakest evidence today, and what would we do about it before launch?"</em></p>
-<p><strong>Risk if ignored</strong> — A launch that is strong in four skills and fails on the fifth, in public.</p>
-</blockquote>
-<h2 id="the-mental-model-five-skills-one-gate">The mental model: five skills, one gate</h2>
+  <div class="MarkdownContent"><div class="explainer-link"><div class="Alert" data-variant="soft" data-color="info"><div class="Indicator"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.25a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm1.25 9.25h-2.5a.75.75 0 0 1 0-1.5h.5v-3h-.5a.75.75 0 0 1 0-1.5h1.25a.75.75 0 0 1 .75.75V13h.5a.75.75 0 0 1 0 1.5Z"/></svg></div><div class="Content"><div class="Message"><div class="Title">Visual explainer</div><div class="Description">See it step by step: <a href="../explainers/one-ai-feature-from-idea-to-launch.html">One AI feature, from idea to launch →</a>. It follows one example through the stages, with a picture at each.</div></div></div></div></div><p><em>Last reviewed: 2026-12 · Volatility: medium</em></p>
+<!-- voice: human -->
+
+<p>It's launch review, and every team brings its best slide. Design shows a polished draft view, the ML lead shows a model that tops the internal bake-off, and the eval dashboard is green. Then someone asks whether the bad-day scenarios from the agent spec are in the eval set, and nobody is sure. Each piece is strong on its own. What this capstone checks is whether the pieces agree with each other, because the gaps between them are where a launch tends to break.</p>
+<h2 id="five-artifacts-one-plan">Five artifacts, one plan</h2>
+<p>Each practice lesson gave you one artifact. Together they're the plan for shipping a feature: a spec, a model choice, an eval set and log, an agent spec with a risk register, and a research plan. This capstone puts them in order, checks that they agree, and ends with a <strong>launch gate</strong>, a short list of conditions that must be true before you ship, before you widen, and that trigger a rollback.</p>
+<p>The point is to see the five skills as one system. The spec sets the job, and model intuition says what's possible. Evals show whether it works, the agent design bounds what it can do, and user research shows what happens when real people use it. A gap in any one of them tends to show up in the others, usually at the worst moment.</p>
 <style>
 .dgm-cs{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-discovery-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -112,18 +107,10 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
   <p class="dgm-cs-foot">Ship small. Widen on evidence. Roll back on the written conditions.</p>
 </div>
 
-<h2 id="mechanics">Mechanics</h2>
-<h3 id="step-1-assemble-the-plan">Step 1: assemble the plan</h3>
-<p>Put the artifacts on one page each, in order.</p>
-<ol>
-<li><strong>Spec</strong> from <a href="ux-practice-the-ai-feature-spec.html">lesson 2</a>.</li>
-<li><strong>Model decision record</strong> from <a href="model-intuition-practice.html">lesson 4</a>.</li>
-<li><strong>Eval set, tally and hill-climb log</strong> from <a href="hill-climbing-in-practice.html">lesson 6</a>.</li>
-<li><strong>Agent spec, risk register and approval cards</strong> from <a href="agentic-flows-practice.html">lesson 8</a>.</li>
-<li><strong>Research plan and findings</strong> from <a href="researching-agent-interactions.html">lesson 10</a>.</li>
-</ol>
-<h3 id="step-2-check-the-joints">Step 2: check the joints</h3>
-<p>Read across the artifacts and look for mismatches.</p>
+<h3 id="assemble-the-plan">Assemble the plan</h3>
+<p>Put the artifacts on one page each, in order. First the spec from <a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a>, then the model decision record from <a href="model-intuition-practice.html">Practice: probing and choosing models</a>. Next come the eval set, tally and hill-climb log from <a href="hill-climbing-in-practice.html">Practice: hill climbing</a>, and the agent spec, risk register and approval cards from <a href="agentic-flows-practice.html">Practice: the agent spec and risk register</a>. Last is the research plan and its findings from <a href="researching-agent-interactions.html">Practice: researching agent interactions</a>.</p>
+<h3 id="check-the-joints">Check the joints</h3>
+<p>Read across the artifacts and look for places where they disagree. The table lists the six joints worth checking every time.</p>
 <table>
 <thead>
 <tr>
@@ -158,32 +145,37 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
 </tr>
 </tbody>
 </table>
-<h3 id="step-3-write-the-launch-gate">Step 3: write the launch gate</h3>
-<p>A gate has three parts, each with numbers.</p>
-<ul>
-<li><strong>Ship</strong> (to a small group): the quality bar is met on the holdout, no must-not-fail case fails, limits and kill switch work in the sandbox, and the register has no open high-impact risk without a control.</li>
-<li><strong>Widen</strong> (to more users): after a set period, quality signals hold, severe incidents are zero, approval and edit rates are in range, and research shows no sign of over-reliance.</li>
-<li><strong>Roll back</strong>: any severe incident, a quality signal below a floor, cost or latency beyond a limit, or a finding of harm.</li>
-</ul>
-<h3 id="step-4-plan-the-first-month">Step 4: plan the first month</h3>
-<p>Name an owner for each check. Set dates for the first readout, the first eval refresh and the first research round after launch. Decide who can pull the kill switch without asking.</p>
-<h2 id="tradeoffs-and-decisions">Tradeoffs and decisions</h2>
-<ul>
-<li><strong>Ship early vs. complete evidence.</strong> Small releases give real data. Skipping the gate gives incidents.</li>
-<li><strong>One gate vs. staged gates.</strong> One for each stage keeps decisions honest.</li>
-<li><strong>Owner per check vs. a team.</strong> A named owner acts. A team waits.</li>
-<li><strong>Perfect plan vs. useful plan.</strong> A plan that is one page per artifact is enough.</li>
-</ul>
-<h2 id="failure-modes">Failure modes</h2>
-<ul>
-<li><strong>Plan in pieces.</strong> Artifacts that disagree with each other.</li>
-<li><strong>Gate as ritual.</strong> Conditions without numbers.</li>
-<li><strong>No rollback rule.</strong> Rollback needs a debate during an incident.</li>
-<li><strong>No owner.</strong> Nobody runs the first-month checks.</li>
-<li><strong>Evidence from the team only.</strong> No outside users before widening.</li>
-</ul>
-<h2 id="under-the-hood">Under the hood</h2>
-<p>The template is the <strong>launch gate</strong>.</p>
+<h3 id="write-the-launch-gate">Write the launch gate</h3>
+<p>A gate has three parts, and each needs numbers. <strong>Ship</strong> to a small group when the quality bar is met on the holdout, no must-not-fail case fails, the limits and kill switch work in the sandbox, and the register has no open high-impact risk without a control. <strong>Widen</strong> to more users when, after a set period, quality signals hold, severe incidents are zero, approval and edit rates are in range, and research shows no sign of over-reliance. <strong>Roll back</strong> on any severe incident, a quality signal below a floor, cost or latency beyond a limit, or a finding of harm.</p>
+<h3 id="plan-the-first-month">Plan the first month</h3>
+<p>Name an owner for each check, and set dates for the first readout, the first eval refresh and the first research round after launch. Decide who can pull the kill switch without asking anyone. That last decision feels small in a planning meeting, though it decides how long a bad night lasts.</p>
+<h2 id="the-tradeoffs">The tradeoffs</h2>
+<p>Shipping early gets you real data, and skipping the gate gets you incidents. So the usual answer is to ship small behind a gate rather than to choose between speed and safety. One gate per stage keeps decisions honest, at the cost of more meetings. A named owner for each check acts, while a team tends to wait for someone else. And a useful plan beats a perfect one, because one page per artifact is enough to find the gaps.</p>
+<h2 id="from-the-show-launch-early-or-get-accuracy-first">From the show: launch early, or get accuracy first?</h2>
+<p>Practitioners on the show disagree about how much quality you need before a launch. Marily Nika, whom the episode introduces as an AI PM at Google, argued against waiting for perfection, describing a minimum viable quality and a gated early release.</p>
+<blockquote>
+<p>"But the pitfall is thinking that you need to be perfect in order to launch."
+— Marily Nika, <a href="https://www.youtube.com/watch?v=GQd54gFtQJE"><em>How to Become and Succeed as an AI Product Manager in 2026</em></a>, The Growth Podcast, around 01:04:07</p>
+<p>"Just gate something, tell people, hey, this is only for a few trusted folks, and we need your feedback, there's going to be hallucinations."
+— Marily Nika, <a href="https://www.youtube.com/watch?v=GQd54gFtQJE"><em>How to Become and Succeed as an AI Product Manager in 2026</em></a>, The Growth Podcast, around 01:04:07</p>
+</blockquote>
+<p>Matt Arbesfeld, whom the episode introduces as the founder and CEO of LogRocket, put the weight on the other side. In the same answer, he described how users stop trusting a product after it gets things wrong.</p>
+<blockquote>
+<p>"So building very accurate AI products and ensuring that accuracy before you launch it too widely, I'd say is the biggest challenge we've run into with AI."
+— Matt Arbesfeld, <a href="https://www.youtube.com/watch?v=LofdaeSJiLs"><em>15 Steps to Build a $100M+ AI Company</em></a>, The Growth Podcast, around 45:02</p>
+</blockquote>
+<p>Read closely, the two views fit together, and the launch gate is how. Nika's gated release is the "ship small" step, to trusted users who know it will make mistakes. Arbesfeld's warning is about launching "too widely", which is the "widen" step, and that's where the gate should demand evidence of accuracy. Where you set each bar depends on how much a wrong answer costs your users and how quickly a lost user comes back.</p>
+<h2 id="worked-example-mossdraft-goes-to-ten-agents">Worked example: Mossdraft goes to ten agents</h2>
+<p><em>Mossdraft is the invented support copilot used throughout this track. All details and numbers are made up for teaching.</em></p>
+<p>The Mossdraft team assembled its five artifacts and found three gaps. The spec's must-not-fail cases weren't all in the eval set, so they added four, which took the must-not-fail list from the 8 used in the bake-off to 12. The refund agent's "crash repeats a refund" scenario had a control but no test, so they ran it. And research showed that agents skimmed the approval card, so they moved the order id to the top in bold.</p>
+<p>There was also a gap in the numbers. The hill-climbing log ended at a holdout of 46 of 60 (77%), well short of the 85% quality bar in the spec. Three more rounds followed: better retrieval of order history, a fix for orders with several items, and a shorter opening line. The holdout rose to 52 of 60, which is 86.7% and clears the bar. The team logged each round the same way as before, with fixed and broken counts.</p>
+<p>The gate read as follows. <strong>Ship</strong> to 10 agents if the holdout is at least 85% (51 of 60 or better), none of the 12 must-not-fail cases fails, and the sandbox bad-day tests pass. <strong>Widen</strong> to all agents after two weeks if the light-edit rate is between 50% and 80% (a very high rate may mean skimming), there are no severe incidents, and a diary round shows no new over-reliance. <strong>Roll back</strong> on any wrong refund, a holdout score under 80% (fewer than 48 of 60), p95 latency over 3 seconds, or cost over $6 per 1,000 drafts. The support lead owned the kill switch and could pull it alone.</p>
+<p>After two weeks the light-edit rate was 88%, above the range. The team didn't widen on schedule. It added the random-confirmation step from the research round first, then widened once the rate came back inside the range. That delay cost two weeks of wider use, and the gate made the call without a debate.</p>
+<blockquote>
+<p><strong>Capstone step 6.</strong> Fill in the launch gate for your own feature. Run the joints check. Write down the weakest skill and what you will do about it.</p>
+</blockquote>
+<h2 id="the-template">The template</h2>
+<p>This is the launch gate. One page, filled in before the review.</p>
 <pre><code class="language-text">FEATURE:                         OWNER:                        DATE:
 Joints checked (✓ / gap):  spec↔evals ___  model↔evals ___  evals↔agent ___  agent↔research ___  research↔spec ___  cost ___
 SHIP to ___ users if:   holdout ≥ ___%   must-not-fail = 0   limits tested ___   no open high risk ___
@@ -192,37 +184,39 @@ ROLL BACK if:  any severe incident / quality &lt; ___% / cost &gt; $___ / latenc
 Kill switch: owner ___   can pull without asking: yes / no
 First-month checks: readout ___  eval refresh ___  research round ___
 </code></pre>
-<h2 id="worked-example-relay-assist-goes-to-ten-agents">Worked example: Relay Assist goes to ten agents</h2>
-<p><em>Relay is invented. All details are made up for teaching.</em></p>
-<p>The Relay team assembled its five artifacts and found three gaps. The spec's must-not-fail cases were not all in the eval set, so they added four. The refund agent's "crash repeats a refund" scenario had a control but no test, so they ran it. And research showed that agents skimmed the approval card, so they added the order id in bold at the top.</p>
-<p>The gate read: <strong>Ship</strong> to 10 agents if holdout is at least 85%, none of 12 must-not-fail cases fails and the sandbox bad-day tests pass. <strong>Widen</strong> to all agents after two weeks if light-edit rate is between 50% and 80% (very high may mean skimming), there are no severe incidents, and a diary round shows no new over-reliance. <strong>Roll back</strong> on any wrong refund, a holdout score under 80%, p95 latency over 3 seconds, or cost over $6 per 1,000 drafts. The support lead owned the kill switch and could pull it alone. After two weeks, the light-edit rate was 88%, which was above the range. The team widened only after adding the random-confirmation step from the research round.</p>
-<blockquote>
-<p><strong>Capstone step 6.</strong> Fill in the launch gate for your own feature. Run the joints check. Write down the weakest skill and what you will do about it.</p>
-</blockquote>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li class="task todo">Are all five artifacts on one page each and in order?</li>
-<li class="task todo">Were the six joints checked, with gaps listed?</li>
-<li class="task todo">Does the gate have numbers for ship, widen and roll back?</li>
-<li class="task todo">Does each check have an owner and a date?</li>
-<li class="task todo">Can someone pull the kill switch without asking?</li>
-<li class="task todo">Is the weakest skill named, with a plan?</li>
+<li><strong>A plan in pieces.</strong> The artifacts disagree with each other, and nobody reads across them.</li>
+<li><strong>A gate as ritual.</strong> The conditions have no numbers, so every launch passes.</li>
+<li><strong>No rollback rule.</strong> Rollback needs a debate in the middle of an incident.</li>
+<li><strong>No owner.</strong> Nobody runs the first-month checks, and the readout never happens.</li>
+<li><strong>Evidence from the team only.</strong> No outside users try it before widening.</li>
+</ul>
+<h2 id="what-to-do-next">What to do next</h2>
+<ul>
+<li class="task todo">Put all five artifacts on one page each, in order.</li>
+<li class="task todo">Check the six joints and list every gap.</li>
+<li class="task todo">Give the gate numbers for ship, widen and roll back.</li>
+<li class="task todo">Give each check an owner and a date.</li>
+<li class="task todo">Decide who can pull the kill switch without asking.</li>
+<li class="task todo">Name the weakest skill, with a plan to fix it before launch.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a></li>
-<li><a href="model-intuition-practice.html">Practice: probing and choosing models</a></li>
-<li><a href="hill-climbing-in-practice.html">Practice: hill climbing</a></li>
-<li><a href="agentic-flows-practice.html">Practice: the agent spec and risk register</a></li>
-<li><a href="../technical-product-management/launches-rollouts-and-migrations.html">Launches, rollouts and migrations</a> — general launch craft.</li>
+<li><a href="ux-practice-the-ai-feature-spec.html">Practice: the AI feature spec</a> is the first artifact.</li>
+<li><a href="model-intuition-practice.html">Practice: probing and choosing models</a> gives the model decision.</li>
+<li><a href="hill-climbing-in-practice.html">Practice: hill climbing</a> gives the eval set and log.</li>
+<li><a href="agentic-flows-practice.html">Practice: the agent spec and risk register</a> gives the agent design.</li>
+<li><a href="../technical-product-management/launches-rollouts-and-migrations.html">Launches, rollouts and migrations</a> covers general launch craft.</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <ul>
-<li>This lesson combines the artifacts of the earlier lessons. Their sources are listed there.</li>
-<li>Relay and its gate are invented for teaching. This track's fact-check is pending.</li>
+<li>This lesson combines the artifacts of the earlier lessons, and their sources are listed there.</li>
+<li>Mossdraft and its gate are invented for teaching.</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="researching-agent-interactions.html"><span class="lbl">← Previous</span><span class="ttl">Practice: researching agent interactions</span></a><a class="navcard next" href="recap.html"><span class="lbl">→ Next</span><span class="ttl">Recap &amp; examples</span></a></div><footer class="foot"><strong>Core insight:</strong> An AI-native product is designed around uncertainty: you decide what the model should do, measure it with evals, and shape the flow so people can trust and correct it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-five-skills-one-gate">The mental model: five skills, one gate</a><a class="h2" href="#mechanics">Mechanics</a><a class="h3" href="#step-1-assemble-the-plan">Step 1: assemble the plan</a><a class="h3" href="#step-2-check-the-joints">Step 2: check the joints</a><a class="h3" href="#step-3-write-the-launch-gate">Step 3: write the launch gate</a><a class="h3" href="#step-4-plan-the-first-month">Step 4: plan the first month</a><a class="h2" href="#tradeoffs-and-decisions">Tradeoffs and decisions</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#under-the-hood">Under the hood</a><a class="h2" href="#worked-example-relay-assist-goes-to-ten-agents">Worked example: Relay Assist goes to ten agents</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#five-artifacts-one-plan">Five artifacts, one plan</a><a class="h3" href="#assemble-the-plan">Assemble the plan</a><a class="h3" href="#check-the-joints">Check the joints</a><a class="h3" href="#write-the-launch-gate">Write the launch gate</a><a class="h3" href="#plan-the-first-month">Plan the first month</a><a class="h2" href="#the-tradeoffs">The tradeoffs</a><a class="h2" href="#from-the-show-launch-early-or-get-accuracy-first">From the show: launch early, or get accuracy first?</a><a class="h2" href="#worked-example-mossdraft-goes-to-ten-agents">Worked example: Mossdraft goes to ten agents</a><a class="h2" href="#the-template">The template</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

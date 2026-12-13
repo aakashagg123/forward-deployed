@@ -59,31 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 02</span>
     <h1>Why prompt engineering doesn&#x27;t scale</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>A clever prompt is the fastest way to a working demo, and that speed is exactly what
-makes it dangerous: it disguises three structural weaknesses that don't show up until
-production. <strong>Fragility</strong> — a small change in phrasing breaks an output tuned on a
-handful of examples. <strong>No scale across use cases</strong> — every new scenario earns its own
-bespoke string, and the team ends up maintaining a library of brittle prompts instead of
-one adaptive system. <strong>No memory</strong> — a prompt answers in isolation unless something else
-explicitly carries context forward, so the same assistant can contradict itself between
-one call and the next. None of these are model problems. They're the predictable result
-of treating an architecture decision as a wording exercise.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — "The prompt broke" is the single most common AI-quality
-escalation, and it recurs because the underlying diagnosis — a system problem disguised
-as a wording problem — never gets fixed, only patched with one more example.</p>
-<p><strong>What it changes in your decisions</strong> — You budget engineering time for context
-infrastructure (retrieval, memory, validation) instead of budgeting PM time for prompt
-tweaking, once a feature has more than a handful of real-world scenarios.</p>
-<p><strong>Ask yourself</strong> — <em>"How many of our 'prompt fixes' this quarter were actually patches
-for a missing piece of context — a fact the model was never given?"</em></p>
-<p><strong>Risk if ignored</strong> — A growing pile of one-off prompt patches, each fixing yesterday's
-complaint while quietly breaking a case that used to work — the classic sign of a
-string doing a system's job.</p>
-</blockquote>
-<h2 id="the-mental-model-three-ways-a-prompt-only-system-breaks">The mental model: three ways a prompt-only system breaks</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>A clever prompt is the fastest way to a working demo. You write an instruction, try five examples, tweak a word, and it works. Then the feature meets real users, and the same prompt starts failing in ways that a tweak fixes for a day. Why does something that worked so well in the demo keep breaking in production?</p>
+<p>The answer is that the demo hid three weaknesses that only show up at volume. None of them is a model problem. Each comes from treating an architecture decision as a wording exercise.</p>
+<h2 id="three-ways-a-prompt-only-system-breaks">Three ways a prompt-only system breaks</h2>
 <style>
 .dgm-pl{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -140,90 +121,91 @@ string doing a system's job.</p>
   </div>
 </div>
 
-<p>Every patch loops back into the same prompt, and the loop is the tell: each fix makes
-the next fix more likely, because the underlying gap — no system, just a string — never
-closes.</p>
-<h2 id="the-three-failure-patterns-in-practice">The three failure patterns, in practice</h2>
-<ul>
-<li><strong>Fragility.</strong> A prompt tuned on "how do I request a refund?" breaks on "can I get my
-  money back if I cancel mid-cycle?" — same intent, different words, no output. Real
-  inputs are never as clean as the five examples a prompt was tuned against, and a
-  fragile feature degrades exactly when volume (and scrutiny) is highest.</li>
-<li><strong>No scale across use cases.</strong> Every new scenario — drafting a PRD, summarizing a
-  competitor, answering a niche support question — gets its own hand-tuned prompt. That
-  library of bespoke strings is operational debt with a name attached: someone has to
-  remember which prompt does what, and update all of them when the underlying policy
-  changes.</li>
-<li><strong>No memory.</strong> A prompt answers in isolation unless something else supplies history.
-  Without it, an AI roadmap assistant can recommend the SMB segment on Monday and
-  enterprise-only on Tuesday, because nothing told it what was decided last week. This is
-  a context-engineering problem, not a memory <em>feature</em> problem — see
-  <a href="../memory-and-context/index.html">Memory &amp; context</a> for how to scope memory once you've
-  decided you need it.</li>
-</ul>
-<h2 id="the-diagnostic-is-this-a-prompt-problem-or-a-context-problem">The diagnostic: is this a prompt problem or a context problem?</h2>
-<p>Before rewriting a prompt again, ask which of these it actually is:</p>
+<p><strong>Fragility:</strong> A prompt tuned on "how do I request a refund?" may stumble on "can I get my money back if I cancel mid-cycle?" The intent is the same and the words are different. Real inputs are never as clean as the five examples a prompt was tuned on, and a fragile feature tends to wobble just when volume and scrutiny are highest.</p>
+<p><strong>No scale across use cases:</strong> Every new scenario, from drafting a PRD to answering a niche support question, earns its own hand-tuned prompt. That library of one-off strings is operational debt. Someone has to remember which prompt does what, and update all of them when the policy underneath changes.</p>
+<p><strong>No memory:</strong> A prompt answers in isolation unless something else supplies the history. Without it, an AI roadmap assistant can recommend the small and medium-sized business (SMB) segment on Monday and enterprise only on Tuesday, because nothing told it what was decided last week. That is a context problem before it is a memory feature, and <a href="../memory-and-context/index.html">Memory &amp; context</a> covers how to scope memory once you've decided you need it.</p>
+<p>Look at the dotted lines in the diagram. Every patch loops back into the same prompt, and each fix makes the next one more likely, because the gap underneath never closes.</p>
+<h2 id="from-the-show-a-live-prompt-gets-one-shot">From the show: a live prompt gets one shot</h2>
+<p>Teresa Torres, whom the episode introduces as the author of <em>Continuous Discovery Habits</em>, puts the difference well in <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, an episode of The Growth Podcast. Around 36:17 she contrasts chatting with an assistant, where a weak first prompt is easy to refine in the next turn, with a product. Once a prompt is live in your product, she says, you can't refine it in the moment. It is a one shot, so the prompt has to do the same thing reliably across thousands of instances.</p>
+<p>That is why prompt craft alone runs out. In a chat you are the missing context, because you notice the miss and add what was needed. In a product nobody is there to do that, so the context has to arrive through the system.</p>
+<h2 id="is-it-a-prompt-problem-or-a-context-problem">Is it a prompt problem or a context problem?</h2>
+<p>Before rewriting a prompt again, ask which of these four gaps you are looking at.</p>
 <ol>
-<li><strong>Is the model missing a fact it needs?</strong> That's retrieval — fetch it, don't ask the
-   model to guess it or memorize it in the instructions.</li>
-<li><strong>Is the model missing what happened earlier?</strong> That's memory — decide, as a product
-   choice, what should carry forward and for whom.</li>
-<li><strong>Is the model missing live state?</strong> That's a tool call — the answer changes based on
-   something true right now, not something in the prompt.</li>
-<li><strong>Is the wording itself actually ambiguous?</strong> Only <em>this</em> one is a genuine prompt
-   problem, and it's usually the smallest of the four in practice.</li>
+<li><strong>A missing fact</strong> is a retrieval gap, so fetch the fact rather than asking the model to guess it or carry it in the instructions.</li>
+<li><strong>Missing history</strong> is a memory gap, so decide, as a product choice, what should carry forward and for whom.</li>
+<li><strong>Missing live state</strong> calls for a tool, because the answer depends on something that is true right now.</li>
+<li><strong>Ambiguous wording</strong> is the only one of the four that is a true prompt problem.</li>
 </ol>
-<p>Most "prompt is broken" tickets are actually 1, 2, or 3, mislabeled — which is exactly
-why rewording the prompt one more time so rarely holds.</p>
+<p>This lesson's judgment is that the fourth is often the smallest share, and that many "the prompt is broken" tickets turn out to be one of the first three. That is why rewording the prompt one more time so rarely holds. The worked example shows how to test the judgment on your own tickets.</p>
+<h2 id="worked-example-twenty-prompt-fix-tickets">Worked example: twenty prompt-fix tickets</h2>
+<p><em>An invented case, with illustrative ticket counts.</em></p>
+<p>Say your team closed 20 tickets last quarter that were all labelled "prompt fix". You run each one through the four questions above.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Tickets</th>
+<th>What the fix should have been</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Missing fact</td>
+<td>9</td>
+<td>Retrieval: index the new pricing page</td>
+</tr>
+<tr>
+<td>2. Missing history</td>
+<td>4</td>
+<td>Memory: carry the user's plan tier across sessions</td>
+</tr>
+<tr>
+<td>3. Missing live state</td>
+<td>3</td>
+<td>Tool call: read the account status at answer time</td>
+</tr>
+<tr>
+<td>4. Ambiguous wording</td>
+<td>4</td>
+<td>Prompt: rewrite the instruction</td>
+</tr>
+</tbody>
+</table>
+<p>Nine plus four plus three is 16. So 16 of 20 tickets, or 80%, were context gaps wearing a prompt label. Only the last 4 were wording problems. The decision this changes is where next quarter's effort goes: with numbers like these, you fund a retrieval fix and a memory scope before another round of prompt tuning. Your own split will differ, which is the reason to count it.</p>
 <h2 id="what-prompt-engineering-still-owns">What prompt engineering still owns</h2>
-<p>This lesson is not an argument against writing good prompts. The prompt is the part of
-the context you control most directly, and it still needs care. Anthropic's guidance
-puts it this way: the instructions should sit at the "right altitude." They should be
-specific enough to guide behaviour and flexible enough to give the model a strong rule
-of thumb. Two extremes fail. Hard-coded, brittle logic breaks on the first new case.
-Vague, high-level advice gives the model nothing to work with.</p>
-<p>The split is simple:</p>
+<p>None of this argues against writing good prompts. The prompt is the part of the context you control most directly. Anthropic's context-engineering post says the instructions should sit at the "right altitude", which it calls "the Goldilocks zone between two common failure modes". One failure is brittle, hard-coded logic that breaks on the first new case. The other is vague advice that assumes the model shares context it doesn't have.</p>
+<p>The work splits cleanly between the two. The prompt owns wording, structure and examples, and the <a href="../prompt-engineering/index.html">prompt engineering module</a> teaches how to write it. The pipeline owns what fills the prompt: retrieved facts, memory and live state come from systems, not from a person typing.</p>
+<p>Anthropic also says its latest models are trained for precise instruction following. In this lesson's judgment, that makes a missing fact easier to spot. A model told to answer only from the supplied documents can say the answer isn't there, and that reply is a hint that retrieval failed rather than the wording.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>The prompt owns wording, structure, and examples.</strong> How to write it is in the
-  <a href="../prompt-engineering/index.html">prompt engineering module</a>.</li>
-<li><strong>The pipeline owns what fills the prompt.</strong> Retrieved facts, memory, and live state
-  are supplied by systems, not typed by a person.</li>
+<li><strong>Prompt spaghetti:</strong> A growing, undocumented pile of one-off prompts, each tuned for one complaint, and nobody can say what happens when two of them interact.</li>
+<li><strong>Whack-a-mole tuning:</strong> Fixing today's failing example breaks yesterday's passing one, because the fix is a wording change with no test suite behind it.</li>
+<li><strong>Memory as the answer to everything:</strong> "Add memory" becomes the fix for every "the AI seems inconsistent" complaint, when the gap is really retrieval or live state.</li>
 </ul>
-<p>Current models also follow instructions more literally than older ones. That makes
-the prompt more predictable and can make missing context more visible. A model told to
-answer only from the documents can say that the answer is not there. Treat that reply as
-a signal that retrieval may have failed, not that the wording did.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li><strong>Prompt spaghetti</strong> — a growing, undocumented library of one-off prompts, each
-  tuned for a specific complaint, with no one able to say what happens if two of them
-  interact.</li>
-<li><strong>Whack-a-mole tuning</strong> — fixing today's failing example breaks yesterday's passing
-  one, because the "fix" is a wording change with no test suite behind it.</li>
-<li><strong>Mistaking memory for context in general</strong> — treating "add memory" as the answer to
-  every "the AI seems inconsistent" complaint, when the actual gap is retrieval or live
-  state.</li>
-</ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
-<ul>
-<li class="task todo">For our last three "prompt fix" tickets: run each through the four-question
-      diagnostic above — how many were actually a retrieval, memory, or tool-state gap?</li>
-<li class="task todo">Do we have an inventory of every prompt in production, or does "how many prompts do
-      we have" require asking an engineer to go look?</li>
-<li class="task todo">Is there a test suite that catches a prompt change breaking a previously-passing
-      case, or does regression get caught by users first? (Setup:
-      <a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a>.)</li>
+<li class="task todo">Run your last three "prompt fix" tickets through the four questions. Count how many were really retrieval, memory or live state.</li>
+<li class="task todo">Ask whether anyone can list every prompt in production without going to look.</li>
+<li class="task todo">Check that a test suite catches a prompt change that breaks a case that used to pass. The setup is in <a href="../prompt-engineering/prompts-in-production.html">Prompts in production</a>.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="what-is-context-engineering.html">What is context engineering, for a product leader?</a></li>
 <li><a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a></li>
 <li><a href="../memory-and-context/index.html">Memory &amp; context for the product leader</a></li>
-<li><a href="../prompt-engineering/index.html">Prompt engineering</a> — the craft this lesson does
-  not replace.</li>
+<li><a href="../prompt-engineering/index.html">Prompt engineering</a>, the craft this lesson does not replace.</li>
+<li><a href="../prompt-engineering/prompting-for-tools-and-agents.html">Prompting for tools and agents</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Anthropic, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"><em>Effective context engineering for AI agents</em></a>, 29 September 2025, as of 2026-12-11: the "right altitude" and its two failure modes.</li>
+<li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"><em>Prompting best practices</em></a>, Claude API docs, as of 2026-12-11: "Claude's latest models are trained for precise instruction following".</li>
+<li>Teresa Torres's view on live prompts, <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, The Growth Podcast, around 36:17. It is described here, not quoted, because the episode's speaker labels were inferred by machine.</li>
+<li>The worked example is invented, and its ticket counts are illustrative.</li>
+<li>Material from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and has not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="what-is-context-engineering.html"><span class="lbl">← Previous</span><span class="ttl">What is context engineering, for a product leader?</span></a><a class="navcard next" href="the-anatomy-of-a-context-pipeline.html"><span class="lbl">→ Next</span><span class="ttl">The anatomy of a context pipeline</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-three-ways-a-prompt-only-system-breaks">The mental model: three ways a prompt-only system breaks</a><a class="h2" href="#the-three-failure-patterns-in-practice">The three failure patterns, in practice</a><a class="h2" href="#the-diagnostic-is-this-a-prompt-problem-or-a-context-problem">The diagnostic: is this a prompt problem or a context problem?</a><a class="h2" href="#what-prompt-engineering-still-owns">What prompt engineering still owns</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#three-ways-a-prompt-only-system-breaks">Three ways a prompt-only system breaks</a><a class="h2" href="#from-the-show-a-live-prompt-gets-one-shot">From the show: a live prompt gets one shot</a><a class="h2" href="#is-it-a-prompt-problem-or-a-context-problem">Is it a prompt problem or a context problem?</a><a class="h2" href="#worked-example-twenty-prompt-fix-tickets">Worked example: twenty prompt-fix tickets</a><a class="h2" href="#what-prompt-engineering-still-owns">What prompt engineering still owns</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

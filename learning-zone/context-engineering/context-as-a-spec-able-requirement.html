@@ -59,28 +59,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 04</span>
     <h1>Context as a spec-able requirement</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>A PRD for an AI feature usually specs the eval bar and forgets to spec what the model
-gets to <em>see</em>. That gap is exactly why "the prompt doesn't work for this edge case" so
-often lands as an engineering surprise late in a build, instead of a scoping decision
-made up front. <strong>A context contract</strong> closes it: for every AI feature, name what the
-system must know, remember, and retrieve for the feature to be trustworthy, and where
-each of those comes from — the same rigor a PM already applies to acceptance criteria,
-just aimed one step earlier, at what the model is shown rather than what it produces.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the product leader</strong></p>
-<p><strong>Why it matters</strong> — Specs that jump straight from "what should it do" to "how do we
-know it's good" skip the step that actually determines both: what does it need to see?
-Skipping that step is where most AI feature timelines quietly slip.</p>
-<p><strong>What it changes in your decisions</strong> — Context requirements become a section of the
-spec you write and review, not a decision an engineer makes unilaterally while
-implementing the prompt.</p>
-<p><strong>Ask yourself</strong> — <em>"Does this feature's spec name what the model must know, remember,
-and retrieve — or does it stop at 'the AI will handle it'?"</em></p>
-<p><strong>Risk if ignored</strong> — A feature that demos well on the examples the spec happened to
-cover, then fails on the first real case that needed context nobody wrote down.</p>
-</blockquote>
-<h2 id="the-mental-model-the-missing-layer-in-most-ai-specs">The mental model: the missing layer in most AI specs</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Open the last PRD you wrote for an AI feature. It probably says what the feature should do, and it may set an eval bar for how good the output has to be. Does it say anywhere what the model gets to see?</p>
+<p>Many AI specs skip that part, and an engineer fills the gap while writing the prompt. That is how "it doesn't work for this edge case" turns up late in a build, as an engineering surprise, when it could have been a scoping decision made at the start. This lesson's judgment is that this gap is a common reason AI feature timelines slip. The fix is a <strong>context contract</strong>: a short section of the spec that names what the system must know, remember and retrieve for the feature to be trustworthy, and where each piece comes from.</p>
+<h2 id="the-missing-layer-in-many-ai-specs">The missing layer in many AI specs</h2>
 <style>
 .dgm-sr{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-danger-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -107,8 +91,8 @@ cover, then fails on the first real case that needed context nobody wrote down.<
 </style>
 <div class="dgm-sr">
   <span class="dgm-sr-chip">Context as a spec-able requirement</span>
-  <h4>The missing layer in most AI specs · between "what it should do" and "how we'll grade it"</h4>
-  <p class="dgm-sr-sub">Writing the context contract down is the highest-leverage addition a PM can make to an AI spec.</p>
+  <h4>The missing layer in many AI specs · between "what it should do" and "how we'll grade it"</h4>
+  <p class="dgm-sr-sub">Writing the context contract down saves engineering from guessing what the model should see.</p>
 
   <div class="dgm-sr-chain">
     <div class="dgm-sr-node">Problem statement</div>
@@ -130,75 +114,87 @@ cover, then fails on the first real case that needed context nobody wrote down.<
   </div>
 </div>
 
-<p>Most AI specs draw a straight line from "what it should do" to "how we'll grade it,"
-skipping the layer in the middle that actually makes the other two achievable. Writing
-that middle layer down is the single highest-leverage addition a PM can make to an AI
-spec, because it's the layer engineering otherwise has to guess at while building.</p>
+<p>In this lesson's experience of reading specs, many draw a straight line from "what it should do" to "how we'll grade it". The layer in the middle is what makes the other two achievable, and without it engineering has to guess while building. In this lesson's judgment, writing it down costs a page, while leaving it out can cost a rewrite.</p>
+<p>Teresa Torres, whom the episode introduces as the author of <em>Continuous Discovery Habits</em>, makes the same point from the builder's side in <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, an episode of The Growth Podcast. Around 40:05 she warns against the instinct to give the model everything it could possibly need, because models lose track of instructions in a long context well before the limit. In her framing, working out how to give the model the right context at the right time is one of the keys to the first of the differences she sees in building AI products. A context contract is where you write that answer down.</p>
 <h2 id="writing-a-context-contract">Writing a context contract</h2>
-<p>Add this alongside the eval thresholds in
-<a href="../technical-product-management/specs-prds-and-rfcs.html">specs, PRDs &amp; RFCs</a>, answering
-one question for each of the four context types from
-<a href="what-is-context-engineering.html">the opening lesson</a>, plus a fifth about size:</p>
+<p>Put it next to the eval thresholds described in <a href="../technical-product-management/specs-prds-and-rfcs.html">Specs, PRDs &amp; RFCs</a>. Answer one question for each of the four context types from <a href="what-is-context-engineering.html">the opening lesson</a>, plus a fifth about size.</p>
 <ul>
-<li><strong>Instructions &amp; policy</strong> — which rules, tone, and boundaries does this feature need
-  encoded, and who owns updating them when policy changes?</li>
-<li><strong>Retrieval</strong> — what knowledge must be fetched at query time, from where, and how
-  fresh does it need to be? (This is a scoping question, not an implementation detail —
-  see <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> for how it gets built.)</li>
-<li><strong>Memory</strong> — what, if anything, must carry forward across turns or sessions, for whom?
-  If the answer is "nothing," write that down too — it's a decision, not a default. (Full
-  framing in <a href="../memory-and-context/index.html">Memory &amp; context</a>.)</li>
-<li><strong>Live state</strong> — what must be true <em>right now</em> for a correct answer, and which tool
-  supplies it?</li>
-<li><strong>Budget and survival</strong> — how much context can each request carry before cost or
-  latency becomes a problem, and what has priority when space runs out? For an agent,
-  also name what must survive compaction (for example, "the user's stated constraints
-  and the approval status"), so a summary cannot silently drop it.</li>
+<li><strong>Instructions and policy:</strong> Which rules, tone and boundaries must the feature follow, and who updates them when the policy changes?</li>
+<li><strong>Retrieval:</strong> What knowledge must be fetched at query time, from where, and how fresh must it be? That is a scoping question, and <a href="../ai/03-rag.html#rag-architecture">RAG architecture</a> covers how it gets built.</li>
+<li><strong>Memory:</strong> What must carry forward across turns or sessions, and for whom? If the answer is "nothing", write that down too, because it's a decision. <a href="../memory-and-context/index.html">Memory &amp; context</a> has the full framing.</li>
+<li><strong>Live state:</strong> What must be true right now for a correct answer, and which tool supplies it?</li>
+<li><strong>Budget and survival:</strong> How much context can each request carry before cost or latency becomes a problem, and what has priority when space runs out? For an agent, also name what must survive compaction, such as "the user's stated constraints and the approval status", so a summary can't quietly drop it.</li>
 </ul>
-<p>A feature whose spec can answer all five specifically is ready to build. A feature where
-any answer is "we'll figure that out later" is the feature most likely to need a rewrite
-after the first week of real usage.</p>
+<p>A spec that can answer all five specifically is ready to build. A spec where any answer is "we'll figure that out later" is the one most likely to need a rewrite once real usage starts.</p>
 <h2 id="worked-example-a-renewal-risk-assistant">Worked example: a renewal-risk assistant</h2>
-<p>Proposal: flag accounts at risk of churning before a renewal call. A behavior-only spec
-says "identify at-risk accounts and summarize why." A context contract adds the missing
-layer: <strong>instructions</strong> — the company's definition of "at risk," reviewed by the CS
-lead, not invented by whoever writes the prompt; <strong>retrieval</strong> — usage trends, support
-ticket sentiment, and contract terms, refreshed daily, not whatever's cached from
-onboarding; <strong>memory</strong> — the rep's own notes from the last call, carried forward per
-account, visible only to that rep's team; <strong>live state</strong> — the current contract status
-pulled from the CRM at call time, not a stale snapshot. Each answer is a build item with
-an owner, discovered during scoping instead of during a support ticket six weeks after
-launch.</p>
-<h2 id="failure-modes">Failure modes</h2>
+<p><em>An invented case, built to show the shape of a contract.</em></p>
+<p>Say you're scoping an assistant that flags accounts at risk of churning before a renewal call. A behaviour-only spec says "identify at-risk accounts and summarise why". The context contract adds the missing layer.</p>
+<table>
+<thead>
+<tr>
+<th>Context type</th>
+<th>What the contract says</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instructions</td>
+<td>The company's definition of "at risk", reviewed by the CS (customer success) lead, not invented by whoever writes the prompt</td>
+<td>CS lead</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Usage trends, support-ticket sentiment and contract terms, refreshed daily, not whatever was cached at onboarding</td>
+<td>Data team</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>The rep's notes from the last call, carried forward per account and visible only to that rep's team</td>
+<td>Platform team</td>
+</tr>
+<tr>
+<td>Live state</td>
+<td>The current contract status, read from the CRM at call time</td>
+<td>Integrations</td>
+</tr>
+<tr>
+<td>Budget</td>
+<td>One account's context at a time; the contract terms and the rep's notes keep priority if space runs out</td>
+<td>PM</td>
+</tr>
+</tbody>
+</table>
+<p>Each row is a build item with an owner. Each was found during scoping, which is a lot cheaper than finding it in a support ticket six weeks after launch.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Behavior-only specs</strong> — a PRD that states what the feature should do and how it's
-  graded, with no section on what it's shown, leaving that decision to whoever
-  implements the prompt.</li>
-<li><strong>"The AI will figure it out"</strong> — treating context sourcing as an implementation
-  detail beneath the PM's attention, then being surprised when the implementation
-  guessed wrong.</li>
-<li><strong>A contract nobody revisits</strong> — writing the context contract once at kickoff and
-  never updating it as policy, data sources, or scope change underneath the feature.</li>
+<li><strong>Behaviour-only specs:</strong> The PRD says what the feature does and how it's graded, and nothing about what it's shown, so whoever writes the prompt decides.</li>
+<li><strong>"The AI will figure it out."</strong> Context sourcing gets treated as an implementation detail beneath the PM's attention, until the implementation guesses wrong.</li>
+<li><strong>A contract nobody revisits:</strong> It gets written at kickoff and never updated as policy, data sources or scope change underneath it.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">Does my current AI feature's spec name what it must know, remember, and retrieve —
-      as its own section, not folded into "acceptance criteria"?</li>
-<li class="task todo">For each of the four context types: is there a named owner, or does the answer
-      default to "engineering decided"?</li>
-<li class="task todo">Does the contract state a size budget and, for agents, what compaction must keep?</li>
-<li class="task todo">When policy or data sources change, is there a step that updates the context
-      contract, or does it silently go stale?</li>
+<li class="task todo">Add a context contract to your current AI feature's spec, as its own section.</li>
+<li class="task todo">Put a named owner on each of the four context types, so none defaults to "engineering decided".</li>
+<li class="task todo">State a size budget and, for an agent, what compaction must keep.</li>
+<li class="task todo">Add a step that updates the contract when policy or a data source changes.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
 <li><a href="what-is-context-engineering.html">What is context engineering, for a product leader?</a></li>
 <li><a href="../technical-product-management/specs-prds-and-rfcs.html">Specs, PRDs &amp; RFCs</a></li>
+<li><a href="../ai-assisted-development/specs-and-the-context-file.html">Specs and the context file</a> applies the same idea to a coding agent.</li>
 <li><a href="the-anatomy-of-a-context-pipeline.html">The anatomy of a context pipeline</a></li>
 <li><a href="evaluating-context-quality.html">Evaluating context quality</a></li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Teresa Torres's view on giving the model the right context at the right time, <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, The Growth Podcast, around 40:05. It is described here, not quoted, because the episode's speaker labels were inferred by machine.</li>
+<li>The worked example is invented, including its owners and budget.</li>
+<li>Material from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and has not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="the-anatomy-of-a-context-pipeline.html"><span class="lbl">← Previous</span><span class="ttl">The anatomy of a context pipeline</span></a><a class="navcard next" href="context-governance-at-scale.html"><span class="lbl">→ Next</span><span class="ttl">Context governance at scale</span></a></div><footer class="foot"><strong>Core insight:</strong> Most &quot;the model is bad&quot; problems are context problems. The fix is in what you put in front of the model, not in a bigger model.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-the-missing-layer-in-most-ai-specs">The mental model: the missing layer in most AI specs</a><a class="h2" href="#writing-a-context-contract">Writing a context contract</a><a class="h2" href="#worked-example-a-renewal-risk-assistant">Worked example: a renewal-risk assistant</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#the-missing-layer-in-many-ai-specs">The missing layer in many AI specs</a><a class="h2" href="#writing-a-context-contract">Writing a context contract</a><a class="h2" href="#worked-example-a-renewal-risk-assistant">Worked example: a renewal-risk assistant</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

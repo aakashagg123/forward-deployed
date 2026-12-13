@@ -59,33 +59,17 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">Lesson 07</span>
     <h1>Security &amp; privacy sense</h1>
   </div>
-  <div class="MarkdownContent"><h2 id="tldr">TL;DR</h2>
-<p>Security is not a feature and not a checklist at the end. It's a property of every
-decision you've already made: what data you collect, who can see it, how components
-authenticate to each other, and what an attacker gets if any one piece fails. The PM's
-share of it is concrete. Know the difference between <strong>authentication</strong> (who are you)
-and <strong>authorization</strong> (what may you do). Treat <strong>personal data as a liability you
-minimize</strong>. Ask "who can see this?" about every new surface. Assume every input — form
-field, file upload, API call, prompt — is hostile until validated. Privacy is the
-product-shaped half of the same discipline: collecting less, explaining clearly, and
-making deletion real.</p>
-<blockquote class="pm-callout">
-<p>🎯 <strong>For the AI PM</strong></p>
-<p><strong>Why it matters</strong> — AI features widen the attack surface in ways classic reviews
-miss. Prompts are a new injection vector. Model outputs are a new leakage channel.
-Training and feedback data are a new privacy commitment. A helpful agent with broad
-permissions is a phishable employee that works at machine speed.</p>
-<p><strong>What it changes in your decisions</strong> — Data minimization becomes a spec line ("the
-model sees the ticket text, not the account object"). Permissioning becomes part of
-retrieval design. "Can we learn from user data?" becomes a question you answer with
-counsel <em>before</em> the flywheel depends on it.</p>
-<p><strong>Ask yourself</strong> — <em>"If this feature's inputs were written by an attacker, what's
-the worst the system would do — and would we notice?"</em></p>
-<p><strong>Risk if ignored</strong> — The incident that costs more than the feature ever earned: a
-tenant seeing another tenant's data, a support bot exfiltrating account details, or
-a "delete my data" request you can't actually honor.</p>
-</blockquote>
-<h2 id="the-mental-model-surfaces-boundaries-blast-radius">The mental model: surfaces, boundaries, blast radius</h2>
+  <div class="MarkdownContent"><p><em>Last reviewed: 2026-12 · Volatility: fast</em></p>
+<!-- voice: human -->
+
+<p>Your team is about to launch an AI support agent (an invented feature we'll review later in the
+lesson). It can look up a customer's account, read their incoming emails and reply on its own.
+The demo went well, and the security review is booked for the week before launch. By then the
+design is frozen, so every finding will be expensive. Security isn't a checklist at the end. It's
+a property of decisions you've already made about what data you hold, who can see it and what an
+attacker gets if one piece fails. This lesson gives you the PM's share of it, which is larger than
+most PMs expect.</p>
+<h2 id="surfaces-boundaries-and-blast-radius">Surfaces, boundaries and blast radius</h2>
 <style>
 .dgm-sp{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -109,7 +93,7 @@ a "delete my data" request you can't actually honor.</p>
 <div class="dgm-sp">
   <span class="dgm-sp-chip">Surfaces, boundaries, blast radius</span>
   <h4>Users and attackers use the same door</h4>
-  <p class="dgm-sp-sub">Authentication says who you are. Authorization says what you may do. Most real leaks are the second one, checked wrong.</p>
+  <p class="dgm-sp-sub">Authentication says who you are. Authorization says what you may do. Check both, on every surface.</p>
 
   <div class="dgm-sp-pipe">
     <div class="dgm-sp-node warn">Users (and attackers)</div>
@@ -128,106 +112,190 @@ a "delete my data" request you can't actually honor.</p>
   <div class="dgm-sp-br">Blast radius question — if THIS piece is compromised, what does the attacker get? Ask it of every box above.</div>
 </div>
 
-<p>Three habits cover most of a PM's security surface:</p>
-<ul>
-<li><strong>Authentication ≠ authorization.</strong> Logging in says who you are. It says nothing
-  about what you may see. Most real-world data leaks in products are authorization
-  bugs. The classic is an ID in a URL that anyone can increment
-  (<code>/invoices/1041</code> → <code>/invoices/1042</code>), because someone checked <em>logged in</em> but not
-  <em>allowed</em>. Every spec that shows data should name <em>whose</em> data and <em>which roles</em> see
-  it — <a href="data-and-the-data-model.html">permissions are part of the data model</a>, not a
-  filter bolted on later.</li>
-<li><strong>All input is hostile.</strong> Form fields, file names, imported CSVs, webhook payloads,
-  and prompts are attacker-controlled text. Injection — sneaking instructions or code
-  into what the system treats as data — is decades old (SQL injection) and newly
-  relevant (prompt injection). The defense always takes the same shape: validate,
-  constrain, and never let untrusted input carry authority.</li>
-<li><strong>Think in blast radius.</strong> Perfect prevention doesn't exist, so bound the damage.
-  Use least-privilege credentials (the reporting service can <em>read</em> orders, not delete
-  them), keep secrets in a vault rather than code, enforce tenant isolation at the
-  data layer, and keep audit logs so you can answer <em>what happened?</em> A useful review
-  question for any component: "if this one thing were compromised tonight, what does
-  the attacker hold tomorrow?"</li>
-</ul>
+<p>Three habits cover a lot of a PM's security surface.</p>
+<p><strong>Authentication is not authorization.</strong> Logging in proves who you are, and it says nothing about
+what you may see. A classic bug is an ID in a web address that anyone can change, so
+<code>/invoices/1041</code> becomes <code>/invoices/1042</code>. Someone checked that the user was <em>logged in</em> but not
+that they were <em>allowed</em>. Engineers call this an insecure direct object reference. Every
+spec that shows data should say whose data it is and which roles may see it.
+<a href="data-and-the-data-model.html">Permissions are part of the data model</a>, not a filter added later.</p>
+<p><strong>All input is hostile until checked.</strong> Form fields, file names, imported spreadsheets, webhook
+payloads and prompts are all text an attacker can write. Injection, which means sneaking
+instructions or code into something the system treats as data, is a long-standing attack in the
+form of SQL injection and newly relevant as prompt injection. The defence has the same shape each time. You
+validate the input, constrain what it can do, and never let untrusted text carry authority.</p>
+<p><strong>Think in blast radius.</strong> Perfect prevention doesn't exist, so limit the damage. Give each part
+the narrowest credentials that work, so the reporting service can <em>read</em> orders but not delete
+them. Keep secrets in a vault rather than in code, and enforce tenant boundaries at the data layer.
+Keep audit logs too, so you can answer "what happened?" A good review question for any component is "if this
+were compromised tonight, what would the attacker hold tomorrow?"</p>
 <h2 id="privacy-is-a-product-surface">Privacy is a product surface</h2>
-<p>Security keeps attackers out; privacy is the promise you make to the users you let in.
-The PM owns more of it than any other discipline:</p>
+<p>Security keeps attackers out, while privacy is the promise you make to the people you let in. In this
+lesson's view, a PM owns a large share of it, because so much of it is decided in the spec.</p>
 <ul>
-<li><strong>Minimize at the spec.</strong> The cheapest data to protect is data you never collected.
-  Every field in a form and every event in analytics is a liability with a purpose.
-  Make the purpose explicit, and cut fields that don't have one.</li>
-<li><strong>Retention and deletion are features.</strong> "We delete your data" is an engineering
-  project — backups, warehouses, model-training sets, logs — that must be <em>designed</em>,
-  not assumed. If a deletion request today would miss three copies, you have a
-  roadmap item, not a policy.</li>
-<li><strong>Consent follows use, not collection.</strong> Data collected to process an order was not
-  thereby licensed to train a model or fuel a growth email. When the use changes, the
-  question re-opens. This is the legal-and-trust half of the
-  <a href="../technical-product-management/tpm-for-ai-products.html">data flywheel</a>.</li>
-<li><strong>Regulated categories change the game.</strong> Health, payments, minors, biometrics, and
-  location each carry regimes (HIPAA, PCI, GDPR/DPDP-class laws) with real teeth. You
-  don't need to be a lawyer. You need the reflex that says <em>this data class means we
-  call one</em>.</li>
-<li><strong>AI-specific regulation is now its own category.</strong> The EU AI Act's transparency and
-  general-purpose-AI obligations reached active enforcement in August 2026, and its
-  high-risk-system tier (risk management, data governance, technical documentation,
-  human oversight) is phased in through 2027–2028 for anyone whose product touches EU
-  users. This sits <em>alongside</em> GDPR-class privacy law, not instead of it — a feature can
-  clear a privacy review and still owe an AI Act risk classification. The reflex to add:
-  <em>does this feature's risk tier and jurisdiction mean we call counsel about the AI Act
-  specifically, not just privacy?</em></li>
+<li><strong>Minimise at the spec</strong>, because the cheapest data to protect is data you never collected. Every form
+  field and analytics event is a liability that needs a purpose, so write the purpose down and cut
+  the fields that don't have one.</li>
+<li><strong>Treat retention and deletion as features</strong>, since "we delete your data" is an engineering project
+  that has to reach backups, warehouses, training sets and logs. If a deletion request today would
+  miss three copies, you have a roadmap item rather than a policy.</li>
+<li><strong>Consent follows use, not collection.</strong> Data that was collected to process an order didn't come with
+  permission to train a model or send a marketing email. When the use changes, the question opens
+  again. This is the legal and trust side of the <a href="../technical-product-management/tpm-for-ai-products.html">data
+  flywheel</a>.</li>
+<li><strong>Know the regulated categories</strong>, because health data, card payments, children, biometrics and location
+  each come with rules that bite. Examples include the US Health Insurance Portability and
+  Accountability Act (HIPAA) for health data and the Payment Card Industry (PCI) Data Security
+  Standard for card data. Personal data more broadly falls under privacy laws such as the EU's
+  General Data Protection Regulation (GDPR). You don't
+  need to be a lawyer, but you need the reflex that says "this kind of data means we call one".</li>
 </ul>
+<p>AI now has rules of its own as well. Under the EU AI Act, the transparency duties, such as telling
+people when they're dealing with an AI system, have applied since 2 August 2026. The duties for
+high-risk systems were moved later by an amendment. The Commission's AI Act Service Desk now lists
+2 December 2027 for the high-risk uses in Annex III, and 2 August 2028 for AI built into products
+covered by Annex I. Article 2 says the Act covers providers that place AI systems on the EU market wherever
+they're based, and providers and deployers outside the EU when the system's output is used in the
+EU. Confirm with counsel whether and how it applies to you. It sits alongside privacy law rather
+than replacing it, and the full breakdown is in <a href="../ai-security-and-guardrails/governance-audit-and-compliance.html">governance, audit and
+compliance</a>.</p>
 <h2 id="what-changes-with-a-model-in-the-system">What changes with a model in the system</h2>
-<p>The AI-specific deltas, briefly — each expanded in the
-<a href="../ai/05-safety-multitenancy.html#safety-engineering">safety engineering</a> and
-<a href="../agentic-ai/safety-security-and-governance.html">agent security</a> lessons:</p>
 <ul>
-<li><strong>Prompt injection</strong> — Retrieved documents, user messages, and tool results can
-  carry instructions the model may follow. Anything that enters the context is an
-  input surface. Treat "the model read a malicious email and obeyed it" as a threat
-  model, not a curiosity.</li>
-<li><strong>Output is a leakage channel</strong> — A model with over-broad retrieval can be <em>talked
-  into</em> revealing what the asking user shouldn't see. Retrieval must enforce the same
-  authorization as the UI (<a href="../ai/05-safety-multitenancy.html#multi-tenant-isolation">tenant isolation</a>).</li>
-<li><strong>The agent is a phishable employee</strong> — An agent's tools are its permissions.
-  Review the toolbox like an access grant, and gate irreversible actions on humans.</li>
+<li><strong>Prompt injection</strong> arrives when retrieved documents, user messages or tool results carry
+  instructions that the model may follow. Anything that enters the model's context is an input
+  surface, so "the model read a malicious email and obeyed it" belongs in your threat model.</li>
+<li><strong>The lethal trifecta</strong> is Simon Willison's name, from June 2025, for three things that together
+  make an agent dangerous: access to private data, exposure to untrusted content, and the ability
+  to communicate externally. With all three, an attacker can plant instructions in the content
+  and get the agent to send the data out. In this lesson's view, removing one of the three is a
+  sturdier fix than trying to detect every malicious instruction.</li>
+<li><strong>Output becomes a leak</strong> when a model with over-broad retrieval is talked into showing a user
+  what they shouldn't see. Retrieval has to enforce the same authorization as the rest of the product
+  (<a href="../ai/05-safety-multitenancy.html#multi-tenant-isolation">tenant isolation</a> covers this).</li>
+<li><strong>Agents are identities</strong> in all but name. An agent's tools are its permissions, and its credentials are often
+  long-lived keys that nobody watches. Review an agent's toolbox the way you'd review an access
+  grant for a new employee, and put a person in front of anything irreversible.</li>
 </ul>
-<h2 id="failure-modes">Failure modes</h2>
+<p>The Open Worldwide Application Security Project (OWASP) publishes a Top 10 for large language
+model applications that works well as a review checklist. Its 2026 edition, released on 4 August
+2026, puts prompt injection first and sensitive information disclosure second. Excessive agency,
+meaning an AI given more power to act than its job needs, is third, and unbounded consumption,
+a cost and abuse risk, is sixth.</p>
+<h2 id="from-the-show-agents-are-identities">From the show: agents are identities</h2>
+<p>Jack Hirsch, Okta's vice president (VP) of product management and AI when the episode was
+recorded, argues that companies are rolling out agents without treating them as accounts to manage.</p>
+<blockquote>
+<p>"And we're not thinking about them as identities that we need to manage that are being granted access to critical resources inside of the organization."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 07:17</p>
+</blockquote>
+<p>His example is a sales system's credentials handed to an automation tool, where they sit unrotated.</p>
+<blockquote>
+<p>"it's just sitting there as a static credential, that's a breach vector. That means that there's a static credential that probably no one is watching."
+— Jack Hirsch, <a href="https://www.youtube.com/watch?v=4dWbwGCPjUY"><em>The AI PM's Guide to Security - with Okta's VP of PM &amp; AI, Jack Hirsch</em></a>, The Growth Podcast, around 38:44</p>
+</blockquote>
+<p>Teresa Torres raises a tension that pulls the other way. The traces that make an AI feature
+debuggable, the record of every input and output, are also a store of user data.</p>
+<blockquote>
+<p>"Most AI products are logging your traces. [...] I actually think we need to be much more transparent about this."
+— Teresa Torres, <a href="https://www.youtube.com/watch?v=wGuRuuPuYNQ"><em>Teresa Torres' Step-by-Step Guide to AI Product Discovery</em></a>, The Growth Podcast, around 46:01</p>
+</blockquote>
+<p>Engineering will want more logging, and privacy will want less, and both have a point. Your job is
+to decide what gets logged, how long it's kept, who can read it, and what users are told.</p>
+<h2 id="worked-example-reviewing-the-support-agent">Worked example: reviewing the support agent</h2>
+<p>This example is invented, so go back to the support agent from the opening and run three tests on it
+before the formal review.</p>
+<p><strong>The authorization test</strong> comes first. The agent's lookup tool takes a customer ID as an argument. Where does
+that ID come from? If the model reads it from the conversation, a user can type someone else's ID
+and ask about their account. That's the invoice-number bug with a chat window in front of it.
+The fix is to bind the tool to the logged-in customer's session, so the agent can only ever look up
+the person it's talking to.</p>
+<p><strong>The lethal trifecta</strong> is next, and the agent has all three legs. It reads account details (private data), it
+reads incoming emails (untrusted content), and it sends replies (external communication). An
+email could tell it to forward the account details to an outside address. You remove a leg rather
+than hoping a filter catches every attempt. Here, replies go only to the verified address on file, and
+they can't contain links the agent wrote. Any reply that includes account details waits for a
+person to approve it. The cost is slower replies on those tickets and some staff time, which is the
+price of closing the gap.</p>
+<p><strong>The blast radius</strong> is the last test. The agent runs with one long-lived key that can read and write every
+customer record. If that key leaked tonight, the attacker would hold every account tomorrow. The
+fix is a read-only credential scoped to one customer per session, with refunds routed through a
+separate tool that has its own limits and an audit log.</p>
+<p>None of these needed a security engineer to spot, and all three are cheaper to fix in the spec than
+in the week before launch.</p>
+<h2 id="where-it-goes-wrong">Where it goes wrong</h2>
 <ul>
-<li><strong>Authorization by obscurity</strong> — "Nobody will guess that URL/ID." They will, with a
-  for-loop.</li>
-<li><strong>The checklist at the end</strong> — Security review gets scheduled after the design is
-  frozen, when every finding is expensive.</li>
-<li><strong>Data hoarding</strong> — Everything gets collected "in case it's useful," and then a
-  breach (or a deletion request) reveals exactly how much you held.</li>
-<li><strong>One credential to rule them all</strong> — A service account with god-mode scopes is
-  shared across features. One leak, total loss.</li>
-<li><strong>Privacy policy fiction</strong> — The policy promises deletion and purpose-limits the
-  systems don't implement. The gap gets discovered by a regulator or a journalist.</li>
+<li><strong>Authorization by obscurity</strong> assumes nobody will guess the web address or ID, until somebody
+  writes a loop.</li>
+<li><strong>The checklist at the end</strong> schedules security review after the design is frozen, when every
+  finding is expensive.</li>
+<li><strong>Data hoarding</strong> collects everything in case it's useful, until a breach or a deletion request
+  shows how much you held.</li>
+<li><strong>One credential for everything</strong> shares a powerful service account across features, so one leak
+  exposes all of them.</li>
+<li><strong>Privacy policy fiction</strong> promises deletion and purpose limits that the systems don't actually
+  enforce, and a regulator or journalist finds the gap.</li>
+<li><strong>Traces kept forever</strong> log every prompt and answer with no retention rule, which quietly builds
+  the most sensitive dataset in the company.</li>
 </ul>
-<h2 id="practitioner-checklist">Practitioner checklist</h2>
+<h2 id="what-to-do-next">What to do next</h2>
 <ul>
-<li class="task todo">For every surface in my spec: who is authenticated, what are they <em>authorized</em>
-      to see, and which role sees what?</li>
-<li class="task todo">Can I name each personal-data field we collect and the purpose it serves — and
-      would deletion actually reach every copy?</li>
-<li class="task todo">What happens when each input surface receives hostile input — including the
-      prompt and retrieved context?</li>
-<li class="task todo">What's the blast radius if this feature's credentials leak — and are its scopes
-      the narrowest that work?</li>
-<li class="task todo">Has anything in this feature changed how we <em>use</em> existing data — and does
-      consent cover the new use?</li>
+<li class="task todo">For every surface in your spec, write down who is authenticated, what they're authorised to
+      see and which roles see what.</li>
+<li class="task todo">List each personal-data field you collect with its purpose, and check that deletion reaches
+      every copy.</li>
+<li class="task todo">Run the lethal-trifecta test on every agent you own, and remove a leg where all three are
+      present.</li>
+<li class="task todo">Ask what each feature's credentials can do, how long they live and who rotates them.</li>
+<li class="task todo">Decide with engineering what AI traces keep, for how long and who can read them.</li>
+<li class="task todo">If your AI is used in the EU, ask counsel which AI Act duties apply and from when.</li>
 </ul>
 <h2 id="related-lessons">Related lessons</h2>
 <ul>
-<li><a href="data-and-the-data-model.html">Data &amp; the data model</a></li>
-<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a></li>
-<li><a href="../ai/05-safety-multitenancy.html#safety-engineering">Safety engineering</a></li>
-<li><a href="../agentic-ai/safety-security-and-governance.html">Agent safety, security &amp; governance</a></li>
-<li><a href="../ai-security-and-guardrails/governance-audit-and-compliance.html">Governance, audit &amp; compliance</a> — the full EU AI Act risk-tier breakdown and a compliance-artifact checklist</li>
+<li><a href="data-and-the-data-model.html">Data &amp; the data model</a>: permissions as part of the model.</li>
+<li><a href="technical-sense-for-ai.html">Technical sense for AI systems</a>: guardrails in the AI pipeline.</li>
+<li><a href="../access-control/authentication-authorization-and-the-access-control-model.html">Authentication, authorization and the access control
+  model</a> (access
+  control): the identity side in depth.</li>
+<li><a href="../ai-security-and-guardrails/the-threat-model-and-guardrails.html">The threat model and guardrails</a>
+  (AI security and guardrails): prompt injection and defences in depth.</li>
+<li><a href="../ai-security-and-guardrails/governance-audit-and-compliance.html">Governance, audit and compliance</a>:
+  the full EU AI Act breakdown and a compliance checklist.</li>
+<li><a href="../agentic-ai/safety-security-and-governance.html">Agent safety, security &amp; governance</a> and
+  <a href="../ai/05-safety-multitenancy.html#safety-engineering">safety engineering</a>.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Simon Willison, <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"><em>The lethal trifecta for AI agents: private data, untrusted content, and
+  external communication</em></a>, 16 June
+  2025 (as of 2026-12-06).</li>
+<li>European Commission, AI Act Service Desk, <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113"><em>Article 113: Entry into force and
+  application</em></a> (2 August 2026
+  general application, and the amended high-risk dates of 2 December 2027 for Annex III and
+  2 August 2028 for Annex I) (as of 2026-12-06).</li>
+<li>European Commission, <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai"><em>AI Act: regulatory framework</em></a>
+  (transparency rules from August 2026; high-risk timelines as extended) (as of 2026-12-06).</li>
+<li>OWASP GenAI Security Project, <a href="https://raw.githubusercontent.com/GenAI-Security-Project/GenAI-LLM-Top10/main/README.md"><em>OWASP Top 10 for Large Language Model
+  Applications</em></a>,
+  2026 release, 4 August 2026 (LLM01 prompt injection, LLM02 sensitive information disclosure,
+  LLM03 excessive agency, LLM06 unbounded consumption) (as of 2026-12-06).</li>
+<li>European Commission, AI Act Service Desk, <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2"><em>Article 2: Scope</em></a>
+  (providers placing AI systems on the EU market wherever established; non-EU providers and
+  deployers when the output is used in the EU) (as of 2026-12-06).</li>
+<li>US Congress, <a href="https://www.govinfo.gov/app/details/PLAW-104publ191"><em>Health Insurance Portability and Accountability Act of 1996</em></a>,
+  Public Law 104-191, on govinfo.gov (the name of the law) (as of 2026-12-06).</li>
+<li>PCI Security Standards Council, <a href="https://www.pcisecuritystandards.org/glossary/"><em>Glossary, Abbreviations and
+  Acronyms</em></a> (the full name, "Payment Card Industry Data
+  Security Standard") (as of 2026-12-06).</li>
+<li>European Union, <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj"><em>Regulation (EU) 2016/679 (General Data Protection Regulation)</em></a>,
+  Official Journal of the European Union (as of 2026-12-06).</li>
+<li>OWASP Cheat Sheet Series, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"><em>Insecure Direct Object Reference
+  Prevention</em></a>
+  (the term "insecure direct object reference") (as of 2026-12-06).</li>
+<li>OWASP, <a href="https://owasp.org/about/"><em>About the OWASP Foundation</em></a> (the full name) (as of 2026-12-06).</li>
+<li>Quotes from The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>), used under its licence. The transcript text is machine-made and the quotes have not been checked against the audio.</li>
 </ul></div>
   <div class="pagenav"><a class="navcard prev" href="tech-debt-and-estimation.html"><span class="lbl">← Previous</span><span class="ttl">Tech debt &amp; estimation</span></a><a class="navcard next" href="economics-of-infrastructure.html"><span class="lbl">→ Next</span><span class="ttl">The economics of infrastructure</span></a></div><footer class="foot"><strong>Core insight:</strong> See the system behind the feature: where data lives, where time and money go, and how it fails, so you can build with it.<br>Part of the <a href="../index.html">learning modules</a> collection.</footer>
-  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#tldr">TL;DR</a><a class="h2" href="#the-mental-model-surfaces-boundaries-blast-radius">The mental model: surfaces, boundaries, blast radius</a><a class="h2" href="#privacy-is-a-product-surface">Privacy is a product surface</a><a class="h2" href="#what-changes-with-a-model-in-the-system">What changes with a model in the system</a><a class="h2" href="#failure-modes">Failure modes</a><a class="h2" href="#practitioner-checklist">Practitioner checklist</a><a class="h2" href="#related-lessons">Related lessons</a></div></aside></div><script>
+  </main><aside class="outline"><div class="sticky"><div class="outline-h">On this page</div><a class="h2" href="#surfaces-boundaries-and-blast-radius">Surfaces, boundaries and blast radius</a><a class="h2" href="#privacy-is-a-product-surface">Privacy is a product surface</a><a class="h2" href="#what-changes-with-a-model-in-the-system">What changes with a model in the system</a><a class="h2" href="#from-the-show-agents-are-identities">From the show: agents are identities</a><a class="h2" href="#worked-example-reviewing-the-support-agent">Worked example: reviewing the support agent</a><a class="h2" href="#where-it-goes-wrong">Where it goes wrong</a><a class="h2" href="#what-to-do-next">What to do next</a><a class="h2" href="#related-lessons">Related lessons</a><a class="h2" href="#sources">Sources</a></div></aside></div><script>
 (function(){
   var btn=document.getElementById('sbToggle'), nav=document.getElementById('sbNav'),
       scrim=document.getElementById('sb-scrim');

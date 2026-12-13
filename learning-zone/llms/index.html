@@ -61,23 +61,12 @@ html{-webkit-tap-highlight-color:var(--color-background-primary-soft-alpha)}</st
     <div class="index-insight"><span class="Badge" data-color="discovery" data-size="md" data-variant="soft" data-pill="">Core insight</span><p>Everything an LLM does follows from next-token prediction: a limited window, uneven skill, and answers that are sampled rather than computed.</p></div>
     <div class="index-meta"><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">7 lessons</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">+ recap</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">knowledge graph</span><span class="Badge" data-color="secondary" data-size="lg" data-variant="soft" data-pill="">diagrams included</span></div>
   </div>
-  <div class="intro MarkdownContent"><p>A large language model is the engine most of this curriculum's family runs on. It sits
-under the chat product, the coding assistant, the support agent, and the summarizer alike.
-Yet most product leaders treat it as a black box: text goes in, text comes out, and the
-details are "an engineering thing." That gap is expensive. The model's shape decides what
-your product can promise, what it costs, and how it fails — and every one of those
-decisions is a product decision, not just an engineering one.</p>
-<p>This module opens the engine's hood, at the altitude a product leader needs. It teaches
-what a model actually does with your words, why it can only see a fixed amount of text at
-once, why its skill is uneven in a way that trips up first-time builders, how you talk to
-it well, why the same question can get a different answer twice, how to pick the right
-model for a job, and when prompting stops being enough. It does not repeat the deep
-engineering mechanics — those live in <a href="../ai/01-inference-internals.html">Inference internals</a>
-and the <a href="../ai/06-strategy-tradeoffs.html">strategy tradeoffs module</a>. This module
-is the map that tells you when to open which of those doors.</p>
+  <div class="intro MarkdownContent"><!-- voice: human -->
+
+<p>Sooner or later, a model will surprise your team. It will quote a policy you retired, give two customers two different answers to the same question, or cost twice what the plan said. When that happens, someone will call it a bug, and someone else will say "that's just how LLMs work." You want to be the person in the room who can tell which one it is, because the right fix is completely different in each case.</p>
+<p>A large language model is the engine under most of this curriculum. It sits beneath the chat product, the coding assistant, the support agent and the summarizer alike. Many product leaders treat it as a black box, with text going in and text coming out. That gap is expensive, because the model's shape decides what your product can promise, what it costs and how it fails. This module opens the hood at the height a product leader needs. It doesn't repeat the deep engineering mechanics; it tells you which lesson to open when you need them.</p>
 <h2 id="the-knowledge-graph">The knowledge graph</h2>
-<p>An LLM is one idea, applied at scale, with consequences that ripple outward. Every lesson
-in this module hangs off this picture:</p>
+<p>An LLM is one idea applied at scale, and every lesson in this module hangs off this picture.</p>
 <style>
 .dgm-ov{background:var(--color-surface);border:1px solid var(--color-border);border-top:3px solid var(--color-border-success-outline);
   border-radius:16px;padding:28px 26px 22px;box-shadow:0 1px 3px rgb(var(--shadow-color) / 0.04),0 8px 24px rgb(var(--shadow-color) / 0.04);
@@ -107,7 +96,7 @@ in this module hangs off this picture:</p>
 </style>
 <div class="dgm-ov">
   <span class="dgm-ov-chip">LLMs for the product leader</span>
-  <h4>One idea, four consequences · the shape of this module</h4>
+  <h4>One idea, three consequences · the shape of this module</h4>
   <p class="dgm-ov-sub">Every lesson hangs off the same mechanism — next-token prediction — read top to bottom as one chain of consequences.</p>
 
   <div class="dgm-ov-stage">
@@ -165,36 +154,62 @@ in this module hangs off this picture:</p>
   </div>
 </div>
 
-<p>Read it in three passes. <strong>The core idea</strong>: an LLM does one thing — predict the next
-token — and everything else about it follows from that one mechanism. <strong>The limits</strong>:
-prediction only works over a fixed window of text, and the skill it produces is uneven in a
-way that has no clean edge. <strong>The decisions</strong>: once you understand how to talk to the model
-and why its answers vary, you can choose the right model for a job, and know which lever —
-a better prompt, retrieval, or fine-tuning — to reach for first.</p>
+<p>Read it in three passes. <strong>The core idea:</strong> a model does one thing, predicting the next token, and the rest follows from that. <strong>The limits:</strong> prediction works over a fixed window of text, and the skill it produces is uneven with no clean edge. <strong>The decisions:</strong> once you know how to talk to the model and why its answers vary, you can choose a model for each job and know which lever to reach for first.</p>
 <h2 id="the-lessons">The lessons</h2>
 <ul>
-<li><a href="what-is-an-llm.html"><strong>What an LLM actually is</strong></a> — tokens, next-token prediction,
-  attention (the step that lets each token look at the others), and the difference between
-  training a model once and running it many times.</li>
-<li><a href="the-context-window.html"><strong>The context window</strong></a> — why a model can only see a fixed
-  amount of text, and why that limit exists at all.</li>
-<li><a href="capabilities-and-the-jagged-frontier.html"><strong>Capabilities &amp; the jagged frontier</strong></a> —
-  why a model can be brilliant at one task and unreliable at an easier one.</li>
-<li><a href="prompting-and-in-context-learning.html"><strong>Prompting &amp; in-context learning</strong></a> — how to
-  talk to a model well, and how it learns a new task without being retrained.</li>
-<li><a href="temperature-sampling-and-determinism.html"><strong>Temperature, sampling &amp; determinism</strong></a> —
-  the dial behind why the same question can get a different answer twice.</li>
-<li><a href="choosing-a-model.html"><strong>Choosing a model</strong></a> — size, cost, latency, and open versus
-  closed, as one real decision.</li>
-<li><a href="prompting-vs-rag-vs-finetuning.html"><strong>Prompting vs. RAG vs. fine-tuning</strong></a> — the order
-  to try the levers in, cheapest first.</li>
+<li><a href="what-is-an-llm.html"><strong>What an LLM actually is</strong></a> covers tokens, next-token prediction, attention (the step that lets each token look at the others), and why a frozen model can't learn from one conversation.</li>
+<li><a href="the-context-window.html"><strong>The context window</strong></a> covers why a model sees a fixed amount of text, why a fuller window can answer worse, and where the price jumps.</li>
+<li><a href="capabilities-and-the-jagged-frontier.html"><strong>Capabilities &amp; the jagged frontier</strong></a> covers why a model can ace one task and fail an easier one, and how one blended score hides that.</li>
+<li><a href="prompting-and-in-context-learning.html"><strong>Prompting &amp; in-context learning</strong></a> covers how to brief a model well, and how examples can fake a score.</li>
+<li><a href="temperature-sampling-and-determinism.html"><strong>Temperature, sampling &amp; determinism</strong></a> covers why the same question can get two answers, and what to do when it mustn't.</li>
+<li><a href="choosing-a-model.html"><strong>Choosing a model</strong></a> covers capability, cost, latency, effort and routing as one decision.</li>
+<li><a href="prompting-vs-rag-vs-finetuning.html"><strong>Prompting vs. RAG vs. fine-tuning</strong></a> covers the order to try the levers in, and how to name the gap you have.</li>
 </ul>
-<p>Each lesson pairs the mechanics with a <strong>🎯 For the product leader</strong> briefing — why it
-matters, the decision it changes, the question to ask your team, and the risk if ignored —
-plus a diagram. Where a lesson touches deeper mechanics, it links out: to
-<a href="../ai/01-inference-internals.html">Inference internals</a> for what happens inside
-a single request, and to <a href="../ai/06-strategy-tradeoffs.html#finetune-vs-icl-vs-rag">Fine-tuning vs. ICL vs. RAG vs. distillation</a>
-for the engineering-depth version of the final decision.</p>
+<p>Each lesson opens with a situation, works through an invented example with the numbers shown, and ends with things to do next. Most include short, credited moments from practitioners who have been guests on The Growth Podcast with Aakash Gupta (<a href="https://www.news.aakashg.com">news.aakashg.com</a>). Guests' views are theirs, and the lessons say so.</p>
+<h2 id="where-the-depth-lives">Where the depth lives</h2>
+<p>This module is a front door. It summarises ideas that other lessons cover in full, so go there for the deeper version.</p>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Covered in full in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attention, the transformer block and generation</td>
+<td><a href="../transformers/index.html">Transformers</a>, starting with <a href="../transformers/attention.html">Attention</a></td>
+</tr>
+<tr>
+<td>Prefill, decode, the KV cache and the cost of each token</td>
+<td><a href="../ai/01-inference-internals.html">Inference internals</a></td>
+</tr>
+<tr>
+<td>What goes in the window, and how to manage it</td>
+<td><a href="../context-engineering/index.html">Context engineering</a></td>
+</tr>
+<tr>
+<td>Retrieval against a long, cached prompt</td>
+<td><a href="../rag-vector-databases/rag-vs-long-context-vs-finetuning.html">RAG vs. long context vs. fine-tuning</a></td>
+</tr>
+<tr>
+<td>Fine-tuning, from dataset to checking the result</td>
+<td><a href="../fine-tuning/index.html">Fine-tuning</a></td>
+</tr>
+<tr>
+<td>The engineering trade-offs between prompting, retrieval, fine-tuning and distillation</td>
+<td><a href="../ai/06-strategy-tradeoffs.html">Strategy &amp; tradeoffs</a>, especially <a href="../ai/06-strategy-tradeoffs.html#finetune-vs-icl-vs-rag">Fine-tuning vs. ICL vs. RAG vs. distillation</a></td>
+</tr>
+<tr>
+<td>Routing requests between models automatically</td>
+<td><a href="../ai/02-reliable-outputs.html#model-routing">Model routing</a></td>
+</tr>
+<tr>
+<td>The full set of cost levers, and when to self-host</td>
+<td><a href="../cost-optimization/index.html">Cost optimization</a></td>
+</tr>
+</tbody>
+</table>
 <p><strong>📌 Close out the module:</strong> <a href="recap.html">Recap &amp; real-world examples</a>.</p></div>
   <h2 class="sec">The lessons</h2>
   <div class="cards"><a class="card" href="what-is-an-llm.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">01</span><h3>What an LLM actually is</h3><span class="card-go">Read lesson →</span></a><a class="card" href="the-context-window.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">02</span><h3>The context window</h3><span class="card-go">Read lesson →</span></a><a class="card" href="capabilities-and-the-jagged-frontier.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">03</span><h3>Capabilities &amp; the jagged frontier</h3><span class="card-go">Read lesson →</span></a><a class="card" href="prompting-and-in-context-learning.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">04</span><h3>Prompting &amp; in-context learning</h3><span class="card-go">Read lesson →</span></a><a class="card" href="temperature-sampling-and-determinism.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">05</span><h3>Temperature, sampling &amp; determinism</h3><span class="card-go">Read lesson →</span></a><a class="card" href="choosing-a-model.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">06</span><h3>Choosing a model</h3><span class="card-go">Read lesson →</span></a><a class="card" href="prompting-vs-rag-vs-finetuning.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">07</span><h3>Prompting vs. RAG vs. fine-tuning</h3><span class="card-go">Read lesson →</span></a><a class="card" href="recap.html"><span class="Badge" data-color="secondary" data-size="md" data-variant="soft">📌</span><h3>Recap &amp; real-world examples</h3><span class="card-go">Read recap →</span></a></div>
