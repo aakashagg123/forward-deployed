@@ -10,6 +10,20 @@ Aakash worked on the LOS as a full-stack builder. The page must show what he bui
 
 Copy follows `docs/portfolio-voice.md`.
 
+## The JOFL LOS outline
+
+The JSW One Finance page is the flagship and leads with engineering. Its outline is:
+
+1. The platform
+2. OKRs I owned
+3. The full-stack builder (FSB) work I did
+4. How we changed enterprise tech development
+5. Key technical challenges, and how we tackled them: Keycloak users, application assignment, CAM, API middleware for API orchestration, spec-driven development, query management
+6. Solutioning notes, with diagrams
+7. The overall LOS vision, high level
+
+The nine-part skeleton below still holds for the other three case studies.
+
 ## Steps
 
 Work in three steps for each case study. The question packs are in `docs/context-requests/`: `jsw-one-finance-los.md` for JOFL and `portfolio-page.md` for the others.
