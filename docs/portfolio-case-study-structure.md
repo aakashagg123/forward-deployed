@@ -12,7 +12,9 @@ Copy follows `docs/portfolio-voice.md`.
 
 ## Steps
 
-Work in three steps for each case study:
+Work in three steps for each case study. The question packs are in `docs/context-requests/`: `jsw-one-finance-los.md` for JOFL and `portfolio-page.md` for the others.
+
+The steps:
 
 1. **Collect.** Ask the source questions (see `docs/context-requests/`). Get sourced answers.
 2. **Tag.** Mark each item A, B or C (see "Disclosure tiers").
