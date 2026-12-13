@@ -423,3 +423,44 @@ img { max-width: 100%; }
 .fd-404-body { color: var(--ink-2); font-size: 16px; max-width: 52ch; margin: 0 0 28px; }
 .fd-404-back { display: inline-block; border: 1px solid var(--rule); padding: 11px 20px; font-weight: 600; font-size: 14px; }
 
+/* ---- interactive diagrams (markup: generator/lib/diagram.js; behaviour: theme.js) ---- */
+.fd-dg { margin: 28px 0; }
+.fd-dg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); background: var(--bg); padding: 8px; }
+.fd-dg-stage { position: relative; transform-origin: 0 0; margin-left: auto; margin-right: auto; }
+.fd-dg-edges { position: absolute; left: 0; top: 0; overflow: visible; }
+.fd-dg-edges path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+.fd-dg-edges marker path { fill: var(--ink-2); stroke: none; }
+.fd-dg-edges .dashed path { stroke-dasharray: 5 4; }
+.fd-dg-edges rect { fill: var(--bg); stroke: none; }
+.fd-dg-edges text { fill: var(--ink-2); font: 500 12px var(--sans); }
+.fd-dg .n {
+  position: absolute; box-sizing: border-box; margin: 0; padding: 6px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
+  font: 400 13px/18px var(--sans); cursor: pointer;
+}
+.fd-dg .n .t { font-weight: 700; }
+.fd-dg .n .b { font-weight: 500; }
+.fd-dg .n.dark { background: var(--ink); color: var(--inv); }
+.fd-dg .n:hover { background: var(--rule-soft); }
+.fd-dg .n.dark:hover { background: var(--ink-2); }
+.fd-dg .n:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-dg .n.start { padding: 0; border-radius: 50%; background: var(--ink); cursor: default; }
+.fd-dg .g { position: absolute; box-sizing: border-box; border: 1px dashed var(--ink-3); }
+.fd-dg .g span { position: absolute; left: 12px; top: 8px; font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.fd-dg.is-active .n:not(.is-on):not(.is-adj):not(.is-done):not(.start) { opacity: .4; }
+.fd-dg .n.is-on { outline: 3px solid var(--ink); outline-offset: 2px; }
+.fd-dg .n.is-adj, .fd-dg .n.is-done { background: var(--rule-soft); }
+.fd-dg .n.dark.is-adj, .fd-dg .n.dark.is-done { background: var(--ink-2); }
+.fd-dg-edges .e.is-on path { stroke: var(--ink); stroke-width: 2.8; }
+.fd-dg-edges .e.is-dim { opacity: .2; }
+.fd-dg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.fd-dg-btn { min-height: 44px; padding: 8px 16px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.fd-dg-btn:hover:not(:disabled) { background: var(--ink); color: var(--inv); }
+.fd-dg-btn:disabled { opacity: .4; cursor: default; }
+.fd-dg-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-dg-count { font-size: 12.5px; color: var(--ink-2); }
+.fd-dg-panel { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--rule-soft); font-size: 14px; line-height: 1.5; color: var(--ink-2); min-height: 3.4em; }
+.fd-dg-panel strong { color: var(--ink); font-weight: 700; }
+.fd-dg figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.fd-dg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; list-style: none; }

@@ -584,6 +584,17 @@ function renderRedirectStub() {
 `;
 }
 
+// Diagram positions live in a hashed stylesheet beside the page (the site's
+// policy blocks inline styles). One file per distinct set of diagrams.
+function writeDiagramCss(rules) {
+  if (!rules.length) return [];
+  const css = rules.join('\n') + '\n';
+  const hash = createHash('sha256').update(css).digest('hex').slice(0, 8);
+  const name = `dg.${hash}.css`;
+  fs.writeFileSync(path.join(DIST_DIR, name), css);
+  return ['/' + name];
+}
+
 function renderLinkedinCta(linkedinUrl) {
   return `<a class="fd-cta" href="${linkedinUrl}" target="_blank" rel="noopener">Connect on LinkedIn →</a>`;
 }
@@ -859,7 +870,9 @@ async function build() {
       const abs = path.join(spaceDir, page.sourcePath);
       const raw = fillTokens(fs.readFileSync(abs, 'utf8'));
       const { data: frontmatter, content: body } = matter(raw);
-      const rendered = md.render(body);
+      const mdEnv = { dgCss: [] };
+      const rendered = md.render(body, mdEnv);
+      const styles = writeDiagramCss(mdEnv.dgCss);
       let { html: contentHtml, outline } = extractOutline(rendered);
       if (spaceId === 'musings' && frontmatter.date) {
         contentHtml = injectPostDate(contentHtml, frontmatter.date);
@@ -905,6 +918,7 @@ async function build() {
         extraJsonLd,
         markdownUrl,
         noindex: page.unlisted,
+        styles,
         datePublished: frontmatter.date ? new Date(frontmatter.date).toISOString().slice(0, 10) : undefined,
       });
 

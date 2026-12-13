@@ -69,8 +69,8 @@ Each case study carries 3–5 diagrams. Each diagram makes one point.
 
 Rules:
 
-- Draw static SVG in the site style (black and grey on white, Inter). It needs no script and no policy change.
-- A hero diagram can be interactive, like the JSW One MSME stack figure. Use this for one diagram per case study at most.
+- Diagrams are interactive. Write them as Mermaid in the page's markdown. The build turns each one into real HTML in the site style (black and grey on white, Inter). See `docs/interactive-diagrams.md`.
+- A flow can be stepped through. Any box can be selected to show what it connects to.
 - Use at most about 12 nodes. Split a bigger picture into two diagrams.
 - Take every label from the sources. Remove internal hostnames, system codenames and names of customers or partners.
 - Give each diagram a caption that states its point in one sentence, and alt text.
@@ -80,15 +80,14 @@ Rules:
 
 | Source | What we do |
 |---|---|
-| Mermaid | Keep the `.mmd` source. Render it to SVG with `mermaid-cli` and the site theme (monochrome, Inter, no shadows). Commit both files. The site build needs no extra tool. |
+| Mermaid | Paste it into a ```mermaid fence in the page. Add a caption and notes as `%%` comments. The build lays it out and makes it interactive. |
 | HTML artifact | Review it first. Rebuild it as a native site component, or, if it is one self-contained file with no internal data, embed it in a sandboxed `iframe`. An embed needs `frame-src 'self'` in the site policy and a text summary beside it for search engines. |
 | Deck | Never publish the deck. Extract its text outline and draw the key slides as diagrams. |
 
 Pick the form by the diagram's type:
 
-- **Mermaid fits** state machines, sequences and journeys. Its layout is strong there.
-- **Hand-drawn SVG fits** system-context and architecture pictures. Mermaid's flowchart layout is weak for these.
-- **An interactive component fits** a hero diagram, such as a vision map you click through.
+- **Flowcharts and state diagrams** are supported today. Use them for flows, journeys, system context and layers.
+- **Sequence diagrams** are not supported yet. Draw one as a flowchart, or ask for the feature.
 
 ## Metric rules
 

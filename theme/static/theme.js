@@ -113,6 +113,156 @@
     setStackPhase('pre');
   }
 
+  // Interactive diagrams. generator/lib/diagram.js builds the markup; this adds
+  // behaviour. Only DOM calls are used (no innerHTML, no inline styles set as
+  // attributes), because the page's policy requires Trusted Types and forbids
+  // inline styles. A diagram works two ways: "steps" walks a flow one box at a
+  // time, "select" shows what a chosen box connects to.
+  Array.prototype.forEach.call(document.querySelectorAll('.fd-dg'), function (fig) {
+    var stage = fig.querySelector('.fd-dg-stage');
+    var scroll = fig.querySelector('.fd-dg-scroll');
+    var panel = fig.querySelector('.fd-dg-panel');
+    var mode = fig.getAttribute('data-mode');
+    var W = parseFloat(fig.getAttribute('data-w'));
+    var H = parseFloat(fig.getAttribute('data-h'));
+    var nodes = Array.prototype.slice.call(fig.querySelectorAll('button.n'));
+    var edges = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges .e'));
+    var prev = fig.querySelector('[data-act="prev"]');
+    var next = fig.querySelector('[data-act="next"]');
+    var count = fig.querySelector('.fd-dg-count');
+    var byId = {};
+    nodes.forEach(function (n) { byId[n.getAttribute('data-id')] = n; });
+    var sorted = nodes.slice().sort(function (a, b) {
+      return a.getAttribute('data-order') - b.getAttribute('data-order');
+    });
+    var cur = -1;
+
+    function fit() {
+      var avail = scroll.clientWidth - 18;
+      var s = Math.max(0.62, Math.min(1, avail / W));
+      stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+      stage.style.marginLeft = s < 1 ? '0' : '';
+      stage.style.marginRight = s < 1 ? -(W * (1 - s)) + 'px' : '';
+      stage.style.marginBottom = s < 1 ? -(H * (1 - s)) + 'px' : '';
+    }
+
+    function nameOf(ref) {
+      var any = fig.querySelector('[data-id="' + ref + '"]');
+      if (any) return any.getAttribute('data-label');
+      var g = fig.querySelector('.g.' + ref + ' span');
+      return g ? g.textContent : ref;
+    }
+    function edgeLabel(e) {
+      var t = e.querySelector('text');
+      return t ? t.textContent : '';
+    }
+    function say(parts) {
+      panel.textContent = '';
+      parts.forEach(function (p, i) {
+        if (i === 0) {
+          var b = document.createElement('strong');
+          b.textContent = p;
+          panel.appendChild(b);
+        } else {
+          panel.appendChild(document.createTextNode(' ' + p));
+        }
+      });
+    }
+    function syncBar() {
+      if (prev) prev.disabled = cur <= 0;
+      if (next) next.disabled = cur >= sorted.length - 1;
+      if (count) count.textContent = cur >= 0 ? cur + 1 + ' of ' + sorted.length : '';
+    }
+    function reset() {
+      cur = -1;
+      fig.classList.remove('is-active');
+      nodes.forEach(function (n) {
+        n.classList.remove('is-on', 'is-adj', 'is-done');
+        n.removeAttribute('aria-pressed');
+      });
+      edges.forEach(function (e) { e.classList.remove('is-on', 'is-dim'); });
+      panel.textContent = panel.getAttribute('data-hint');
+      syncBar();
+    }
+    function links(id, markEdges) {
+      var from = [];
+      var to = [];
+      edges.forEach(function (e) {
+        var f = e.getAttribute('data-from');
+        var t = e.getAttribute('data-to');
+        var lab = edgeLabel(e);
+        if (f === id || t === id) {
+          if (markEdges) e.classList.add('is-on');
+          var other = f === id ? t : f;
+          if (markEdges && byId[other]) byId[other].classList.add('is-adj');
+          (f === id ? to : from).push(nameOf(other) + (lab ? ' (' + lab + ')' : ''));
+        } else if (markEdges) {
+          e.classList.add('is-dim');
+        }
+      });
+      return { from: from, to: to };
+    }
+    function select(id) {
+      reset();
+      var n = byId[id];
+      if (!n) return;
+      fig.classList.add('is-active');
+      n.classList.add('is-on');
+      n.setAttribute('aria-pressed', 'true');
+      var l = links(id, true);
+      var parts = [n.getAttribute('data-label')];
+      if (n.getAttribute('data-info')) parts.push(n.getAttribute('data-info'));
+      if (l.from.length) parts.push('Comes from: ' + l.from.join('; ') + '.');
+      if (l.to.length) parts.push('Goes to: ' + l.to.join('; ') + '.');
+      say(parts);
+    }
+    function step(k) {
+      reset();
+      if (k < 0 || k >= sorted.length) return;
+      cur = k;
+      fig.classList.add('is-active');
+      var done = {};
+      sorted.forEach(function (n, i) {
+        if (i <= k) done[n.getAttribute('data-id')] = true;
+        if (i < k) n.classList.add('is-done');
+      });
+      var n = sorted[k];
+      n.classList.add('is-on');
+      n.setAttribute('aria-pressed', 'true');
+      edges.forEach(function (e) {
+        var both = done[e.getAttribute('data-from')] && done[e.getAttribute('data-to')];
+        e.classList.add(both ? 'is-on' : 'is-dim');
+      });
+      var l = links(n.getAttribute('data-id'), false);
+      var parts = ['Step ' + (k + 1) + ' of ' + sorted.length + ': ' + n.getAttribute('data-label') + '.'];
+      if (n.getAttribute('data-info')) parts.push(n.getAttribute('data-info'));
+      if (l.to.length) parts.push('Next: ' + l.to.join('; ') + '.');
+      say(parts);
+      syncBar();
+    }
+
+    nodes.forEach(function (n) {
+      n.addEventListener('click', function () {
+        if (n.classList.contains('is-on')) return reset();
+        if (mode === 'steps') step(sorted.indexOf(n));
+        else select(n.getAttribute('data-id'));
+      });
+    });
+    if (prev) prev.addEventListener('click', function () { step(cur - 1); });
+    if (next) next.addEventListener('click', function () { step(cur + 1); });
+    var rst = fig.querySelector('[data-act="reset"]');
+    if (rst) rst.addEventListener('click', reset);
+    fig.addEventListener('keydown', function (e) { if (e.key === 'Escape') reset(); });
+    var pending = false;
+    window.addEventListener('resize', function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; fit(); });
+    });
+    fit();
+    syncBar();
+  });
+
   // Phones: tap a book figure to open it near full size in a pannable overlay.
   document.addEventListener('click', function (e) {
     var img = e.target && e.target.closest && e.target.closest('.fd-plate-frame img');

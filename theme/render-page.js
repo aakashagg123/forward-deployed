@@ -197,7 +197,7 @@ export function seoTitle(site, title) {
   return withSuffix.length <= MAX_TITLE ? withSuffix : title;
 }
 
-function renderHead({ site, title, rawTitle, description, canonicalUrl, image, jsonLd, markdownUrl, ogType = 'website', published }) {
+function renderHead({ site, title, rawTitle, description, canonicalUrl, image, jsonLd, markdownUrl, ogType = 'website', published, styles = [] }) {
   const fullTitle = rawTitle || seoTitle(site, title);
   const ld = (jsonLd || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
@@ -213,7 +213,7 @@ function renderHead({ site, title, rawTitle, description, canonicalUrl, image, j
 <meta http-equiv="Content-Security-Policy" content="${escapeAttr(CSP)}">
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="stylesheet" href="${escapeAttr(site.cssHref || '/theme.css')}">
-<title>${escapeHtml(fullTitle)}</title>
+${styles.map((h) => `<link rel="stylesheet" href="${escapeAttr(h)}">\n`).join('')}<title>${escapeHtml(fullTitle)}</title>
 <meta name="description" content="${escapeAttr(description)}">
 <link rel="canonical" href="${escapeAttr(canonicalUrl)}">
 <link rel="icon" href="/mark-64.png">
@@ -236,7 +236,7 @@ ${ld}
 ${GA_TAG}`;
 }
 
-export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished }) {
+export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, styles }) {
   const pagenav = `
     <nav class="fd-pagenav">
       ${prev ? `<a class="fd-pn-prev" href="${prev.href}"><span class="fd-pn-label">Previous</span>${escapeHtml(prev.title)}</a>` : '<span></span>'}
@@ -275,7 +275,7 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
   return `<!doctype html>
 <html lang="en">
 <head>
-${renderHead({ site, title: page.title, description, canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd, markdownUrl, ogType: 'article', published: datePublished })}
+${renderHead({ site, title: page.title, description, canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd, markdownUrl, ogType: 'article', published: datePublished, styles })}
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
 </head>
 <body>
