@@ -1,0 +1,76 @@
+# Portfolio case-study structure
+
+Every case study under `content/portfolio/products/` follows this structure. It says what each section must answer, what evidence we need to write it, and what we never publish.
+
+Work in three steps for each case study:
+
+1. **Collect.** Ask the source questions (see `docs/context-requests/`). Get sourced answers.
+2. **Tag.** Mark each item A, B or C (see "Disclosure tiers").
+3. **Write.** Use only A items and abstracted B items. Leave a `TODO(Aakash)` comment for anything missing.
+
+## Page skeleton
+
+| # | Section | The reader's question | Must have | Nice to have |
+|---|---|---|---|---|
+| 0 | Header strip | What is this, and what was your part? | Role, company, timeline, one outcome line with one number | Team size |
+| 1 | The problem | What was broken, and for whom? | Starting-state process, the pain, who felt it | Volume or cost of the problem |
+| 2 | Context and scale | How big and how regulated was it? | Users and personas, products, volume ranges, regulatory frame | Market position |
+| 3 | How it works | What does the product do, step by step? | 3–5 end-to-end flows; which steps are automated, assisted or manual | 2–3 sanitized screens |
+| 4 | Architecture | How is it built, and what does it connect to? | System context diagram, systems of record, integration styles | Data model, non-functional targets |
+| 5 | Decisions and tradeoffs | Why this design? | 4–6 decisions, each with context, options, choice, reason, consequence | A reversed decision, a thing not built |
+| 6 | Execution | What did you do, and with whom? | Your scope vs. the team's, team roles and size, phases with dates | Ways of working |
+| 7 | Impact | What changed because of it? | At least 1 metric with baseline and current value | Quotes, adoption data |
+| 8 | Looking back | What would you change? | One honest limitation | Open problems |
+
+Sections 1, 3 and 5 carry the credibility. Most weak case studies skip them.
+
+## Metric rules
+
+Every number on a page needs a row in this table, kept in a private note, not in the repo:
+
+| Metric | Definition | Baseline | Current | Period | Source | Attribution | Approved to publish |
+|---|---|---|---|---|---|---|---|
+
+- No source, no number. Leave a `TODO(Aakash)` comment instead.
+- A company result (such as AUM growth) is context. It is not your impact, unless the page says what you did to cause it.
+- Prefer ratios, ranges and indexed values over absolute figures: "about 3x faster", "under 1 day", "5M+ lives".
+
+## Disclosure tiers
+
+| Tier | Meaning | Use |
+|---|---|---|
+| A | Public or approved for external use | Publish as written |
+| B | Internal, but safe once abstracted | Publish the abstracted form only |
+| C | Confidential | Never publish. Use to understand only. |
+
+Never publish, whatever the tier:
+
+- customer, borrower or partner names, or any personal data
+- credentials, keys, internal hostnames or URLs
+- credit policy thresholds, scorecard weights, pricing or interest-rate terms
+- raw code, raw specs or unredacted screenshots
+- unreleased plans
+
+Record employer approval (who, when) in a private note. The case study is not ready without it.
+
+## Quality bar (done checklist)
+
+- [ ] A stranger can state the problem, the solution, your role and the result after 30 seconds.
+- [ ] At least one baseline-to-current metric, with a source.
+- [ ] At least four real decisions, each with the options that were rejected.
+- [ ] Your scope, the team's roles and the team size are stated.
+- [ ] No unsourced numbers. No Tier C items.
+- [ ] Diagrams use names from the sources, and the system context and one flow are drawn.
+- [ ] Employer approval recorded.
+- [ ] `npm run audit` passes.
+
+## Coverage today
+
+| Case study | Problem | Context | Flows | Architecture | Decisions | Execution | Impact |
+|---|---|---|---|---|---|---|---|
+| JSW One Finance | missing | partial | missing | generic | weak | harness only | dev-tool metrics only |
+| JSW One MSME | missing | partial | partial | good | partial | good | one metric |
+| Marsh | missing | partial | missing | thin | thin | partial | one metric |
+| AutoO2 | partial | good | partial | good | good | partial | good |
+
+Order of work: JSW One Finance, then JSW One MSME, Marsh and AutoO2.

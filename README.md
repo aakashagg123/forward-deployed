@@ -42,3 +42,7 @@ npm install
 npm run build   # writes static site to dist/
 npm run serve   # serve dist/ locally
 ```
+
+## Portfolio case studies
+
+`docs/portfolio-case-study-structure.md` defines the structure every case study follows, the evidence each section needs, and what never gets published. `docs/context-requests/` holds the question packs used to collect source material for each one.
