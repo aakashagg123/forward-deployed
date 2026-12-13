@@ -75,7 +75,7 @@ AI agents did the bulk of the file-level implementation, working in parallel. A 
 
 Agents build fast, and they build whatever a prompt implies. Early on we gave them loose prompts. Column counts, field wiring and UX drifted from what we meant, and nobody could say where the drift began. That pushed us to change the unit of work. A task now starts as an approved spec, becomes an approved plan, and only then becomes a build. A person approves at every step.
 
-**Patch the harness, not the prompt.**
+> **Patch the harness, not the prompt.**
 
 That is the team's rule. When an agent gets something wrong, we change the harness around it: the spec template, a lint rule, a hook or a gate.
 
