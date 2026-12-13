@@ -22,12 +22,12 @@ Work in three steps for each case study:
 |---|---|---|---|---|
 | 0 | Header strip | What is this, and what was your part? | Role, company, timeline, one outcome line with one number | Team size |
 | 1 | The problem | What was broken, and for whom? | Starting-state process, the pain, who felt it | Volume or cost of the problem |
-| 2 | Context and scale | How big and how regulated was it? | Users and personas, products, volume ranges, regulatory frame | Market position |
+| 2 | Context | Who is it for, and what does it cover? | Users and personas, the products at a high level, the problem described in plain terms | Market position |
 | 3 | How it works | What does the product do, step by step? | 3–5 end-to-end flows; which steps are automated, assisted or manual | 2–3 sanitized screens |
 | 4 | Architecture | How is it built, and what does it connect to? | System context diagram, systems of record, integration styles | Data model, non-functional targets |
 | 5 | Decisions and tradeoffs | Why this design? | 4–6 decisions, each with context, options, choice, reason, consequence | A reversed decision, a thing not built |
 | 6 | Build rhythm | How was it made, and what did you do? | The cycle (stages, cadence, artifacts), what AI does and what a person decides at each stage, the gates, one measured result, your scope vs. the team's, team size | One feature walked through the cycle, a failure and its fix, how the rhythm changed |
-| 7 | Impact | What changed because of it? | At least 1 metric with baseline and current value | Quotes, adoption data |
+| 7 | Impact | What changed because of it? | At least 1 result: a build metric, or a relative product change that is already public | Quotes, adoption data |
 | 8 | Vision and next | Where is it going, and why? | The goal, 3–4 principles or pillars, current state vs. target state | A roadmap view, shipped vs. planned |
 | 9 | Looking back | What would you change? | One honest limitation | Open problems |
 
@@ -84,6 +84,20 @@ Every number on a page needs a row in this table, kept in a private note, not in
 - A company result (such as AUM growth) is context. It is not your impact, unless the page says what you did to cause it.
 - Prefer ratios, ranges and indexed values over absolute figures: "about 3x faster", "under 1 day", "5M+ lives".
 
+## Context we never ask for
+
+Do not ask for these, and do not publish them. This list also governs the question packs.
+
+- regulation and compliance material (RBI, KYC, audit, legal, data protection)
+- credit policy, risk models, scorecards and underwriting rules
+- financial results, volumes, portfolio and asset quality
+- board, management and investor material
+- customers, borrowers, partners, vendors and personal data
+- security reviews, credentials and access
+- contracts, pricing, HR and compensation
+
+When a case study needs a product result, Aakash states it, from what is already public. We do not collect it from internal files.
+
 ## Disclosure tiers
 
 | Tier | Meaning | Use |
@@ -97,6 +111,7 @@ Never publish, whatever the tier:
 - customer, borrower or partner names, or any personal data
 - credentials, keys, internal hostnames or URLs
 - credit policy thresholds, scorecard weights, pricing or interest-rate terms
+- regulatory or compliance detail
 - raw code, raw specs or unredacted screenshots
 - unreleased plans, unless the employer approves a high-level version (the goal and the principles, with no dates or commitments)
 
@@ -105,7 +120,7 @@ Record employer approval (who, when) in a private note. The case study is not re
 ## Quality bar (done checklist)
 
 - [ ] A stranger can state the problem, the solution, your role and the result after 30 seconds.
-- [ ] At least one baseline-to-current metric, with a source.
+- [ ] At least one result with a source: a build metric, or a relative product change that is already public.
 - [ ] At least four real decisions, each with the options that were rejected.
 - [ ] The build rhythm is shown as a cycle, with who decides what at each stage.
 - [ ] Your scope, the team's roles and the team size are stated.
