@@ -8,9 +8,9 @@ description: "Case study: how six people and AI agents built a configurable loan
 
 **Role:** SPM (AI), product lead and full-stack builder (FSB) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
 
-JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. Six of us built it, with AI agents working alongside: me as product lead, one PE, two backend engineers, one frontend engineer and one QA engineer.
+JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. Six of us built it, with AI agents working alongside: me as product lead, one Principal Engineer, two backend engineers, one frontend engineer and one QA engineer.
 
-<!-- TODO(Aakash): expand "PE" for readers, and say whether the team size changed over time. -->
+<!-- TODO(Aakash): say whether the team size changed over time. -->
 
 This page covers what the platform is, what I built, and how our build rhythm differs from a typical enterprise build. It then walks through six technical problems that shaped the design. Each problem has a solutioning note with a diagram you can click through.
 
@@ -27,7 +27,7 @@ flowchart LR
   %% mode: select
   %% info LOS: Product teams configure journeys, forms, access rules and credit memo formats here.
   %% info WF: Carries each case through its workflow stages.
-  %% info ID: Staff sign in with corporate credentials. MFA is part of the design.
+  %% info ID: Staff sign in with corporate credentials through Keycloak. It is live.
   %% info DV: The external data and checks a case needs while it is assessed.
   %% info LMS: Takes over the loan after sanction.
   U["Relationship managers,<br/>analysts, credit managers,<br/>approvers, operations"] --> LOS
@@ -176,9 +176,9 @@ flowchart TB
 
 *Who built it.* Both of us. I wrote the access-rule decision records and the login specs. A teammate built the broker integration.
 
-*The result.* The design has staff sign in with corporate credentials, with MFA built in.
+*The result.* Keycloak sign-in is live. Staff sign in with corporate credentials, and MFA is part of the design.
 
-<!-- TODO(Aakash): confirm whether sign-in is live, and add groups and provisioning if you want them. The sources did not cover them. -->
+<!-- TODO(Aakash): add groups and provisioning if you want them. The sources did not cover them. -->
 
 ### Note 2: Application assignment
 
