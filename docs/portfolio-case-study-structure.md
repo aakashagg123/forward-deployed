@@ -50,6 +50,20 @@ Rules:
 - Give each diagram a caption that states its point in one sentence, and alt text.
 - Rebuild the diagram in our style from your source diagram. Do not paste a screenshot of an internal diagram.
 
+### Source formats
+
+| Source | What we do |
+|---|---|
+| Mermaid | Keep the `.mmd` source. Render it to SVG with `mermaid-cli` and the site theme (monochrome, Inter, no shadows). Commit both files. The site build needs no extra tool. |
+| HTML artifact | Review it first. Rebuild it as a native site component, or, if it is one self-contained file with no internal data, embed it in a sandboxed `iframe`. An embed needs `frame-src 'self'` in the site policy and a text summary beside it for search engines. |
+| Deck | Never publish the deck. Extract its text outline and draw the key slides as diagrams. |
+
+Pick the form by the diagram's type:
+
+- **Mermaid fits** state machines, sequences and journeys. Its layout is strong there.
+- **Hand-drawn SVG fits** system-context and architecture pictures. Mermaid's flowchart layout is weak for these.
+- **An interactive component fits** a hero diagram, such as a vision map you click through.
+
 ## Metric rules
 
 Every number on a page needs a row in this table, kept in a private note, not in the repo:

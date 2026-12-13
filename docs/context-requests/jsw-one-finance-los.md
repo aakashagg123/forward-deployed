@@ -122,6 +122,16 @@ Confirm that you understand. Do not answer yet.
 54. For each chosen diagram, list the labels that must not appear in public material.
 55. Export each chosen diagram as a source file (SVG, Mermaid or draw.io XML) if the tool allows it. State where the exports are.
 
+**Formats: Mermaid, HTML and the deck**
+
+56. For the vision HTML file, give the path and the size. State whether it is one self-contained file. List every external script, stylesheet, font and image it loads.
+57. List every internal URL, hostname, name and block of embedded data in the vision HTML.
+58. Describe the structure of the vision HTML: the sections, the headings and the interactive elements (tabs, toggles, charts). State what each interaction shows.
+59. Find the vision deck. Give the path, title, date and slide count. Give a slide-by-slide outline: the title and the 3 key points of each slide.
+60. State which sections repeat across the HTML and the deck. State which differ. State which version is the latest.
+61. For every Mermaid diagram, paste the source text. State the diagram type and the file it came from.
+62. For every other HTML artifact, give the path, the purpose and the dependencies. State whether it needs live data.
+
 ## How to send the answers to Claude
 
 - Send only tag A items and abstracted tag B items.
