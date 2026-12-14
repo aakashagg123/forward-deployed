@@ -13,7 +13,7 @@ I'm at the forefront of building a genuinely defensible credit platform at JSW O
 - Channel finance, vendor finance, and term loan origination
 - The lending API suite
 - The customer master that ties it all together
-- The workflow, API orchestration, application ownership and assignment logic, and dependency graphs behind the LOS, which I built as a full-stack builder
+- The workflow, API orchestration, application ownership and assignment logic, and dependency graphs behind the LOS, which I prototyped as a full-stack builder and engineering rebuilt for production
 
 Commercial lending here is 100% digital, lead to disbursement, and some of the AI-native lending products we're building are genuinely industry-first.
 

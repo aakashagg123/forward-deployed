@@ -1,17 +1,17 @@
 ---
 collapse: mobile
-description: "Case study: how six people and AI agents built a configurable loan origination platform at JSW One Finance, with spec-driven development."
+description: "Case study: how I prototyped a configurable loan origination platform at JSW One Finance with AI agents, and how engineering built production from it."
 ---
 
 # JSW One Finance — lending origination platform
 
-*A configurable loan origination platform, built by six people and AI agents.*
+*A configurable loan origination platform. I built the prototype with AI agents, and engineering built the production system from it.*
 
 **Role:** SPM (AI), product lead and full-stack builder (FSB) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
 
-JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. Six of us built it with AI agents: me as product lead, a Principal Engineer, two backend engineers, a frontend engineer and a QA engineer.
+JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. I built the working prototype as product lead and full-stack builder: a repo, specs and a running app. Engineering then used it to build a separate, production-ready system: a Principal Engineer, two backend engineers, a frontend engineer and a QA engineer.
 
-<!-- TODO(Aakash): say whether the team size changed over time. -->
+<!-- TODO(Aakash): confirm the five-person engineering team, and say whether it changed over time. -->
 
 ## 1. The platform
 
@@ -34,11 +34,11 @@ flowchart LR
   LOS --> ID["Identity and<br/>sign-in broker"]
   LOS --> DV["Customer data and<br/>verification services"]
   LOS --> LMS["Loan management system<br/>(after sanction)"]
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef purple fill:#e1d5e7,stroke:#9673a6
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef purple fill:#f3f1f6,stroke:#9a92ab
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef yellow fill:#f6f2e8,stroke:#a89574
   class U,A blue
   class LOS orange
   class WF yellow
@@ -62,21 +62,23 @@ I wrote the product requirements document (PRD) for the term loan workflow. Its 
 
 ## 3. The full-stack builder work I did
 
-FSB is a product role that runs from strategy to shipped detail. On the LOS it meant working at every layer of the stack.
+FSB is a product role that runs from strategy to working detail. On the LOS I created the repo and the prototype, and worked at every layer of the stack. The prototype settled what to build. Engineering built the production system separately.
 
-| Layer | What I built |
+| Layer | What I built in the prototype |
 |---|---|
 | Product and spec | PRDs, specs, user stories and test cases. I am the named author. |
 | Workflow | Stage models for the workflow engine, and a spec for a workflow designer. |
 | API and middleware | The design of the API registry, and the routes behind it. |
 | Data model and graphs | Data model migrations, and a generated knowledge graph. |
-| Identity and access | The access-rule design and the credential-management PRD. A teammate built the sign-in integration. |
+| Identity and access | The access-rule design and the credential-management PRD. Engineering built the production sign-in integration. |
 | Screens | The design system, the visual contracts and the mockups. |
 | Tests and release | Unit, end-to-end and backend tests, the merge gate and the git hooks. |
 
 AI agents did most of the file-level work, in parallel. A no-code tool built the first scaffold. I wrote the 15 core invariants, designed the architecture and the process, and approved every merge. Testing in a real browser caught four flows that passed green tests.
 
 ## 4. How we build: spec-driven development
+
+This is how I built the prototype with AI agents, and engineering used its specs and working app as the reference.
 
 Agents build fast, and they build whatever a prompt implies. Our early prompts were loose, so column counts, field wiring and UX drifted from what we meant, and nobody could say where the drift began. We changed the unit of work. A task now starts as an approved spec, becomes an approved plan, and only then becomes a build. A person approves each step.
 
@@ -107,7 +109,7 @@ A typical enterprise build passes work from a PRD to tickets, from tickets to en
 ```mermaid
 flowchart TB
   %% title: One cycle of the build rhythm
-  %% caption: Figure 2. One cycle, from discovery to merge. The yellow boxes are the human gates. Press Next step to walk through it.
+  %% caption: Figure 2. One cycle, from discovery to merge. The tinted boxes are the human gates. Press Next step to walk through it.
   %% mode: steps
   %% info C: Nothing is planned until a person approves the spec.
   %% info D: The blast-radius table lists every file a change can touch.
@@ -123,9 +125,9 @@ flowchart TB
   F --> G["Gates<br/>types · tests · screenshots ·<br/>real-backend check"]
   G --> H["Spec-adherence check"]
   H --> I("A person approves the merge")
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef yellow fill:#fff2cc,stroke:#d6b656
-  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef yellow fill:#f6f2e8,stroke:#a89574
+  classDef green fill:#eff4f0,stroke:#8ca294
   class A,B,D blue
   class F,G,H green
   class C,E,I yellow
@@ -152,10 +154,10 @@ flowchart LR
   T --> G["Merge gate"]
   X --> G
   G --> H("A person approves")
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef yellow fill:#f6f2e8,stroke:#a89574
   class S blue
   class T,X green
   class F orange
@@ -165,14 +167,14 @@ flowchart LR
 
 ### What it produced
 
-Take application assignment, which we built in August 2026. The plan had four waves with at most three workers each. Wave 1 built the data table. Wave 2 built the routes and the client. Wave 3 built the store and the dashboard screens, and its live check compared the screens with the mockups. One row deviated, because seed data was missing.
+Take application assignment, which I prototyped in August 2026. The plan had four waves with at most three workers each. Wave 1 built the data table. Wave 2 built the routes and the client. Wave 3 built the store and the dashboard screens, and its live check compared the screens with the mockups. One row deviated, because seed data was missing.
 
 Each number comes from the repo.
 
 | Build evidence | Value |
 |---|---|
 | AI-assisted sessions | 360+ over 131 days |
-| Production code shipped | 560K+ lines |
+| Code written in the prototype repo | 560K+ lines |
 | Delivery accuracy | From an unguided 82% to a sustained 90%+ |
 | Feature-to-fix commit ratio | 4.5:1 |
 | Project instruction file | 499 lines down to 126 |
@@ -181,15 +183,15 @@ Each number comes from the repo.
 | Custom lint rules | 20 |
 | End-to-end specs | 83 |
 
-Four core flows once shipped broken behind clean type checks, green tests and screenshots. A screenshot shows only that a screen rendered. That failure produced the real-backend check, which now runs before every merge.
+Four core flows were once broken behind clean type checks, green tests and screenshots. A screenshot shows only that a screen rendered. That failure produced the real-backend check, which now runs before every merge.
 
 ### Who built it
 
-Both of us. I designed the process and added a rule after each failure. Agents wrote much of the code. A multi-task sprint cannot start without both approved artifacts.
+Me and the agents. I designed the process and added a rule after each failure. Agents wrote much of the code. A multi-task sprint cannot start without both approved artifacts.
 
 ## 5. Key technical challenges
 
-| Challenge | The problem | What we did |
+| Challenge | The problem | The solution |
 |---|---|---|
 | [Keycloak users](#note-1-keycloak-users) | The early LOS had no login gate, so access rules could not be tested. | Added an open-source identity broker linked to corporate sign-in, with a deny-by-default access engine. |
 | [Application assignment](#note-2-application-assignment) | New cases piled onto the first active user in each role. | Assigned owners round-robin within a zone, and kept every owner change as a new row. |
@@ -227,11 +229,11 @@ flowchart TB
   S --> A["Access engine<br/>role · product · stage · action"]
   A -->|"policy permits"| OK["Allowed"]
   A -->|"no policy"| NO["Denied"]
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef purple fill:#e1d5e7,stroke:#9673a6
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef red fill:#f8cecc,stroke:#b85450
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef purple fill:#f3f1f6,stroke:#9a92ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef red fill:#f7eeee,stroke:#b28a8a
   class U,L,C,M,S blue
   class K,D,T purple
   class A orange
@@ -239,7 +241,7 @@ flowchart TB
   class NO red
 ```
 
-*Who built it.* Both of us. I wrote the access-rule decision records and the login specs. A teammate built the broker integration.
+*Who built it.* I wrote the access-rule decision records and the login specs, and prototyped the mock login. Engineering built the broker integration in production.
 
 *The result.* Keycloak sign-in is live. Staff sign in with corporate credentials, and MFA is part of the design.
 
@@ -275,10 +277,10 @@ flowchart TB
   F --> H["Admin<br/>reassigns"]
   G --> I["New row appended"]
   H --> I
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef yellow fill:#f6f2e8,stroke:#a89574
   class A,B,C blue
   class D yellow
   class E orange
@@ -286,7 +288,7 @@ flowchart TB
   class G,H blue
 ```
 
-*Who built it.* Both of us. I wrote the decision records and the specs, and an agent-team run built the owners feature.
+*Who built it.* I wrote the decision records and the specs, and an agent-team run built the prototype. Engineering built the production version.
 
 *The result.* Assignment is automatic when a case is created, and it stays fair over time. Self-assignment follows a stage-eligibility rule in the channel finance product.
 
@@ -319,11 +321,11 @@ flowchart LR
   M["Credit manager<br/>inputs"] --> C
   C --> P["Preview and<br/>summary"]
   C --> S["Submit for<br/>approval"]
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef purple fill:#e1d5e7,stroke:#9673a6
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef purple fill:#f3f1f6,stroke:#9a92ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef yellow fill:#f6f2e8,stroke:#a89574
   class A,M blue
   class T yellow
   class B purple
@@ -332,7 +334,7 @@ flowchart LR
   class P,S green
 ```
 
-*Who built it.* Both of us. I wrote the decision records and the specs, and an agent-team cycle built the CAM draft.
+*Who built it.* I wrote the decision records and the specs, and an agent-team cycle built the prototype CAM draft. Engineering built the production version.
 
 *The result.* The draft pre-fills from earlier stages, and the credit manager fills only the gaps. Admins can version the template.
 
@@ -364,11 +366,11 @@ flowchart TB
   E --> P
   P --> R["Fill form fields"]
   P --> L["Audit log"]
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef yellow fill:#fff2cc,stroke:#d6b656
-  classDef red fill:#f8cecc,stroke:#b85450
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef yellow fill:#f6f2e8,stroke:#a89574
+  classDef red fill:#f7eeee,stroke:#b28a8a
   class A blue
   class B orange
   class C yellow
@@ -378,7 +380,7 @@ flowchart TB
   class R,L green
 ```
 
-*Who built it.* Both of us.
+*Who built it.* I specified and prototyped it. Engineering built the production version.
 
 *The result.* New sources plug in without any change to the screens.
 
@@ -409,7 +411,7 @@ stateDiagram-v2
   reopened --> resolved: resolve
 ```
 
-*Who built it.* Both of us. The specs and the decision record set the design, and agent-team work built it.
+*Who built it.* The specs and the decision record set the design, and agent-team work built the prototype. Engineering built the production version.
 
 *The result.* Queries follow one lifecycle with one owner, and the file stays blocked until the query is closed.
 
@@ -441,10 +443,10 @@ flowchart TB
   M["<b>Customer data and API middleware</b><br/>verification services · consent gate · loan management handoff"]
   F["<b>Platform foundation</b><br/>workflow engine · identity broker · relational database · cloud runtime"]
   J --- A --> W --> M --> F
-  classDef blue fill:#dae8fc,stroke:#6c8ebf
-  classDef orange fill:#ffe6cc,stroke:#d79b00
-  classDef green fill:#d5e8d4,stroke:#82b366
-  classDef purple fill:#e1d5e7,stroke:#9673a6
+  classDef blue fill:#f1f4f8,stroke:#8a98ab
+  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
+  classDef green fill:#eff4f0,stroke:#8ca294
+  classDef purple fill:#f3f1f6,stroke:#9a92ab
   class J blue
   class I,D,DE,C,S,P blue
   class A green
