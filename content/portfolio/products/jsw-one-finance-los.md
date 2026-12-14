@@ -13,8 +13,6 @@ JOFL's loan origination system (LOS) takes an MSME loan case from lead to sancti
 
 <!-- TODO(Aakash): say whether the team size changed over time. -->
 
-This page covers what the platform is, what I built, and how we build: a spec-driven approach that changed how we make enterprise software. It then walks through five technical problems that shaped the design. Each problem has a solutioning note with a diagram you can click through.
-
 ## 1. The platform
 
 The LOS is a configurable platform for MSME lending. Product teams configure journeys, forms, access rules and credit memo formats, and a new product needs no new code. It supports two product lines: a term loan against property journey and a channel finance journey.
@@ -50,7 +48,7 @@ flowchart LR
   class DV,LMS green
 ```
 
-## 2. OKRs in my PRD
+## 2. OKRs I drive
 
 I wrote the product requirements document (PRD) for the term loan workflow. Its goals table sets five objectives, and I kept to them while we built.
 
@@ -62,7 +60,7 @@ I wrote the product requirements document (PRD) for the term loan workflow. Its 
 | Scale | Support portfolio growth | The platform handles a growing number of live applications without slowing down |
 | Borrower experience | Answer borrower queries faster | Borrowers get a stage-wise notification soon after each status change |
 
-<!-- TODO(Aakash): the PRD sets numeric targets (time, percentages). They are removed here. Decide whether to publish them. The sources do not say this was a formal OKR cycle, so the heading says "in my PRD". -->
+<!-- TODO(Aakash): the PRD sets numeric targets (time, percentages). They are removed here. Decide whether to publish them. The sources do not say this was a formal OKR cycle, so the heading says "I drive", not "I owned". -->
 
 ## 3. The full-stack builder work I did
 
@@ -192,8 +190,6 @@ The harness also taught us a hard lesson. Four core flows shipped broken behind 
 Both of us. I designed the process and added a rule after each failure. Agents wrote much of the code. A multi-task sprint cannot start without both approved artifacts.
 
 ## 5. Key technical challenges
-
-Five problems shaped the platform. Each row links to its solutioning note below.
 
 | Challenge | The problem | What we did |
 |---|---|---|
