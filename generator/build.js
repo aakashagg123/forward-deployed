@@ -919,6 +919,7 @@ async function build() {
         markdownUrl,
         noindex: page.unlisted,
         styles,
+        collapse: Boolean(frontmatter.collapse),
         datePublished: frontmatter.date ? new Date(frontmatter.date).toISOString().slice(0, 10) : undefined,
       });
 

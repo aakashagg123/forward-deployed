@@ -312,3 +312,59 @@
     close.focus();
   });
 })();
+
+// Phones: long case studies start with their sections closed. Tap a heading to open it.
+(function () {
+  var art = document.getElementById('fdContent');
+  if (!art || art.getAttribute('data-collapse') !== 'mobile' || !window.matchMedia('(max-width: 700px)').matches) return;
+  var heads = Array.prototype.slice.call(art.querySelectorAll(':scope > h2'));
+  if (!heads.length) return;
+  var secs = [];
+  function toggle(h, body, open) {
+    h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
+    if (open) window.dispatchEvent(new Event('resize'));
+  }
+  heads.forEach(function (h, i) {
+    var body = document.createElement('div');
+    body.className = 'fd-sec';
+    body.id = 'sec-' + (i + 1);
+    var n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && n.tagName === 'H2')) {
+      var next = n.nextSibling;
+      body.appendChild(n);
+      n = next;
+    }
+    h.parentNode.insertBefore(body, h.nextSibling);
+    h.classList.add('fd-sec-head');
+    h.setAttribute('role', 'button');
+    h.setAttribute('tabindex', '0');
+    h.setAttribute('aria-controls', body.id);
+    secs.push({ h: h, body: body });
+    function flip() { toggle(h, body, h.getAttribute('aria-expanded') !== 'true'); }
+    h.addEventListener('click', flip);
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    toggle(h, body, i === 0);
+  });
+  var all = document.createElement('button');
+  all.type = 'button';
+  all.className = 'fd-sec-all';
+  all.textContent = 'Open all sections';
+  all.addEventListener('click', function () {
+    var open = all.getAttribute('data-open') !== 'true';
+    secs.forEach(function (x) { toggle(x.h, x.body, open); });
+    all.setAttribute('data-open', open ? 'true' : 'false');
+    all.textContent = open ? 'Close all sections' : 'Open all sections';
+  });
+  heads[0].parentNode.insertBefore(all, heads[0]);
+  // A link to something inside a closed section opens that section.
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var el = id && document.getElementById(id);
+    var sec = el && el.closest ? el.closest('.fd-sec') : null;
+    if (!sec && el && el.classList.contains('fd-sec-head')) sec = el.nextSibling;
+    secs.forEach(function (x) { if (x.body === sec) { toggle(x.h, x.body, true); el.scrollIntoView(); } });
+  }
+  window.addEventListener('hashchange', reveal);
+  reveal();
+})();

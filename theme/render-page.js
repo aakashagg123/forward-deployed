@@ -236,7 +236,7 @@ ${ld}
 ${GA_TAG}`;
 }
 
-export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, styles }) {
+export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, styles, collapse }) {
   const pagenav = `
     <nav class="fd-pagenav">
       ${prev ? `<a class="fd-pn-prev" href="${prev.href}"><span class="fd-pn-label">Previous</span>${escapeHtml(prev.title)}</a>` : '<span></span>'}
@@ -293,7 +293,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
   </aside>
   <main class="fd-main">
     <p class="fd-breadcrumb">${renderBreadcrumb(page.breadcrumb, page.title)}</p>
-    <article class="fd-content" id="fdContent">${contentHtml}</article>
+    <article class="fd-content" id="fdContent"${collapse ? ' data-collapse="mobile"' : ''}>${contentHtml}</article>
     ${pagenav}
   </main>
   ${renderOutline(outline)}

@@ -1,4 +1,5 @@
 ---
+collapse: mobile
 description: "Case study: how six people and AI agents built a configurable loan origination platform at JSW One Finance, with spec-driven development."
 ---
 
