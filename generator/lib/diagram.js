@@ -531,7 +531,7 @@ function plain(n) {
 }
 
 // ==word== marks one word as an accent.
-const richHtml = (s) => esc(s).replace(/ · /g, '\u00a0· ').replace(/==(\S+?)==/g, '<mark class="hl">$1</mark>');
+const richHtml = (s) => esc(s).replace(/ ·(?=\s|$)/g, '\u00a0·').replace(/==(\S+?)==/g, '<mark class="hl">$1</mark>');
 const richSvg = (s) => esc(s).replace(/==(\S+?)==/g, '<tspan class="hl">$1</tspan>');
 
 // Returns { html, css } for diagram number `n` on a page.
