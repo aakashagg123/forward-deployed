@@ -9,15 +9,13 @@ description: "Case study: how six people and AI agents built a configurable loan
 
 **Role:** SPM (AI), product lead and full-stack builder (FSB) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
 
-JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. Six of us built it, with AI agents working alongside: me as product lead, one Principal Engineer, two backend engineers, one frontend engineer and one QA engineer.
+JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. Six of us built it with AI agents: me as product lead, a Principal Engineer, two backend engineers, a frontend engineer and a QA engineer.
 
 <!-- TODO(Aakash): say whether the team size changed over time. -->
 
 ## 1. The platform
 
-The LOS is a configurable platform for MSME lending. Product teams configure journeys, forms, access rules and credit memo formats, and a new product needs no new code. It supports two product lines: a term loan against property journey and a channel finance journey.
-
-Six groups use it: relationship managers, credit analysts, credit managers, approvers, operations staff, and the admins who configure products. Behind the screens it connects to a workflow engine, an identity and sign-in broker, and customer data and verification services. A loan management system takes over after sanction.
+Product teams configure journeys, forms, access rules and credit memo formats, so a new product needs no new code. It runs two product lines: term loan against property, and channel finance. Six groups work in it, from relationship managers to approvers and the admins who configure products.
 
 ```mermaid
 flowchart LR
@@ -50,7 +48,7 @@ flowchart LR
 
 ## 2. OKRs I drive
 
-I wrote the product requirements document (PRD) for the term loan workflow. Its goals table sets five objectives, and I kept to them while we built.
+I wrote the product requirements document (PRD) for the term loan workflow. Its goals table sets five objectives that guided the build.
 
 | Goal | Objective | What success looks like |
 |---|---|---|
@@ -64,7 +62,7 @@ I wrote the product requirements document (PRD) for the term loan workflow. Its 
 
 ## 3. The full-stack builder work I did
 
-FSB is the team's name for a product role that runs from strategy to shipped detail. On the LOS it meant working at every layer of the stack.
+FSB is a product role that runs from strategy to shipped detail. On the LOS it meant working at every layer of the stack.
 
 | Layer | What I built |
 |---|---|
@@ -76,25 +74,25 @@ FSB is the team's name for a product role that runs from strategy to shipped det
 | Screens | The design system, the visual contracts and the mockups. |
 | Tests and release | Unit, end-to-end and backend tests, the merge gate and the git hooks. |
 
-AI agents did the bulk of the file-level implementation, working in parallel. A no-code tool built the first scaffold, and an agent wrote the postmortem on four broken flows. I wrote the 15 core invariants, designed the architecture and the process, and approved every merge. I also tested in a real browser, which caught the four flows that passed green tests.
+AI agents did most of the file-level work, in parallel. A no-code tool built the first scaffold. I wrote the 15 core invariants, designed the architecture and the process, and approved every merge. Testing in a real browser caught four flows that passed green tests.
 
 ## 4. How we build: spec-driven development
 
-Agents build fast, and they build whatever a prompt implies. Early on we gave them loose prompts. Column counts, field wiring and UX drifted from what we meant, and nobody could say where the drift began. That pushed us to change the unit of work. A task now starts as an approved spec, becomes an approved plan, and only then becomes a build. A person approves at every step.
+Agents build fast, and they build whatever a prompt implies. Our early prompts were loose, so column counts, field wiring and UX drifted from what we meant, and nobody could say where the drift began. We changed the unit of work. A task now starts as an approved spec, becomes an approved plan, and only then becomes a build. A person approves each step.
 
 > **Patch the harness, not the prompt.**
 
-That is the team's rule. When an agent gets something wrong, we change the harness around it: the spec template, a lint rule, a hook or a gate.
+When an agent gets something wrong, we change the harness around it: the spec template, a lint rule, a hook or a gate.
 
 ### The thinking behind it
 
 Four facts shaped the design. A single change has a large blast radius. Parallel agents collide on shared files. Rules written as prose get skipped under load. Green tests showed that a screen rendered, and they did not show that it worked. Each fact became a rule: a blast-radius table in every plan, one writer per shared file, rules as lint rules and hooks, and a real-backend check before merge.
 
-We tried two simpler routes first. A prompt the orchestrator wrote for itself failed. A spec without a plan hid the change surface. The route that held was an approved spec, then an approved plan with a blast-radius table, then dispatch.
+We tried two simpler routes first. A prompt the orchestrator wrote for itself failed. A spec without a plan hid the change surface. What held: an approved spec, an approved plan with a blast-radius table, then dispatch.
 
 ### How it differs from a typical build
 
-A typical enterprise build passes work from a PRD to tickets, from tickets to engineers, and from engineers to a release board. Each hand-off adds waiting and loses detail. Our rhythm keeps the steps and changes who does the work. AI agents produce each artifact, and a person approves it before the next step starts.
+A typical enterprise build passes work from a PRD to tickets, from tickets to engineers, and from engineers to a release board. Each hand-off adds waiting and loses detail. Our rhythm keeps the steps. AI agents produce each artifact, and a person approves it before the next step starts.
 
 | Step | Typical build | Our way |
 |---|---|---|
@@ -133,11 +131,11 @@ flowchart TB
   class C,E,I yellow
 ```
 
-Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. The team's rule for screenshots is short: no screenshots, no merge.
+Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. No screenshots, no merge.
 
 ### Keeping the build honest
 
-A spec has twenty sections. They run from a changelog and a reviewer matrix, through functional requirements, acceptance criteria and error handling, to risks, open questions, test cases and an appendix. Each test cites an acceptance criterion, and the spec-adherence matrix compares each changed file with the spec. That is how we catch drift.
+A spec has twenty sections, from a changelog and reviewer matrix through acceptance criteria and error handling to risks, test cases and an appendix. Each test cites an acceptance criterion, and the spec-adherence matrix compares each changed file with the spec. That is how we catch drift.
 
 ```mermaid
 flowchart LR
@@ -169,7 +167,7 @@ flowchart LR
 
 Take application assignment, which we built in August 2026. The plan had four waves with at most three workers each. Wave 1 built the data table. Wave 2 built the routes and the client. Wave 3 built the store and the dashboard screens, and its live check compared the screens with the mockups. One row deviated, because seed data was missing.
 
-The build leaves numbers behind, and each one comes from the repo.
+Each number comes from the repo.
 
 | Build evidence | Value |
 |---|---|
@@ -183,7 +181,7 @@ The build leaves numbers behind, and each one comes from the repo.
 | Custom lint rules | 20 |
 | End-to-end specs | 83 |
 
-The harness also taught us a hard lesson. Four core flows shipped broken behind clean type checks, green tests and screenshots. A screenshot shows that a screen rendered, and nothing more. That failure produced the real-backend check, which now runs before every merge.
+Four core flows once shipped broken behind clean type checks, green tests and screenshots. A screenshot shows only that a screen rendered. That failure produced the real-backend check, which now runs before every merge.
 
 ### Who built it
 
@@ -201,7 +199,7 @@ Both of us. I designed the process and added a rule after each failure. Agents w
 
 ## 6. Solutioning notes
 
-Each note follows the same shape: the problem, the constraints, the options and the choice, how it works, who built it, and the result. Select a box in a diagram to see what it connects to. Use the step buttons to walk through a flow.
+Each note covers the problem, the constraints, the options and choice, how it works, who built it and the result.
 
 ### Note 1: Keycloak users
 
