@@ -161,19 +161,14 @@ function parseFlow(lines, meta, dir) {
     }
     if (line.slice(i).trim()) throw new Error(`Diagram: trailing text in "${line}"`);
   }
-  const styleOf = (def) => {
-    const pick = (k) => {
-      const m = new RegExp('(?:^|[,\\s])' + k + ':\\s*(#[0-9a-fA-F]{3,8})\\b').exec(def);
-      return m ? m[1].toLowerCase() : '';
-    };
-    return { fill: pick('fill'), stroke: pick('stroke'), color: pick('color') };
-  };
+  // Only the class name matters. It picks a role from the design system:
+  // key (inverted), soft (grey), gate (heavy border) or fail (dashed border).
+  const ROLES = new Set(['key', 'soft', 'gate', 'fail']);
   for (const [id, cls] of classOf) {
     const node = g.nodes.get(id) || g.groups.find((x) => x.id === id);
-    const def = classDefs.get(cls) || '';
-    if (!node) continue;
-    node.style = styleOf(def);
-    if (g.nodes.get(id) && /^#0{3}(?:0{3})?$/.test(node.style.fill)) node.dark = true;
+    if (!node || !ROLES.has(cls)) continue;
+    node.role = cls;
+    if (cls === 'key' && g.nodes.get(id)) node.dark = true;
   }
   g.nodes = [...g.nodes.values()];
   return g;
@@ -571,14 +566,7 @@ export function renderDiagram(src, n) {
     for (const x of L.groups) out.push(`${pre} .${gidx.get(x.id)}{left:${r1(x.x)}px;top:${r1(x.y)}px;width:${x.w}px;height:${x.h}px}`);
     return out;
   };
-  // Each distinct colour set becomes one rule; the stylesheet is external, so CSP allows it.
-  const palette = new Map();
-  const stClass = (st) => {
-    if (!st || (!st.fill && !st.stroke)) return '';
-    const key = [st.fill, st.stroke, st.color].join('|');
-    if (!palette.has(key)) palette.set(key, { k: palette.size, st });
-    return ' st' + palette.get(key).k + (st.fill ? ' colored' : '');
-  };
+  const stClass = (x) => (x && x.role && !x.dark ? ' r-' + x.role : '');
   const css = [...rules('w', wide)];
   if (narrow) {
     // Phones with no script get the narrow layout from the media query.
@@ -620,7 +608,7 @@ export function renderDiagram(src, n) {
   const svg = layouts.map(({ tag, L }) => svgFor(tag, L)).join('');
 
   let boxesHtml = '';
-  for (const x of g.groups) boxesHtml += `<div class="g ${gidx.get(x.id)}${stClass(x.style)}"><span>${esc(x.label)}</span></div>`;
+  for (const x of g.groups) boxesHtml += `<div class="g ${gidx.get(x.id)}${stClass(x)}"><span>${esc(x.label)}</span></div>`;
   for (const x of wide.nodes) {
     const cls = idx.get(x.id);
     if (x.shape === 'start') {
@@ -631,14 +619,7 @@ export function renderDiagram(src, n) {
     const info = g.meta.info[x.id] || '';
     // Each source line is a block; the browser wraps it to the box in either layout.
     const inner = (x.title.length ? `<span class="t">${richHtml(x.title.join(' '))}</span>` : '') + (x.raw || []).map((b) => `<span class="b">${richHtml(b)}</span>`).join('');
-    boxesHtml += `<button type="button" class="n ${cls}${x.dark ? ' dark' : ''}${stClass(x.style)}${x.shape === 'round' ? ' round' : ''}" data-id="${cls}" data-order="${orderOf.get(x.id)}" data-label="${esc(label)}"${info ? ` data-info="${esc(info)}"` : ''}>${mode === 'steps' ? `<span class="num" aria-hidden="true">${orderOf.get(x.id) + 1}</span>` : ''}${inner}</button>`;
-  }
-
-  for (const { k, st } of palette.values()) {
-    const pre = `.fd-dg.dg${n}`;
-    const ink = st.color || '#1a1a1a';
-    css.push(`${pre} .n.st${k}{${st.fill ? `background:${st.fill};` : ''}${st.stroke ? `border-color:${st.stroke};` : ''}color:${ink}}`);
-    css.push(`${pre} .g.st${k}{${st.stroke ? `border-color:${st.stroke}` : ''}}`);
+    boxesHtml += `<button type="button" class="n ${cls}${x.dark ? ' dark' : ''}${stClass(x)}${x.shape === 'round' ? ' round' : ''}" data-id="${cls}" data-order="${orderOf.get(x.id)}" data-label="${esc(label)}"${info ? ` data-info="${esc(info)}"` : ''}>${mode === 'steps' ? `<span class="num" aria-hidden="true">${orderOf.get(x.id) + 1}</span>` : ''}${inner}</button>`;
   }
 
   const stepper =
