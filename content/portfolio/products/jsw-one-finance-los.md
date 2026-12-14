@@ -1,5 +1,6 @@
 ---
 collapse: mobile
+keywords: ["loan origination system", "spec-driven development", "AI agents", "workflow orchestration", "API middleware", "credit appraisal memo", "Keycloak"]
 description: "Case study: how I prototyped a configurable loan origination platform at JSW One Finance with AI agents, and how engineering built production from it."
 ---
 
@@ -21,24 +22,40 @@ Product teams configure journeys, forms, access rules and credit memo formats, s
 flowchart LR
   %% title: The LOS and what it connects to
   %% caption: Figure 1. The platform sits between its users and four kinds of system. Select a box to see what it connects to.
+  %% summary: The loan origination platform sits between two kinds of user and four connected systems. People work in the web app and the configurator. The platform calls a workflow engine, an identity broker, customer data and verification services, and the loan management system.
   %% mode: select
+  %% info U: Move a case from lead to sanction in the web app.
+  %% info A: Configure products without code.
   %% info LOS: Product teams configure journeys, forms, access rules and credit memo formats here.
   %% info WF: Carries each case through its workflow stages.
   %% info ID: Staff sign in with corporate credentials through Keycloak. It is live.
   %% info DV: The external data and checks a case needs while it is assessed.
   %% info LMS: Takes over the loan after sanction.
-  U["Relationship managers,<br/>analysts, credit managers,<br/>approvers, operations"] --> LOS
-  A["Admins and<br/>product configurators"] --> LOS
-  LOS["<b>Loan origination platform</b><br/>web app · configurator ·<br/>queries · credit memo"]
-  LOS --> WF["Workflow engine"]
-  LOS --> ID["Identity and<br/>sign-in broker"]
-  LOS --> DV["Customer data and<br/>verification services"]
-  LOS --> LMS["Loan management system<br/>(after sanction)"]
+  subgraph PPL["People"]
+    U["Relationship managers,<br/>analysts, credit managers,<br/>approvers, operations"]
+    A["Admins and<br/>product configurators"]
+  end
+  subgraph PLT["Platform"]
+    LOS["<b>Loan origination platform</b><br/>web app · configurator ·<br/>queries · credit memo"]
+  end
+  subgraph SYS["Connected systems"]
+    WF["Workflow engine"]
+    ID["Identity and<br/>sign-in broker"]
+    DV["Customer data and<br/>verification services"]
+    LMS["Loan management system<br/>(after sanction)"]
+  end
+  U --> LOS
+  A --> LOS
+  LOS --> WF
+  LOS --> ID
+  LOS --> DV
+  LOS --> LMS
   classDef key fill:#000
   classDef soft fill:#ddd
   class LOS key
   class U,A soft
 ```
+
 
 ## 2. OKRs I drive
 
@@ -101,27 +118,39 @@ A typical enterprise build passes work from a PRD to tickets, from tickets to en
 ### One cycle, with the gates
 
 ```mermaid
-flowchart TB
+flowchart LR
+  %% layout: lanes
   %% title: One cycle of the build rhythm
-  %% caption: Figure 2. One cycle, from discovery to merge. The heavy-bordered boxes are the human gates. Press Next step to walk through it.
+  %% caption: Figure 2. One cycle, from discovery to merge, by who does the work. A person approves; AI agents and the repo's gates do the rest. Press Next step to walk through it.
+  %% summary: One cycle of the build runs from discovery to merge. AI agents discover, draft, plan and build. A person approves the spec, the plan and the merge. Repo gates run the checks in between.
   %% mode: steps
+  %% info B: The spec has twenty sections, from acceptance criteria to test cases.
   %% info C: Nothing is planned until a person approves the spec.
-  %% info D: The blast-radius table lists every file a change can touch.
-  %% info F: Each shared file has one writer, so parallel workers cannot collide.
-  %% info G: A screenshot shows that a screen rendered. The real-backend check shows that it works.
+  %% info D: A high-level design, a per-file design and a blast-radius table that lists every file a change can touch.
+  %% info F: AI workers build in waves. Each shared file has one writer, so parallel workers cannot collide.
+  %% info G: Types, tests, screenshots and the real-backend check. A screenshot shows that a screen rendered. The real-backend check shows that it works.
   %% info H: Compares each changed file with the spec.
   %% info I: A person alone approves the merge to main.
-  A["Discovery"] --> B["Spec"]
-  B --> C("A person approves the spec")
-  C --> D["Plan<br/>high-level design · per-file design ·<br/>blast-radius table"]
-  D --> E("A person approves the plan")
-  E --> F["Build in waves<br/>one writer per file"]
-  F --> G["Gates<br/>types · tests · screenshots ·<br/>real-backend check"]
-  G --> H["Spec-adherence check"]
-  H --> I("A person approves the merge")
+  subgraph PER["Person"]
+    C("Approve the spec")
+    E("Approve the plan")
+    I("Approve the merge")
+  end
+  subgraph AIA["AI agents"]
+    A["Discovery"]
+    B["Draft the spec"]
+    D["Plan and<br/>blast radius"]
+    F["Build in<br/>waves"]
+  end
+  subgraph GAT["Repo gates"]
+    G["Run the<br/>gates"]
+    H["Adherence<br/>check"]
+  end
+  A --> B --> C --> D --> E --> F --> G --> H --> I
   classDef gate fill:#fff
   class C,E,I gate
 ```
+
 
 Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. No screenshots, no merge.
 
@@ -133,6 +162,7 @@ A spec has twenty sections, from a changelog and reviewer matrix through accepta
 flowchart LR
   %% title: How we catch drift from the spec
   %% caption: Figure 3. Tests and the adherence matrix both trace back to the approved spec, and both feed the merge gate. Press Next step to follow it.
+  %% summary: The approved spec feeds two checks. Tests each cite an acceptance criterion, and a matrix compares every changed file with the spec. Both feed the merge gate, and a person approves the merge.
   %% mode: steps
   %% info S: The acceptance criteria are the fixed point everything else cites.
   %% info T: Each test cites one acceptance criterion.
@@ -201,28 +231,35 @@ Each note covers the problem, the constraints, the options and choice, how it wo
 *How it works.* The six roles are admin, approver, credit manager, ops, analyst and RM. The token carries the role. The access engine maps role, product, stage and action to allow or deny, and with no policy it denies.
 
 ```mermaid
-flowchart TB
+sequenceDiagram
   %% title: Sign-in and the access check
-  %% caption: Figure 4. Sign-in through the identity broker, then the access check. Press Next step to follow one login.
+  %% caption: Figure 4. One login, then the access check on every action. Press Next step to follow it.
+  %% summary: A staff member signs in through the identity broker, which hands off to corporate sign-in with MFA. The app receives a token that carries the user's role. For every action, the access engine checks role, product, stage and action, and denies when no policy matches.
   %% mode: steps
-  %% info K: An open-source identity broker, linked to the corporate directory. It sends staff to corporate sign-in and takes them back with a code.
-  %% info D: Corporate sign-in with MFA happens here. The browser holds no credentials.
-  %% info M: The six roles are admin, approver, credit manager, ops, analyst and RM.
-  %% info A: Maps role, product, stage and action to allow or deny. With no policy, it denies.
-  U["Staff user"] --> L["Login page"] --> K["Identity broker"]
-  K --> D["Corporate sign-in and MFA"]
-  D -->|"code, PKCE"| C["Callback"] --> T["Access token"]
-  T --> M["Highest role in the token"] --> S["Session: user and role"]
-  S --> A["Access engine<br/>role · product · stage · action"]
-  A -->|"policy permits"| OK["Allowed"]
-  A -->|"no policy"| NO["Denied"]
-  classDef key fill:#000
-  classDef soft fill:#ddd
-  classDef fail fill:#fff
-  class A key
-  class U soft
-  class NO fail
+  %% info m1: The browser holds no credentials. The login page only starts the exchange.
+  %% info m2: Keycloak is an open-source identity broker, linked to the corporate directory.
+  %% info m3: Corporate sign-in with MFA happens here.
+  %% info m5: The callback carries a one-time code, protected with PKCE.
+  %% info m6: The app trades the one-time code for a token. PKCE shows it is the same client that started the login.
+  %% info m7: The token carries the user's role, and the session keeps the highest role in it. The six roles are admin, approver, credit manager, ops, analyst and RM.
+  %% info m8: The access engine maps role, product, stage and action to allow or deny.
+  %% info m9: With no matching policy, it denies.
+  participant U as Staff user
+  participant W as LOS app
+  participant K as Identity broker
+  participant C as Corporate sign-in
+  participant X as Access engine
+  U->>W: Open the login page
+  W->>K: Send the user to the broker
+  K->>C: Sign in with MFA
+  C-->>K: Identity confirmed
+  K-->>W: Callback with a code (PKCE)
+  W->>K: Exchange the code for a token
+  K-->>W: Access token with the role
+  W->>X: Check role, product, stage, action
+  X-->>W: Allow, or deny when no policy exists
 ```
+
 
 *Who built it.* I wrote the access-rule decision records and the login specs, and prototyped the mock login. Engineering built the broker integration in production.
 
@@ -241,30 +278,32 @@ flowchart TB
 *How it works.* A city maps to a zone. For each role, the engine picks the next enabled user in that zone. Reassignment appends a row and never edits one.
 
 ```mermaid
-flowchart TB
+flowchart LR
   %% title: How an application gets an owner
-  %% caption: Figure 5. From a new application to an owner, then to a reassignment. Press Next step to follow one case.
+  %% caption: Figure 5. One new application, with placeholder values, from creation to an owner and then a reassignment. Press Next step to follow it.
+  %% summary: A new application maps to a zone through its city. The engine picks the next enabled user for each role in that zone, round-robin, and falls back to the full role pool when the zone has no enabled users. It writes an owner row. A secondary user can self-assign and an admin can reassign. Each change appends a row.
   %% mode: steps
   %% info B: Each city maps to a zone.
   %% info D: The fallback when a zone has no enabled users.
   %% info E: Picks the next enabled user in the zone, for each role.
   %% info F: One owner per role per application. The history is kept.
   %% info I: Reassignment appends a row and never edits one.
-  A["Application created"] --> B["City to zone"]
-  B --> C["For each role:<br/>enabled users in the zone"]
-  C -->|"zone is empty"| D["Full role pool"]
-  C --> E["Next user,<br/>round-robin"]
+  A["<b>Application created</b><br/>in City A"] --> B["<b>City to zone</b><br/>City A is in Zone 1"]
+  B --> C["<b>Role pool</b><br/>enabled RM users<br/>in Zone 1: U1, U2"]
+  C -->|"zone is empty"| D["<b>Full role pool</b><br/>all enabled RM users"]
+  C --> E["<b>Next user</b><br/>last was U1,<br/>so U2"]
   D --> E
-  E --> F["Owner row written"]
-  F --> G["Secondary user<br/>self-assigns"]
-  F --> H["Admin<br/>reassigns"]
-  G --> I["New row appended"]
+  E --> F["<b>Owner row written</b><br/>app, role RM,<br/>U2, time"]
+  F --> G["<b>Secondary user</b><br/>U1 self-assigns"]
+  F --> H["<b>Admin reassigns</b><br/>to U3"]
+  G --> I["<b>New row appended</b><br/>history kept"]
   H --> I
   classDef key fill:#000
   classDef soft fill:#ddd
   class E key
   class D soft
 ```
+
 
 *Who built it.* I wrote the decision records and the specs, and an agent-team run built the prototype. Engineering built the production version.
 
@@ -286,6 +325,7 @@ The CAM is the credit appraisal memorandum, the document a credit manager prepar
 flowchart LR
   %% title: How the CAM draft is assembled
   %% caption: Figure 6. Earlier stages, a versioned template and approved AI sections feed one pre-filled draft. Press Next step to follow the build.
+  %% summary: The credit appraisal memo is assembled from earlier-stage data through a field mapping registry, a versioned template and approved AI sections. The credit manager fills only the gaps, then previews the memo and submits it for approval.
   %% mode: steps
   %% info A: Sales data, bank statement analysis, tax and bureau data, financial statements and uploaded documents.
   %% info B: Maps data from earlier stages into memo fields. The memo reads it at render time and never copies it.
@@ -320,28 +360,32 @@ flowchart LR
 *How it works.* The design retries with backoff on server errors and timeouts, and fails at once on client errors. A parse error keeps the raw response and shows an error. To add an API, you register it in four places, and a contract test checks all four.
 
 ```mermaid
-flowchart TB
+sequenceDiagram
   %% title: One call through the middleware
   %% caption: Figure 7. Every call enters through one point, runs mock or live, and passes through a parser. Press Next step to follow a live call.
+  %% summary: Every outside call enters the middleware through one point. A registry supplies the parser, mock flag, timeout and retries. The call runs live over HTTPS or returns a mock. A parser that never throws turns the response into form fields, and the call is logged.
   %% mode: steps
-  %% info B: Every form trigger enters here. A registry holds each API's parser, mock, timeout and retry count.
-  %% info C: Dev and demo run on mocks. Live calls use HTTPS only.
-  %% info M: When a live call fails, the user enters the data by hand and the case is flagged.
-  %% info P: A parse error keeps the raw response and shows an error. The parser never throws.
-  A["Form trigger"] --> B["Single entry point"]
-  B --> C("Mock or live")
-  C -->|"mock"| D["Mock payload"]
-  C -->|"live"| E["HTTPS call<br/>timeout · retry"]
-  E -->|"call fails"| M["Manual entry,<br/>flagged"]
-  D --> P["Parser<br/>never throws"]
-  E --> P
-  P --> R["Fill form fields"]
-  P --> L["Audit log"]
-  classDef key fill:#000
-  classDef fail fill:#fff
-  class B key
-  class M fail
+  %% info m1: Every form trigger enters through the same point.
+  %% info m2: A registry holds each API type's parser, mock, timeout and retry count.
+  %% info m4: Dev and demo run on mocks. Live calls use HTTPS only.
+  %% info m5: On a failed live call, the user enters the data by hand and the case is flagged.
+  %% info m7: A parse error keeps the raw response and shows an error. The parser never throws.
+  %% info m8: Each call is also written to the audit log.
+  participant F as Form
+  participant M as Middleware
+  participant R as Registry
+  participant A as API or mock
+  participant P as Parser
+  F->>M: Trigger a call by API type
+  M->>R: Look up parser, mock flag, timeout, retries
+  R-->>M: The settings
+  M->>A: Call over HTTPS, or return the mock
+  A-->>M: Response, or a failure
+  M->>P: Pass the raw response
+  P-->>M: Parsed data, never an exception
+  M-->>F: Fill the fields, log the call
 ```
+
 
 *Who built it.* I specified and prototyped it. Engineering built the production version.
 
@@ -363,6 +407,7 @@ flowchart TB
 stateDiagram-v2
   %% title: The life of a query
   %% caption: Figure 8. A query is raised, answered and resolved, and it can be reopened. Select a state to see its transitions.
+  %% summary: A query is raised against a named assignee and stays open until it is resolved with a note. The person who raised it can reopen a resolved query. An open query blocks the whole case.
   %% mode: select
   %% info open: An open query blocks the whole case.
   %% info resolved: The person who asked judges the answer.
@@ -396,6 +441,7 @@ The configurator has seven moving parts: form schema, data masters, access matri
 flowchart TB
   %% title: The LOS vision, in layers
   %% caption: Figure 9. One application's journey runs across four architecture layers. Select a layer to see what it holds.
+  %% summary: One application's journey runs through intake, data and analysis, decision, credit memo and approval, sanction and post-sanction. Four architecture layers support it: the application layer, workflow configuration, customer data and API middleware, and the platform foundation.
   %% mode: select
   %% info A: The web app, the admin configurator, the queries workspace, dynamic forms and the audit log.
   %% info W: The seven configurable parts: form schema, data masters, access matrix, query routing, application assignment, business rules, and API and LLM orchestration.

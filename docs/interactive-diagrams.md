@@ -64,3 +64,13 @@ The site's security policy blocks inline scripts and inline styles. So positions
 - Wrap one word in `==` to mark it as an accent, for example `==token==`. Use single words only.
 - A self-loop draws as an arc above its box.
 - Two labels never overlap. The build moves the later one to the right.
+
+## Forms and descriptions
+
+- **Flowchart:** the default. Use it for branching logic.
+- **Swimlanes:** add `%% layout: lanes` to a flowchart and write each lane as a `subgraph`. Steps run in time order across lanes. On a phone the lanes become a small tag on each box.
+- **Sequence diagram:** start with `sequenceDiagram`. Write `participant A as Label`, then `A->>B: text` for a message and `A-->>B: text` for a reply. Keep to five participants. Message ids are `m1`, `m2` and so on, for `%% info` lines.
+- **Panels:** group boxes in `subgraph` blocks and link boxes across them. Each pair of panels gets one arrow.
+- **Process description:** every figure prints a visible "Process description" under its caption. It holds the `%% summary:` paragraph, then one line per step with its `%% info` text. Write a summary of one to three sentences for every figure.
+- **Mirrors:** the page's `.md` file and `llms-full.txt` replace each Mermaid fence with the caption, summary and steps, so search engines and language models read the same words.
+- **Placeholders:** use placeholder values in worked examples, such as City A and Zone 1. Never real names or numbers.
