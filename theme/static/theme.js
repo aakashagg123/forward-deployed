@@ -123,10 +123,14 @@
     var scroll = fig.querySelector('.fd-dg-scroll');
     var panel = fig.querySelector('.fd-dg-panel');
     var mode = fig.getAttribute('data-mode');
-    var W = parseFloat(fig.getAttribute('data-w'));
-    var H = parseFloat(fig.getAttribute('data-h'));
     var nodes = Array.prototype.slice.call(fig.querySelectorAll('button.n'));
-    var edges = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges .e'));
+    // Two sets of connectors exist, one per layout; they are in the same order.
+    var edgesW = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges.eg-w .e'));
+    var edgesN = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges.eg-n .e'));
+    function eachEdge(i, fn) {
+      fn(edgesW[i]);
+      if (edgesN[i]) fn(edgesN[i]);
+    }
     var prev = fig.querySelector('[data-act="prev"]');
     var next = fig.querySelector('[data-act="next"]');
     var count = fig.querySelector('.fd-dg-count');
@@ -139,7 +143,12 @@
 
     function fit() {
       var avail = scroll.clientWidth - 18;
-      var s = Math.max(0.62, Math.min(1, avail / W));
+      var narrow = fig.hasAttribute('data-nw') && avail < 640;
+      fig.classList.toggle('is-narrow', narrow);
+      fig.classList.toggle('is-wide', !narrow);
+      var W = parseFloat(fig.getAttribute(narrow ? 'data-nw' : 'data-w'));
+      var H = parseFloat(fig.getAttribute(narrow ? 'data-nh' : 'data-h'));
+      var s = Math.min(1, avail / W);
       stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
       stage.style.marginLeft = s < 1 ? '0' : '';
       stage.style.marginRight = s < 1 ? -(W * (1 - s)) + 'px' : '';
@@ -180,24 +189,24 @@
         n.classList.remove('is-on', 'is-adj', 'is-done');
         n.removeAttribute('aria-pressed');
       });
-      edges.forEach(function (e) { e.classList.remove('is-on', 'is-dim'); });
+      edgesW.forEach(function (_, i) { eachEdge(i, function (e) { e.classList.remove('is-on', 'is-dim'); }); });
       panel.textContent = panel.getAttribute('data-hint');
       syncBar();
     }
     function links(id, markEdges) {
       var from = [];
       var to = [];
-      edges.forEach(function (e) {
+      edgesW.forEach(function (e, i) {
         var f = e.getAttribute('data-from');
         var t = e.getAttribute('data-to');
         var lab = edgeLabel(e);
         if (f === id || t === id) {
-          if (markEdges) e.classList.add('is-on');
+          if (markEdges) eachEdge(i, function (x) { x.classList.add('is-on'); });
           var other = f === id ? t : f;
           if (markEdges && byId[other]) byId[other].classList.add('is-adj');
           (f === id ? to : from).push(nameOf(other) + (lab ? ' (' + lab + ')' : ''));
         } else if (markEdges) {
-          e.classList.add('is-dim');
+          eachEdge(i, function (x) { x.classList.add('is-dim'); });
         }
       });
       return { from: from, to: to };
@@ -229,9 +238,9 @@
       var n = sorted[k];
       n.classList.add('is-on');
       n.setAttribute('aria-pressed', 'true');
-      edges.forEach(function (e) {
+      edgesW.forEach(function (e, i) {
         var both = done[e.getAttribute('data-from')] && done[e.getAttribute('data-to')];
-        e.classList.add(both ? 'is-on' : 'is-dim');
+        eachEdge(i, function (x) { x.classList.add(both ? 'is-on' : 'is-dim'); });
       });
       var l = links(n.getAttribute('data-id'), false);
       var parts = ['Step ' + (k + 1) + ' of ' + sorted.length + ': ' + n.getAttribute('data-label') + '.'];

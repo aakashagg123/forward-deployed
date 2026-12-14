@@ -37,8 +37,16 @@ flowchart LR
   LOS --> ID["Identity and<br/>sign-in broker"]
   LOS --> DV["Customer data and<br/>verification services"]
   LOS --> LMS["Loan management system<br/>(after sanction)"]
-  classDef key fill:#000,stroke:#000,color:#fff
-  class LOS key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef purple fill:#e1d5e7,stroke:#9673a6
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  class U,A blue
+  class LOS orange
+  class WF yellow
+  class ID purple
+  class DV,LMS green
 ```
 
 ## 2. OKRs in my PRD
@@ -102,7 +110,7 @@ A typical enterprise build passes work from a PRD to tickets, from tickets to en
 ```mermaid
 flowchart TB
   %% title: One cycle of the build rhythm
-  %% caption: Figure 2. One cycle, from discovery to merge. The black boxes are the human gates. Press Next step to walk through it.
+  %% caption: Figure 2. One cycle, from discovery to merge. The yellow boxes are the human gates. Press Next step to walk through it.
   %% mode: steps
   %% info C: Nothing is planned until a person approves the spec.
   %% info D: The blast-radius table lists every file a change can touch.
@@ -118,8 +126,12 @@ flowchart TB
   F --> G["Gates<br/>types · tests · screenshots ·<br/>real-backend check"]
   G --> H["Spec-adherence check"]
   H --> I("A person approves the merge")
-  classDef gate fill:#000,stroke:#000,color:#fff
-  class C,E,I gate
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef green fill:#d5e8d4,stroke:#82b366
+  class A,B,D blue
+  class F,G,H green
+  class C,E,I yellow
 ```
 
 Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. The team's rule for screenshots is short: no screenshots, no merge.
@@ -143,8 +155,15 @@ flowchart LR
   T --> G["Merge gate"]
   X --> G
   G --> H("A person approves")
-  classDef gate fill:#000,stroke:#000,color:#fff
-  class H gate
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  class S blue
+  class T,X green
+  class F orange
+  class G orange
+  class H yellow
 ```
 
 ### What it produced
@@ -202,20 +221,27 @@ flowchart TB
   %% title: Sign-in and the access check
   %% caption: Figure 4. Sign-in through the identity broker, then the access check. Press Next step to follow one login.
   %% mode: steps
-  %% info K: An open-source identity broker, linked to the corporate directory.
+  %% info K: An open-source identity broker, linked to the corporate directory. It sends staff to corporate sign-in and takes them back with a code.
   %% info D: Corporate sign-in with MFA happens here. The browser holds no credentials.
   %% info M: The six roles are admin, approver, credit manager, ops, analyst and RM.
   %% info A: Maps role, product, stage and action to allow or deny. With no policy, it denies.
   U["Staff user"] --> L["Login page"] --> K["Identity broker"]
   K --> D["Corporate sign-in and MFA"]
-  D --> K
-  K -->|"code with PKCE"| C["Callback"] --> T["Access token"]
+  D -->|"code, PKCE"| C["Callback"] --> T["Access token"]
   T --> M["Highest role in the token"] --> S["Session: user and role"]
   S --> A["Access engine<br/>role · product · stage · action"]
   A -->|"policy permits"| OK["Allowed"]
   A -->|"no policy"| NO["Denied"]
-  classDef key fill:#000,stroke:#000,color:#fff
-  class A key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef purple fill:#e1d5e7,stroke:#9673a6
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef red fill:#f8cecc,stroke:#b85450
+  class U,L,C,M,S blue
+  class K,D,T purple
+  class A orange
+  class OK green
+  class NO red
 ```
 
 *Who built it.* Both of us. I wrote the access-rule decision records and the login specs. A teammate built the broker integration.
@@ -254,8 +280,15 @@ flowchart TB
   F --> H["Admin<br/>reassigns"]
   G --> I["New row appended"]
   H --> I
-  classDef key fill:#000,stroke:#000,color:#fff
-  class E key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  class A,B,C blue
+  class D yellow
+  class E orange
+  class F,I green
+  class G,H blue
 ```
 
 *Who built it.* Both of us. I wrote the decision records and the specs, and an agent-team run built the owners feature.
@@ -291,8 +324,17 @@ flowchart LR
   M["Credit manager<br/>inputs"] --> C
   C --> P["Preview and<br/>summary"]
   C --> S["Submit for<br/>approval"]
-  classDef key fill:#000,stroke:#000,color:#fff
-  class C key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef purple fill:#e1d5e7,stroke:#9673a6
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  class A,M blue
+  class T yellow
+  class B purple
+  class L purple
+  class C orange
+  class P,S green
 ```
 
 *Who built it.* Both of us. I wrote the decision records and the specs, and an agent-team cycle built the CAM draft.
@@ -327,8 +369,18 @@ flowchart TB
   E --> P
   P --> R["Fill form fields"]
   P --> L["Audit log"]
-  classDef key fill:#000,stroke:#000,color:#fff
-  class B key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef yellow fill:#fff2cc,stroke:#d6b656
+  classDef red fill:#f8cecc,stroke:#b85450
+  class A blue
+  class B orange
+  class C yellow
+  class D,E blue
+  class M red
+  class P orange
+  class R,L green
 ```
 
 *Who built it.* Both of us.
@@ -394,8 +446,16 @@ flowchart TB
   M["<b>Customer data and API middleware</b><br/>verification services · consent gate · loan management handoff"]
   F["<b>Platform foundation</b><br/>workflow engine · identity broker · relational database · cloud runtime"]
   J --- A --> W --> M --> F
-  classDef key fill:#000,stroke:#000,color:#fff
-  class W key
+  classDef blue fill:#dae8fc,stroke:#6c8ebf
+  classDef orange fill:#ffe6cc,stroke:#d79b00
+  classDef green fill:#d5e8d4,stroke:#82b366
+  classDef purple fill:#e1d5e7,stroke:#9673a6
+  class J blue
+  class I,D,DE,C,S,P blue
+  class A green
+  class W orange
+  class M purple
+  class F blue
 ```
 
 | Pillar | Where we are | Where it goes |

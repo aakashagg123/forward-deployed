@@ -52,3 +52,15 @@ The site's security policy blocks inline scripts and inline styles. So positions
 
 - Layout is automatic. You cannot place a box by hand.
 - Sequence diagrams, notes and nested subgraphs are not supported yet.
+
+
+## Look and layout rules
+
+- Diagrams always flow left to right and wrap into rows. They never scroll sideways. The direction in the source is ignored.
+- The build lays out two versions, one for wide screens and one for phones. The page picks one by width.
+- Colour comes from `classDef` and `class`. Use `fill` and `stroke` hex values. Group borders take the `stroke` colour.
+- Colour roles on this site: blue for people and steps, purple for identity, orange for the main service, green for data and results, yellow for human gates, red for failure.
+- Steps-mode diagrams show a number badge on each box. The numbers follow the reading order and match the step counter.
+- Wrap one word in `==` to mark it as an accent, for example `==token==`. Use single words only.
+- A self-loop draws as an arc above its box.
+- Two labels never overlap. The build moves the later one to the right.
