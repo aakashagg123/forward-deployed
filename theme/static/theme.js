@@ -123,6 +123,7 @@
     var scroll = fig.querySelector('.fd-dg-scroll');
     var panel = fig.querySelector('.fd-dg-panel');
     var mode = fig.getAttribute('data-mode');
+    var isSeq = fig.hasAttribute('data-seq');
     var nodes = Array.prototype.slice.call(fig.querySelectorAll('button.n'));
     // Two sets of connectors exist, one per layout; they are in the same order.
     var edgesW = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges.eg-w .e'));
@@ -199,6 +200,7 @@
       edgesW.forEach(function (e, i) {
         var f = e.getAttribute('data-from');
         var t = e.getAttribute('data-to');
+        if (isSeq) return;
         var lab = edgeLabel(e);
         if (f === id || t === id) {
           if (markEdges) eachEdge(i, function (x) { x.classList.add('is-on'); });
@@ -242,7 +244,7 @@
         var both = done[e.getAttribute('data-from')] && done[e.getAttribute('data-to')];
         eachEdge(i, function (x) { x.classList.add(both ? 'is-on' : 'is-dim'); });
       });
-      var l = links(n.getAttribute('data-id'), false);
+      var l = isSeq ? { from: [], to: k + 1 < sorted.length ? [sorted[k + 1].getAttribute('data-label')] : [] } : links(n.getAttribute('data-id'), false);
       var parts = ['Step ' + (k + 1) + ' of ' + sorted.length + ': ' + n.getAttribute('data-label') + '.'];
       if (n.getAttribute('data-info')) parts.push(n.getAttribute('data-info'));
       if (l.to.length) parts.push('Next: ' + l.to.join('; ') + '.');
