@@ -65,30 +65,41 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 .rules .t tbody th{font-size:13px;letter-spacing:0;text-transform:none;color:#000;font-weight:600}
 .rules .part{margin-top:56px}
 /* ---- interactive diagrams (markup: generator/lib/diagram.js; behaviour: theme.js) ---- */
-.fd-dg { margin: 28px 0; }
-.fd-dg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); background: var(--bg); padding: 8px; }
+.fd-dg { margin: 28px 0; --dg-line: var(--ink-2); --dg-accent: var(--ink); }
+.fd-dg-scroll { overflow: hidden; border: 1px solid var(--rule); background: var(--bg); padding: 8px; }
 .fd-dg-stage { position: relative; transform-origin: 0 0; margin-left: auto; margin-right: auto; }
 .fd-dg-edges { position: absolute; left: 0; top: 0; overflow: visible; }
-.fd-dg-edges path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
-.fd-dg-edges marker path { fill: var(--ink-2); stroke: none; }
+.fd-dg-edges path { fill: none; stroke: var(--dg-line); stroke-width: 1.5; }
+.fd-dg-edges marker path { fill: var(--dg-line); stroke: none; }
 .fd-dg-edges .dashed path { stroke-dasharray: 5 4; }
 .fd-dg-edges rect { fill: var(--bg); stroke: none; }
-.fd-dg-edges text { fill: var(--ink-2); font: 500 12px var(--sans); }
+.fd-dg-edges text { fill: var(--ink); font: 500 14px var(--sans); }
+.fd-dg-edges .hl { fill: var(--dg-accent); font-weight: 700; }
 .fd-dg .n {
   position: absolute; box-sizing: border-box; margin: 0; padding: 6px 10px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
-  font: 400 13px/18px var(--sans); cursor: pointer;
+  border: 1px solid var(--ink-2); border-radius: 2px; background: var(--bg); color: var(--ink);
+  font: 400 14px/20px var(--sans); cursor: pointer;
+}
+.fd-dg .n .num {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  border: 1px solid var(--ink-3); background: var(--bg); color: var(--ink-2); font: 600 11px/1 var(--sans);
 }
 .fd-dg .n .t { font-weight: 700; }
 .fd-dg .n .b { font-weight: 500; }
+.fd-dg .n .hl { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fd-dg .n.r-soft { background: var(--rule-soft); }
+.fd-dg .n.r-gate { border: 2px solid var(--ink); font-weight: 600; }
+.fd-dg .n.r-fail { border-style: dashed; }
+.fd-dg .n.r-soft:hover { background: var(--ink-3); }
 .fd-dg .n.dark { background: var(--ink); color: var(--inv); }
 .fd-dg .n:hover { background: var(--rule-soft); }
 .fd-dg .n.dark:hover { background: var(--ink-2); }
 .fd-dg .n:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fd-dg .n.start { padding: 0; border-radius: 50%; background: var(--ink); cursor: default; }
 .fd-dg .g { position: absolute; box-sizing: border-box; border: 1px dashed var(--ink-3); }
-.fd-dg .g span { position: absolute; left: 12px; top: 8px; font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.fd-dg .g span { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 700 14px var(--sans); letter-spacing: .02em; color: var(--ink); }
 .fd-dg.is-active .n:not(.is-on):not(.is-adj):not(.is-done):not(.start) { opacity: .4; }
 .fd-dg .n.is-on { outline: 3px solid var(--ink); outline-offset: 2px; }
 .fd-dg .n.is-adj, .fd-dg .n.is-done { background: var(--rule-soft); }
@@ -106,16 +117,25 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 .fd-dg figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .fd-dg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; list-style: none; }
 
-.dg2 .fd-dg-stage{width:263px;height:884px}
-.dg2 .n0{left:76.5px;top:10px;width:110px;height:36px}
-.dg2 .n1{left:76.5px;top:100px;width:110px;height:36px}
-.dg2 .n2{left:21.5px;top:190px;width:220px;height:36px}
-.dg2 .n3{left:14px;top:280px;width:235px;height:90px}
-.dg2 .n4{left:21.5px;top:424px;width:220px;height:36px}
-.dg2 .n5{left:47px;top:514px;width:169px;height:54px}
-.dg2 .n6{left:10px;top:622px;width:243px;height:72px}
-.dg2 .n7{left:43.5px;top:748px;width:176px;height:36px}
-.dg2 .n8{left:17.5px;top:838px;width:228px;height:36px}
+/* ---- phones: collapsible case-study sections (behaviour: theme.js) ---- */
+.fd-sec-head { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fd-sec-head::after { content: "+"; font: 400 24px/1 var(--sans); color: var(--ink-2); flex: none; }
+.fd-sec-head[aria-expanded="true"]::after { content: "\2212"; }
+.fd-sec-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-sec[hidden] { display: none; }
+.fd-sec-all { min-height: 44px; margin: 8px 0 4px; padding: 8px 16px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+
+.dg2 .fd-dg-stage{width:672px;height:434px}
+.dg2 .n0{left:22px;top:32px;width:120px;height:42px}
+.dg2 .n1{left:188px;top:32px;width:120px;height:42px}
+.dg2 .n2{left:354px;top:22px;width:168px;height:62px}
+.dg2 .n3{left:22px;top:150px;width:184px;height:102px}
+.dg2 .n4{left:252px;top:170px;width:168px;height:62px}
+.dg2 .n5{left:466px;top:170px;width:184px;height:62px}
+.dg2 .n6{left:22px;top:318px;width:176px;height:102px}
+.dg2 .n7{left:244px;top:348px;width:192px;height:42px}
+.dg2 .n8{left:482px;top:338px;width:168px;height:62px}
+.dg2 .eg-n{display:none}
 </style>
 </head>
 <body>
@@ -399,7 +419,7 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 <section class="part" id="diagrams">
 <div class="ph"><span>Part 5</span><h2>Diagrams: a live specimen</h2></div>
 <p class="lede">This is the real diagram from the case study, built from Mermaid by the site's build. Press Next step to walk through it, or select any box. Press Escape to reset.</p>
-<div class="live"><figure class="fd-dg dg2" data-mode="steps" data-w="263" data-h="884" role="group" aria-label="One cycle of the build rhythm"><div class="fd-dg-scroll"><div class="fd-dg-stage"><svg class="fd-dg-edges" width="263" height="884" viewBox="0 0 263 884" aria-hidden="true" focusable="false"><defs><marker id="dg2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g class="e" data-from="n0" data-to="n1"><path d="M131.5 46 L131.5 65 Q131.5 73 131.5 81 L131.5 100" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n1" data-to="n2"><path d="M131.5 136 L131.5 155 Q131.5 163 131.5 171 L131.5 190" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n2" data-to="n3"><path d="M131.5 226 L131.5 245 Q131.5 253 131.5 261 L131.5 280" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n3" data-to="n4"><path d="M131.5 370 L131.5 389 Q131.5 397 131.5 405 L131.5 424" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n4" data-to="n5"><path d="M131.5 460 L131.5 479 Q131.5 487 131.5 495 L131.5 514" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n5" data-to="n6"><path d="M131.5 568 L131.5 587 Q131.5 595 131.5 603 L131.5 622" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n6" data-to="n7"><path d="M131.5 694 L131.5 713 Q131.5 721 131.5 729 L131.5 748" marker-end="url(#dg2-a)"/></g><g class="e" data-from="n7" data-to="n8"><path d="M131.5 784 L131.5 803 Q131.5 811 131.5 819 L131.5 838" marker-end="url(#dg2-a)"/></g></svg><button type="button" class="n n0" data-id="n0" data-order="0" data-label="Discovery"><span class="b">Discovery</span></button><button type="button" class="n n1" data-id="n1" data-order="1" data-label="Spec"><span class="b">Spec</span></button><button type="button" class="n n2 dark round" data-id="n2" data-order="2" data-label="A person approves the spec" data-info="Nothing is planned until a person approves the spec."><span class="b">A person approves the spec</span></button><button type="button" class="n n3" data-id="n3" data-order="3" data-label="Plan high-level design · per-file design · blast-radius table" data-info="The blast-radius table lists every file a change can touch."><span class="b">Plan</span><span class="b">high-level design · per-file</span><span class="b">design ·</span><span class="b">blast-radius table</span></button><button type="button" class="n n4 dark round" data-id="n4" data-order="4" data-label="A person approves the plan"><span class="b">A person approves the plan</span></button><button type="button" class="n n5" data-id="n5" data-order="5" data-label="Build in waves one writer per file" data-info="Each shared file has one writer, so parallel workers cannot collide."><span class="b">Build in waves</span><span class="b">one writer per file</span></button><button type="button" class="n n6" data-id="n6" data-order="6" data-label="Gates types · tests · screenshots · real-backend check" data-info="A screenshot shows that a screen rendered. The real-backend check shows that it works."><span class="b">Gates</span><span class="b">types · tests · screenshots ·</span><span class="b">real-backend check</span></button><button type="button" class="n n7" data-id="n7" data-order="7" data-label="Spec-adherence check" data-info="Compares each changed file with the spec."><span class="b">Spec-adherence check</span></button><button type="button" class="n n8 dark round" data-id="n8" data-order="8" data-label="A person approves the merge" data-info="A person alone approves the merge to main."><span class="b">A person approves the merge</span></button></div></div><div class="fd-dg-bar"><button type="button" class="fd-dg-btn" data-act="prev" disabled>Previous</button><button type="button" class="fd-dg-btn" data-act="next">Next step</button><button type="button" class="fd-dg-btn" data-act="reset">Reset</button><span class="fd-dg-count" aria-hidden="true"></span></div><p class="fd-dg-panel" role="status" aria-live="polite" data-hint="Press Next step to walk through the flow, or select any box.">Press Next step to walk through the flow, or select any box.</p><figcaption>Figure 2. One cycle, from discovery to merge. The black boxes are the human gates. Press Next step to walk through it.</figcaption><ul class="fd-dg-sr" aria-label="Connections in this diagram"><li>Discovery to Spec</li><li>Spec to A person approves the spec</li><li>A person approves the spec to Plan high-level design · per-file design · blast-radius table</li><li>Plan high-level design · per-file design · blast-radius table to A person approves the plan</li><li>A person approves the plan to Build in waves one writer per file</li><li>Build in waves one writer per file to Gates types · tests · screenshots · real-backend check</li><li>Gates types · tests · screenshots · real-backend check to Spec-adherence check</li><li>Spec-adherence check to A person approves the merge</li></ul></figure></div>
+<div class="live"><figure class="fd-dg dg2" data-mode="steps" data-w="672" data-h="434" data-nw="330" data-nh="954" role="group" aria-label="One cycle of the build rhythm"><div class="fd-dg-scroll"><div class="fd-dg-stage"><svg class="fd-dg-edges eg-w" width="672" height="434" viewBox="0 0 672 434" aria-hidden="true" focusable="false"><defs><marker id="dg2-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g class="e" data-from="n0" data-to="n1"><path d="M142 53 L188 53" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n1" data-to="n2"><path d="M308 53 L354 53" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n2" data-to="n3"><path d="M438 84 L438 95 Q438 103 430 103 L122 103 Q114 103 114 111 L114 150" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n3" data-to="n4"><path d="M206 201 L252 201" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n4" data-to="n5"><path d="M420 201 L466 201" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n5" data-to="n6"><path d="M558 232 L558 263 Q558 271 550 271 L118 271 Q110 271 110 279 L110 318" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n6" data-to="n7"><path d="M198 369 L244 369" marker-end="url(#dg2-w)"/></g><g class="e" data-from="n7" data-to="n8"><path d="M436 369 L482 369" marker-end="url(#dg2-w)"/></g></svg><svg class="fd-dg-edges eg-n" width="330" height="954" viewBox="0 0 330 954" aria-hidden="true" focusable="false"><defs><marker id="dg2-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g class="e" data-from="n0" data-to="n1"><path d="M142 43 L188 43" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n1" data-to="n2"><path d="M248 64 L248 75 Q248 83 240 83 L150 83 Q142 83 142 91 L142 130" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n2" data-to="n3"><path d="M142 172 L142 187 Q142 191 146 191 L146 191 Q150 191 150 195 L150 238" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n3" data-to="n4"><path d="M150 340 L150 355 Q150 359 146 359 L146 359 Q142 359 142 363 L142 406" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n4" data-to="n5"><path d="M142 448 L142 459 Q142 467 134 467 L122 467 Q114 467 114 475 L114 514" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n5" data-to="n6"><path d="M114 576 L114 587 Q114 595 122 595 L146 595 Q154 595 154 603 L154 642" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n6" data-to="n7"><path d="M154 724 L154 735 Q154 743 146 743 L126 743 Q118 743 118 751 L118 790" marker-end="url(#dg2-n)"/></g><g class="e" data-from="n7" data-to="n8"><path d="M118 832 L118 843 Q118 851 126 851 L138 851 Q146 851 146 859 L146 898" marker-end="url(#dg2-n)"/></g></svg><button type="button" class="n n0" data-id="n0" data-order="0" data-label="Discovery"><span class="num" aria-hidden="true">1</span><span class="b">Discovery</span></button><button type="button" class="n n1" data-id="n1" data-order="1" data-label="Spec"><span class="num" aria-hidden="true">2</span><span class="b">Spec</span></button><button type="button" class="n n2 r-gate round" data-id="n2" data-order="2" data-label="A person approves the spec" data-info="Nothing is planned until a person approves the spec."><span class="num" aria-hidden="true">3</span><span class="b">A person approves the spec</span></button><button type="button" class="n n3" data-id="n3" data-order="3" data-label="Plan high-level design · per-file design · blast-radius table" data-info="The blast-radius table lists every file a change can touch."><span class="num" aria-hidden="true">4</span><span class="b">Plan</span><span class="b">high-level design · per-file design ·</span><span class="b">blast-radius table</span></button><button type="button" class="n n4 r-gate round" data-id="n4" data-order="4" data-label="A person approves the plan"><span class="num" aria-hidden="true">5</span><span class="b">A person approves the plan</span></button><button type="button" class="n n5" data-id="n5" data-order="5" data-label="Build in waves one writer per file" data-info="Each shared file has one writer, so parallel workers cannot collide."><span class="num" aria-hidden="true">6</span><span class="b">Build in waves</span><span class="b">one writer per file</span></button><button type="button" class="n n6" data-id="n6" data-order="6" data-label="Gates types · tests · screenshots · real-backend check" data-info="A screenshot shows that a screen rendered. The real-backend check shows that it works."><span class="num" aria-hidden="true">7</span><span class="b">Gates</span><span class="b">types · tests · screenshots ·</span><span class="b">real-backend check</span></button><button type="button" class="n n7" data-id="n7" data-order="7" data-label="Spec-adherence check" data-info="Compares each changed file with the spec."><span class="num" aria-hidden="true">8</span><span class="b">Spec-adherence check</span></button><button type="button" class="n n8 r-gate round" data-id="n8" data-order="8" data-label="A person approves the merge" data-info="A person alone approves the merge to main."><span class="num" aria-hidden="true">9</span><span class="b">A person approves the merge</span></button></div></div><div class="fd-dg-bar"><button type="button" class="fd-dg-btn" data-act="prev" disabled>Previous</button><button type="button" class="fd-dg-btn" data-act="next">Next step</button><button type="button" class="fd-dg-btn" data-act="reset">Reset</button><span class="fd-dg-count" aria-hidden="true"></span></div><p class="fd-dg-panel" role="status" aria-live="polite" data-hint="Press Next step to walk through the flow, or select any box.">Press Next step to walk through the flow, or select any box.</p><figcaption>Figure 2. One cycle, from discovery to merge. The heavy-bordered boxes are the human gates. Press Next step to walk through it.</figcaption><ul class="fd-dg-sr" aria-label="Connections in this diagram"><li>Discovery to Spec</li><li>Spec to A person approves the spec</li><li>A person approves the spec to Plan high-level design · per-file design · blast-radius table</li><li>Plan high-level design · per-file design · blast-radius table to A person approves the plan</li><li>A person approves the plan to Build in waves one writer per file</li><li>Build in waves one writer per file to Gates types · tests · screenshots · real-backend check</li><li>Gates types · tests · screenshots · real-backend check to Spec-adherence check</li><li>Spec-adherence check to A person approves the merge</li></ul></figure></div>
 <p class="note">Black boxes are the human gates. Done steps turn grey. The panel names the current step and what comes next.</p>
 </section>
 
@@ -408,17 +428,20 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 <div class="col"><p class="k">Five diagram types</p>
 <ul class="col" style="gap:6px">
 <li class="li"><b>System context.</b> The hero. At most 12 nodes. Click a node for its panel.</li>
-<li class="li"><b>Build cycle and drift check.</b> Two flows that step through. Human gates are black.</li>
+<li class="li"><b>Build cycle and drift check.</b> Two flows that step through. Human gates have a heavy border.</li>
 <li class="li"><b>Layer map.</b> A journey across four architecture layers. Select a layer.</li>
 <li class="li"><b>Solutioning note.</b> One per challenge. A flow, a sequence or a state diagram, whichever fits.</li>
 <li class="li"><b>Vision map.</b> Pillars in columns. Now above target.</li>
 </ul></div>
 <div class="col"><p class="k">Diagram rules</p>
 <ul class="col" style="gap:6px">
-<li class="li">Ships as interactive HTML: black, grey and white, Inter, no shadows.</li>
+<li class="li">Ships as interactive HTML from the site tokens only: black, white and greys, Inter, 1px rules, no shadows. No colour.</li>
+<li class="li">Emphasis has four roles. Key inverts the box. Soft adds a grey fill. Gate gives a heavy border, for human approvals. Fail gives a dashed border.</li>
 <li class="li">One point per diagram. The caption states it.</li>
 <li class="li">Every label comes from a source. Roles, not vendor or customer names.</li>
 <li class="li">Mermaid is the source. The build lays it out and makes it clickable.</li>
+<li class="li">Diagrams flow left to right and wrap into rows. They never scroll sideways.</li>
+<li class="li">Steps-mode diagrams carry a small square number on each box.</li>
 <li class="li">Every diagram is interactive: step through a flow, or select a box.</li>
 </ul></div>
 <div class="col"><p class="k">Interaction and access</p>
@@ -428,7 +451,7 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 <li class="li">Text meets 4.5:1. One H1, headings in order.</li>
 <li class="li">Alt text on every diagram, detail in the caption.</li>
 <li class="li">Interactive nodes and note rows are real buttons, with a 2px focus ring.</li>
-<li class="li">At 390 px diagrams stack in one column. Tables scroll in a box.</li>
+<li class="li">At 390 px diagrams switch to a narrow layout with no sideways scroll. Case-study sections start collapsed. Tables scroll in a box.</li>
 </ul></div>
 <div class="col"><p class="k">Content and don'ts</p>
 <ul class="col" style="gap:6px">
@@ -456,10 +479,14 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
     var scroll = fig.querySelector('.fd-dg-scroll');
     var panel = fig.querySelector('.fd-dg-panel');
     var mode = fig.getAttribute('data-mode');
-    var W = parseFloat(fig.getAttribute('data-w'));
-    var H = parseFloat(fig.getAttribute('data-h'));
     var nodes = Array.prototype.slice.call(fig.querySelectorAll('button.n'));
-    var edges = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges .e'));
+    // Two sets of connectors exist, one per layout; they are in the same order.
+    var edgesW = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges.eg-w .e'));
+    var edgesN = Array.prototype.slice.call(fig.querySelectorAll('.fd-dg-edges.eg-n .e'));
+    function eachEdge(i, fn) {
+      fn(edgesW[i]);
+      if (edgesN[i]) fn(edgesN[i]);
+    }
     var prev = fig.querySelector('[data-act="prev"]');
     var next = fig.querySelector('[data-act="next"]');
     var count = fig.querySelector('.fd-dg-count');
@@ -472,7 +499,12 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
 
     function fit() {
       var avail = scroll.clientWidth - 18;
-      var s = Math.max(0.62, Math.min(1, avail / W));
+      var narrow = fig.hasAttribute('data-nw') && avail < 640;
+      fig.classList.toggle('is-narrow', narrow);
+      fig.classList.toggle('is-wide', !narrow);
+      var W = parseFloat(fig.getAttribute(narrow ? 'data-nw' : 'data-w'));
+      var H = parseFloat(fig.getAttribute(narrow ? 'data-nh' : 'data-h'));
+      var s = Math.min(1, avail / W);
       stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
       stage.style.marginLeft = s < 1 ? '0' : '';
       stage.style.marginRight = s < 1 ? -(W * (1 - s)) + 'px' : '';
@@ -513,24 +545,24 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
         n.classList.remove('is-on', 'is-adj', 'is-done');
         n.removeAttribute('aria-pressed');
       });
-      edges.forEach(function (e) { e.classList.remove('is-on', 'is-dim'); });
+      edgesW.forEach(function (_, i) { eachEdge(i, function (e) { e.classList.remove('is-on', 'is-dim'); }); });
       panel.textContent = panel.getAttribute('data-hint');
       syncBar();
     }
     function links(id, markEdges) {
       var from = [];
       var to = [];
-      edges.forEach(function (e) {
+      edgesW.forEach(function (e, i) {
         var f = e.getAttribute('data-from');
         var t = e.getAttribute('data-to');
         var lab = edgeLabel(e);
         if (f === id || t === id) {
-          if (markEdges) e.classList.add('is-on');
+          if (markEdges) eachEdge(i, function (x) { x.classList.add('is-on'); });
           var other = f === id ? t : f;
           if (markEdges && byId[other]) byId[other].classList.add('is-adj');
           (f === id ? to : from).push(nameOf(other) + (lab ? ' (' + lab + ')' : ''));
         } else if (markEdges) {
-          e.classList.add('is-dim');
+          eachEdge(i, function (x) { x.classList.add('is-dim'); });
         }
       });
       return { from: from, to: to };
@@ -562,9 +594,9 @@ footer{margin:64px 0 40px;border-top:1px solid #D8D8D8;padding-top:16px;font-siz
       var n = sorted[k];
       n.classList.add('is-on');
       n.setAttribute('aria-pressed', 'true');
-      edges.forEach(function (e) {
+      edgesW.forEach(function (e, i) {
         var both = done[e.getAttribute('data-from')] && done[e.getAttribute('data-to')];
-        e.classList.add(both ? 'is-on' : 'is-dim');
+        eachEdge(i, function (x) { x.classList.add(both ? 'is-on' : 'is-dim'); });
       });
       var l = links(n.getAttribute('data-id'), false);
       var parts = ['Step ' + (k + 1) + ' of ' + sorted.length + ': ' + n.getAttribute('data-label') + '.'];
