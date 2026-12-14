@@ -34,16 +34,10 @@ flowchart LR
   LOS --> ID["Identity and<br/>sign-in broker"]
   LOS --> DV["Customer data and<br/>verification services"]
   LOS --> LMS["Loan management system<br/>(after sanction)"]
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef purple fill:#f3f1f6,stroke:#9a92ab
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  class U,A blue
-  class LOS orange
-  class WF yellow
-  class ID purple
-  class DV,LMS green
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  class LOS key
+  class U,A soft
 ```
 
 ## 2. OKRs I drive
@@ -109,7 +103,7 @@ A typical enterprise build passes work from a PRD to tickets, from tickets to en
 ```mermaid
 flowchart TB
   %% title: One cycle of the build rhythm
-  %% caption: Figure 2. One cycle, from discovery to merge. The tinted boxes are the human gates. Press Next step to walk through it.
+  %% caption: Figure 2. One cycle, from discovery to merge. The heavy-bordered boxes are the human gates. Press Next step to walk through it.
   %% mode: steps
   %% info C: Nothing is planned until a person approves the spec.
   %% info D: The blast-radius table lists every file a change can touch.
@@ -125,12 +119,8 @@ flowchart TB
   F --> G["Gates<br/>types · tests · screenshots ·<br/>real-backend check"]
   G --> H["Spec-adherence check"]
   H --> I("A person approves the merge")
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  classDef green fill:#eff4f0,stroke:#8ca294
-  class A,B,D blue
-  class F,G,H green
-  class C,E,I yellow
+  classDef gate fill:#fff
+  class C,E,I gate
 ```
 
 Eleven gates run along the way: spec approval, plan approval, preflight, a declared budget, a hard stop between waves, the two-judge review, the spec-adherence check, screenshots, the real-backend action check, the test baseline comparison and human merge approval. No screenshots, no merge.
@@ -154,15 +144,12 @@ flowchart LR
   T --> G["Merge gate"]
   X --> G
   G --> H("A person approves")
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  class S blue
-  class T,X green
-  class F orange
-  class G orange
-  class H yellow
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  classDef gate fill:#fff
+  class G key
+  class S soft
+  class H gate
 ```
 
 ### What it produced
@@ -229,16 +216,12 @@ flowchart TB
   S --> A["Access engine<br/>role · product · stage · action"]
   A -->|"policy permits"| OK["Allowed"]
   A -->|"no policy"| NO["Denied"]
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef purple fill:#f3f1f6,stroke:#9a92ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef red fill:#f7eeee,stroke:#b28a8a
-  class U,L,C,M,S blue
-  class K,D,T purple
-  class A orange
-  class OK green
-  class NO red
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  classDef fail fill:#fff
+  class A key
+  class U soft
+  class NO fail
 ```
 
 *Who built it.* I wrote the access-rule decision records and the login specs, and prototyped the mock login. Engineering built the broker integration in production.
@@ -277,15 +260,10 @@ flowchart TB
   F --> H["Admin<br/>reassigns"]
   G --> I["New row appended"]
   H --> I
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  class A,B,C blue
-  class D yellow
-  class E orange
-  class F,I green
-  class G,H blue
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  class E key
+  class D soft
 ```
 
 *Who built it.* I wrote the decision records and the specs, and an agent-team run built the prototype. Engineering built the production version.
@@ -321,17 +299,10 @@ flowchart LR
   M["Credit manager<br/>inputs"] --> C
   C --> P["Preview and<br/>summary"]
   C --> S["Submit for<br/>approval"]
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef purple fill:#f3f1f6,stroke:#9a92ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  class A,M blue
-  class T yellow
-  class B purple
-  class L purple
-  class C orange
-  class P,S green
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  class C key
+  class M soft
 ```
 
 *Who built it.* I wrote the decision records and the specs, and an agent-team cycle built the prototype CAM draft. Engineering built the production version.
@@ -366,18 +337,10 @@ flowchart TB
   E --> P
   P --> R["Fill form fields"]
   P --> L["Audit log"]
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef yellow fill:#f6f2e8,stroke:#a89574
-  classDef red fill:#f7eeee,stroke:#b28a8a
-  class A blue
-  class B orange
-  class C yellow
-  class D,E blue
-  class M red
-  class P orange
-  class R,L green
+  classDef key fill:#000
+  classDef fail fill:#fff
+  class B key
+  class M fail
 ```
 
 *Who built it.* I specified and prototyped it. Engineering built the production version.
@@ -443,16 +406,8 @@ flowchart TB
   M["<b>Customer data and API middleware</b><br/>verification services · consent gate · loan management handoff"]
   F["<b>Platform foundation</b><br/>workflow engine · identity broker · relational database · cloud runtime"]
   J --- A --> W --> M --> F
-  classDef blue fill:#f1f4f8,stroke:#8a98ab
-  classDef orange fill:#1f2937,stroke:#1f2937,color:#ffffff
-  classDef green fill:#eff4f0,stroke:#8ca294
-  classDef purple fill:#f3f1f6,stroke:#9a92ab
-  class J blue
-  class I,D,DE,C,S,P blue
-  class A green
-  class W orange
-  class M purple
-  class F blue
+  classDef key fill:#000
+  class W key
 ```
 
 | Pillar | Where we are | Where it goes |

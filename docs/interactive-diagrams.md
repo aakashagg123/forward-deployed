@@ -58,8 +58,8 @@ The site's security policy blocks inline scripts and inline styles. So positions
 
 - Diagrams always flow left to right and wrap into rows. They never scroll sideways. The direction in the source is ignored.
 - The build lays out two versions, one for wide screens and one for phones. The page picks one by width.
-- Colour comes from `classDef` and `class`. Use `fill` and `stroke` hex values. Group borders take the `stroke` colour.
-- The look is restrained: muted slate tints, thin grey lines and one dark box for the main component. Slate is people and steps, lilac is identity, sage is data and results, sand is human gates, rose is failure. Avoid bright fills.
+- Emphasis comes from four roles, set with `classDef` and `class`. `key` inverts the box. `soft` adds a grey fill. `gate` gives a heavy border, for human approvals. `fail` gives a dashed border. Any other class name is ignored.
+- Diagrams use the site's design tokens only: black, white and greys, 1 px rules, Inter. There is no colour.
 - Steps-mode diagrams show a small square number tag on each box. The numbers follow the reading order and match the step counter.
 - Wrap one word in `==` to mark it as an accent, for example `==token==`. Use single words only.
 - A self-loop draws as an arc above its box.
