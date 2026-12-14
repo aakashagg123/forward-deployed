@@ -42,3 +42,7 @@ npm install
 npm run build   # writes static site to dist/
 npm run serve   # serve dist/ locally
 ```
+
+## Portfolio case studies
+
+`docs/portfolio-case-study-structure.md` defines the structure every case study follows, the evidence each section needs, and what never gets published. `docs/context-requests/` holds the question packs used to collect source material for each one: `jsw-one-finance-los.md`, and `portfolio-page.md`, a template for the other three. `docs/interactive-diagrams.md` explains how to write interactive diagrams in Mermaid. `docs/jofl-los-visual-contract.html` is the visual contract for the JSW One Finance page. `docs/portfolio-voice.md` sets the writing voice, taken from the `gatsby` repo, and `npm run check:prose` checks it.

@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import { renderDiagram } from './diagram.js';
 
 // Renders markdown to HTML with two custom conventions layered on GFM:
 //   1. An image immediately followed by an italic-only paragraph becomes a
@@ -14,13 +15,26 @@ import MarkdownIt from 'markdown-it';
 //      get via normalizeHref, applied to inline content links too. A link to
 //      a README.md becomes the clean directory URL instead ("README.md" ->
 //      "./", "forward-deployed/README.md#x" -> "forward-deployed/#x").
-//   4. <!-- HTML comments --> pass through untouched (html:false would
+//   4. A ```mermaid fence becomes an interactive diagram (see diagram.js): boxes
+//      are buttons, positions come from a per-page stylesheet collected in
+//      env.dgCss, which the build writes out.
+//   5. <!-- HTML comments --> pass through untouched (html:false would
 //      otherwise print them as visible text), so authors can leave
 //      TODO(Aakash) notes in the source without publishing them.
 // `readmeIndex: false` keeps README.md links as README.html (the Learning Zone
 // serves its READMEs as README.html, with no index.html beside them).
 export function createRenderer({ highlighter, readmeIndex = true }) {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: true });
+
+  const defaultFence = md.renderer.rules.fence;
+  md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    if (token.info.trim() !== 'mermaid') return defaultFence(tokens, idx, options, env, self);
+    env.dgCss = env.dgCss || [];
+    const { html, css } = renderDiagram(token.content, env.dgCss.length + 1);
+    env.dgCss.push(css);
+    return html + '\n';
+  };
 
   const defaultLinkOpen = md.renderer.rules.link_open || ((t, i, o, e, s) => s.renderToken(t, i, o));
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
@@ -67,7 +81,7 @@ export function createRenderer({ highlighter, readmeIndex = true }) {
     };
   }
 
-  return { render: (src) => restoreComments(mergeFigureCaptions(md.render(stashComments(src)))) };
+  return { render: (src, env = {}) => restoreComments(mergeFigureCaptions(md.render(stashComments(src), env))) };
 }
 
 // HTML comments are swapped for private-use markers before markdown-it sees

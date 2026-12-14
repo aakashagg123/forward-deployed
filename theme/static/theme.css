@@ -423,3 +423,63 @@ img { max-width: 100%; }
 .fd-404-body { color: var(--ink-2); font-size: 16px; max-width: 52ch; margin: 0 0 28px; }
 .fd-404-back { display: inline-block; border: 1px solid var(--rule); padding: 11px 20px; font-weight: 600; font-size: 14px; }
 
+/* ---- interactive diagrams (markup: generator/lib/diagram.js; behaviour: theme.js) ---- */
+.fd-dg { margin: 28px 0; --dg-line: #3b8a76; --dg-accent: #b45309; }
+:root[data-theme="dark"] .fd-dg { --dg-line: #6cc4ad; --dg-accent: #fbbf24; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fd-dg { --dg-line: #6cc4ad; --dg-accent: #fbbf24; } }
+.fd-dg-scroll { overflow: hidden; border: 1px solid var(--rule); background: var(--bg); padding: 8px; }
+.fd-dg-stage { position: relative; transform-origin: 0 0; margin-left: auto; margin-right: auto; }
+.fd-dg-edges { position: absolute; left: 0; top: 0; overflow: visible; }
+.fd-dg-edges path { fill: none; stroke: var(--dg-line); stroke-width: 2; }
+.fd-dg-edges marker path { fill: var(--dg-line); stroke: none; }
+.fd-dg-edges .dashed path { stroke-dasharray: 5 4; }
+.fd-dg-edges rect { fill: var(--bg); stroke: none; }
+.fd-dg-edges text { fill: var(--ink); font: 500 14px var(--sans); }
+.fd-dg-edges .hl { fill: var(--dg-accent); font-weight: 700; }
+.fd-dg .n {
+  position: absolute; box-sizing: border-box; margin: 0; padding: 6px 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  border: 1.5px solid var(--ink); border-radius: 2px; background: var(--bg); color: var(--ink);
+  font: 400 14px/20px var(--sans); cursor: pointer;
+}
+.fd-dg .n .num {
+  position: absolute; left: -10px; top: -10px; width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  background: var(--ink); color: var(--inv); font: 700 12px/1 var(--sans);
+}
+.fd-dg .n .t { font-weight: 700; }
+.fd-dg .n .b { font-weight: 500; }
+.fd-dg .n .hl { background: none; color: #b45309; font-weight: 700; }
+.fd-dg .n.colored:hover { filter: brightness(.95); }
+.fd-dg .n.colored.is-adj, .fd-dg .n.colored.is-done { outline: 2px solid var(--dg-line); outline-offset: 2px; }
+.fd-dg .n.dark { background: var(--ink); color: var(--inv); }
+.fd-dg .n:hover { background: var(--rule-soft); }
+.fd-dg .n.dark:hover { background: var(--ink-2); }
+.fd-dg .n:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-dg .n.start { padding: 0; border-radius: 50%; background: var(--ink); cursor: default; }
+.fd-dg .g { position: absolute; box-sizing: border-box; border: 2px dashed var(--ink-2); }
+.fd-dg .g span { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 700 16px var(--sans); color: var(--ink); }
+.fd-dg.is-active .n:not(.is-on):not(.is-adj):not(.is-done):not(.start) { opacity: .4; }
+.fd-dg .n.is-on { outline: 3px solid var(--ink); outline-offset: 2px; }
+.fd-dg .n.is-adj, .fd-dg .n.is-done { background: var(--rule-soft); }
+.fd-dg .n.dark.is-adj, .fd-dg .n.dark.is-done { background: var(--ink-2); }
+.fd-dg-edges .e.is-on path { stroke: var(--ink); stroke-width: 2.8; }
+.fd-dg-edges .e.is-dim { opacity: .2; }
+.fd-dg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.fd-dg-btn { min-height: 44px; padding: 8px 16px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.fd-dg-btn:hover:not(:disabled) { background: var(--ink); color: var(--inv); }
+.fd-dg-btn:disabled { opacity: .4; cursor: default; }
+.fd-dg-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-dg-count { font-size: 12.5px; color: var(--ink-2); }
+.fd-dg-panel { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--rule-soft); font-size: 14px; line-height: 1.5; color: var(--ink-2); min-height: 3.4em; }
+.fd-dg-panel strong { color: var(--ink); font-weight: 700; }
+.fd-dg figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.fd-dg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; list-style: none; }
+
+/* ---- phones: collapsible case-study sections (behaviour: theme.js) ---- */
+.fd-sec-head { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fd-sec-head::after { content: "+"; font: 400 24px/1 var(--sans); color: var(--ink-2); flex: none; }
+.fd-sec-head[aria-expanded="true"]::after { content: "\2212"; }
+.fd-sec-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fd-sec[hidden] { display: none; }
+.fd-sec-all { min-height: 44px; margin: 8px 0 4px; padding: 8px 16px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
