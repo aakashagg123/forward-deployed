@@ -58,9 +58,19 @@ The site's security policy blocks inline scripts and inline styles. So positions
 
 - Diagrams always flow left to right and wrap into rows. They never scroll sideways. The direction in the source is ignored.
 - The build lays out two versions, one for wide screens and one for phones. The page picks one by width.
-- Colour comes from `classDef` and `class`. Use `fill` and `stroke` hex values. Group borders take the `stroke` colour.
-- Colour roles on this site: blue for people and steps, purple for identity, orange for the main service, green for data and results, yellow for human gates, red for failure.
-- Steps-mode diagrams show a number badge on each box. The numbers follow the reading order and match the step counter.
+- Emphasis comes from four roles, set with `classDef` and `class`. `key` inverts the box. `soft` adds a grey fill. `gate` gives a heavy border, for human approvals. `fail` gives a dashed border. Any other class name is ignored.
+- Diagrams use the site's design tokens only: black, white and greys, 1 px rules, Inter. There is no colour.
+- Steps-mode diagrams show a small square number tag on each box. The numbers follow the reading order and match the step counter.
 - Wrap one word in `==` to mark it as an accent, for example `==token==`. Use single words only.
 - A self-loop draws as an arc above its box.
 - Two labels never overlap. The build moves the later one to the right.
+
+## Forms and descriptions
+
+- **Flowchart:** the default. Use it for branching logic.
+- **Swimlanes:** add `%% layout: lanes` to a flowchart and write each lane as a `subgraph`. Steps run in time order across lanes. On a phone the lanes become a small tag on each box.
+- **Sequence diagram:** start with `sequenceDiagram`. Write `participant A as Label`, then `A->>B: text` for a message and `A-->>B: text` for a reply. Keep to five participants. Message ids are `m1`, `m2` and so on, for `%% info` lines.
+- **Panels:** group boxes in `subgraph` blocks and link boxes across them. Each pair of panels gets one arrow.
+- **Process description:** every figure prints a visible "Process description" under its caption. It holds the `%% summary:` paragraph, then one line per step with its `%% info` text. Write a summary of one to three sentences for every figure.
+- **Mirrors:** the page's `.md` file and `llms-full.txt` replace each Mermaid fence with the caption, summary and steps, so search engines and language models read the same words.
+- **Placeholders:** use placeholder values in worked examples, such as City A and Zone 1. Never real names or numbers.

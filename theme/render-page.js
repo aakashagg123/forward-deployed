@@ -236,7 +236,7 @@ ${ld}
 ${GA_TAG}`;
 }
 
-export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, styles, collapse }) {
+export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, dateModified, keywords, styles, collapse }) {
   const pagenav = `
     <nav class="fd-pagenav">
       ${prev ? `<a class="fd-pn-prev" href="${prev.href}"><span class="fd-pn-label">Previous</span>${escapeHtml(prev.title)}</a>` : '<span></span>'}
@@ -267,6 +267,8 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
       mainEntityOfPage: canonicalUrl,
       author: { '@type': 'Person', name: site.author, url: `${site.baseUrl}/about/` },
       ...(datePublished ? { datePublished } : {}),
+      ...(dateModified ? { dateModified } : {}),
+      ...(keywords && keywords.length ? { keywords: keywords.join(', '), about: keywords.slice(0, 5).map((name) => ({ '@type': 'Thing', name })) } : {}),
       isPartOf: { '@type': 'WebSite', name: site.title, url: site.baseUrl },
     },
     ...(extraJsonLd || []),

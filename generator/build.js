@@ -6,6 +6,7 @@ import matter from 'gray-matter';
 import { createHighlighter } from 'shiki';
 import { parseSummary, flattenPages } from './lib/summary.js';
 import { createRenderer } from './lib/markdown.js';
+import { diagramToMarkdown } from './lib/diagram.js';
 import { renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -637,7 +638,9 @@ function extractDescription(raw, fallback) {
 // HTML comments (TODO(Aakash) notes) are for the source only; the published
 // markdown mirrors and llms-full.txt drop them.
 function stripComments(md) {
-  return md.replace(/<!--[\s\S]*?-->\n?/g, '');
+  return md
+    .replace(/<!--[\s\S]*?-->\n?/g, '')
+    .replace(/```mermaid\n([\s\S]*?)\n```/g, (_, src) => diagramToMarkdown(src));
 }
 
 const KINDLE_URL = 'https://amzn.in/d/0c3cehuZ';
@@ -920,6 +923,8 @@ async function build() {
         noindex: page.unlisted,
         styles,
         collapse: Boolean(frontmatter.collapse),
+        keywords: Array.isArray(frontmatter.keywords) ? frontmatter.keywords : undefined,
+        dateModified: lastModified(abs),
         datePublished: frontmatter.date ? new Date(frontmatter.date).toISOString().slice(0, 10) : undefined,
       });
 
