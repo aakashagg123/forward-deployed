@@ -372,6 +372,10 @@ stateDiagram-v2
   open --> resolved: resolve with note
   resolved --> reopened: reopen
   reopened --> resolved: resolve
+  classDef key fill:#000
+  classDef soft fill:#ddd
+  class open key
+  class reopened soft
 ```
 
 *Who built it.* The specs and the decision record set the design, and agent-team work built the prototype. Engineering built the production version.

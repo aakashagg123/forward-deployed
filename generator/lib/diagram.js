@@ -182,10 +182,23 @@ function parseState(lines, meta) {
     }
     return g.nodes.get(id).id;
   };
+  const roled = [];
   for (const line of lines) {
+    if (/^classDef\s/.test(line)) continue;
+    const c = line.match(/^class\s+([\w,\s]+?)\s+(\w+)$/);
+    if (c) {
+      for (const id of c[1].split(',')) roled.push([id.trim(), c[2]]);
+      continue;
+    }
     const m = line.match(/^(\[\*\]|\w+)\s*-->\s*(\[\*\]|\w+)\s*(?::\s*(.*))?$/);
     if (!m) throw new Error(`Diagram: cannot read state line "${line}"`);
     g.edges.push({ from: add(m[1]), to: add(m[2]), label: (m[3] || '').trim(), line: '-->' });
+  }
+  for (const [id, cls] of roled) {
+    const node = g.nodes.get(id);
+    if (!node || !['key', 'soft', 'gate', 'fail'].includes(cls)) continue;
+    node.role = cls;
+    if (cls === 'key') node.dark = true;
   }
   g.nodes = [...g.nodes.values()];
   return g;
