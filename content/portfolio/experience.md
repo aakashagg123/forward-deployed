@@ -4,12 +4,14 @@ description: "Career history: JSW One Finance, JSW One Platforms, Marsh, VIP Ind
 
 # Experience
 
+I work on two things at once: the system a team builds, and how the team builds it. The roles below run from a founder stint in insurance claims software to leading lending origination at a digital-first NBFC. My background is mechanical engineering and physics at BITS Pilani, then an MBA in marketing at IMT Ghaziabad.
+
 ## JSW One Finance — SPM (AI) (November 2024 – present)
 
 Lead the lending origination platform, CRM, and AI charter at JSW One Finance (JOFL), a digital-first NBFC and wholly owned subsidiary of JSW One Platforms built to serve the MSME ecosystem's credit needs. Second senior hire into the product team, operating as what the team internally calls a full-stack builder — an AI-native product role spanning strategy through to shipped detail.
 
 - Own a group of products: channel finance, vendor finance, and term loan origination (LOS); the lending API suite and LOS–LMS governance; the customer master; and AI initiatives
-- Worked as a full-stack builder on the LOS: created the repo and prototype for the workflow, API orchestration, application ownership and assignment logic, and dependency graphs. Engineering used it to build the production system
+- Worked as a full-stack builder on the LOS: created the repo and prototype for the workflow, API orchestration, application ownership and assignment logic, and dependency graphs. Engineering used it to build the production system, which has shipped
 - Commercial lending here is 100% digital, lead to disbursement, with genuinely industry-first products built around AI at the core
 - Business growing fast — 4x AUM growth since FY25
 

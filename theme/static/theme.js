@@ -74,23 +74,6 @@
     onScroll();
   }
 
-  var pfGrid = document.getElementById('fdPfGrid');
-  var pfFilters = document.querySelectorAll('.fd-pf-filter');
-  if (pfGrid && pfFilters.length) {
-    var pfCards = pfGrid.querySelectorAll('.fd-pf-card');
-    pfFilters.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        pfFilters.forEach(function (b) { b.classList.remove('on'); });
-        btn.classList.add('on');
-        var tag = btn.dataset.tag;
-        pfCards.forEach(function (card) {
-          var tags = (card.dataset.tags || '').split('|');
-          card.hidden = tag !== 'All' && tags.indexOf(tag) === -1;
-        });
-      });
-    });
-  }
-
   var stackRoot = document.getElementById('fdStack');
   if (stackRoot) {
     var stackBtns = stackRoot.querySelectorAll('.fd-stack-toggle button');

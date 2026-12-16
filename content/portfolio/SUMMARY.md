@@ -1,6 +1,6 @@
 # Summary
 
-- [Portfolio & experience](README.md)
+- [Portfolio and experience](README.md)
 - [Experience](experience.md)
 
 ## Products

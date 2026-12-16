@@ -62,8 +62,8 @@ const HIDDEN_SPACES = new Set();
 const SPACE_META = {
   books: { title: 'Books', blurb: 'Forward-deployed: the flagship book, free to read here.' },
   about: { title: 'About me', blurb: 'Who I am, what I do, and what I’m building right now.' },
-  portfolio: { title: 'Portfolio & experience', blurb: 'A decade of shipping — one founder run, three product leadership roles.' },
-  musings: { title: 'Essays & Built Systems', blurb: 'One essay and two documented systems: astack and gatsby.' },
+  portfolio: { title: 'Portfolio and experience', blurb: 'A decade of shipping — one founder run, three product leadership roles.' },
+  musings: { title: 'Essays and built systems', blurb: 'One essay and three documented systems: astack, gatsby and market research agents.' },
 };
 
 // Pages kept live (so inbound links never 404) but removed from the Books
@@ -86,11 +86,11 @@ function listedTree(node, spaceId) {
 // Landing page copy. The hero identity is the person; Forward-deployed is
 // the operating doctrine and flagship book, shown right under the bio.
 const LANDING = {
-  seoTitle: 'Aakash Aggarwal — AI-Native Product Leader & Fintech Builder',
+  seoTitle: 'Aakash Aggarwal — AI-native product leader, fintech builder',
   eyebrow: 'Mumbai, India',
-  role: 'AI-Native Product Leader & 0→1 Fintech Builder',
+  role: 'AI-native product leader and 0→1 fintech builder',
   lede:
-    'Leading Lending Origination (LOS), CRM, and the AI Charter at JSW One Finance. Previously built B2B commerce to a $1B GMV run-rate at JSW One MSME, scaled embedded insurance to 5M+ lives at Marsh, and co-founded AutoO2.',
+    'Leading lending origination (LOS), CRM and the AI charter at JSW One Finance. Previously built B2B commerce to a $1B GMV run-rate at JSW One MSME, scaled embedded insurance to 5M+ lives at Marsh, and co-founded AutoO2.',
   pillars: [
     {
       label: 'What I do',
@@ -107,31 +107,37 @@ const LANDING = {
   ],
   doctrine:
     'Put a small team of engineers and AI inside the workflow that is failing, with the authority to rewire it. Sixteen chapters on why transformation stalls inside incumbents and what to do instead.',
-  learningZoneBlurb: `An open-source, ${LZ_STATS.nodes}-node AI & Systems Engineering reference graph (${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks), compiled by gatsby, a pure-Python + Claude Code knowledge pipeline.`,
+  learningZoneBlurb: `An open-source, ${LZ_STATS.nodes}-node AI and systems engineering reference graph (${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks), kept current by gatsby, an agent-led knowledge repository that is fact-checked across repeated passes.`,
 };
 
 const ASTACK_URL = 'https://github.com/aakashagg123/astack';
 const GATSBY_URL = 'https://github.com/aakashagg123/gatsby';
 
-// Homepage "Open-Source & Builder Stack" cards: shipped artifacts, not telemetry.
+// Homepage "Open-source and builder stack" cards: shipped artifacts, not telemetry.
 const BUILDER_STACK = [
   {
     name: 'astack',
     kind: 'Claude Code skill router',
     body: '44 slash commands across discovery, spec, TDD, security review, and staged shipping, dispatched through a single /astack router.',
     links: [
-      { label: 'Repo & architecture →', href: ASTACK_URL },
-      { label: 'Essays & Projects →', href: '/musings/' },
+      { label: 'Repo and architecture →', href: ASTACK_URL },
+      { label: 'Essays and built systems →', href: '/musings/' },
     ],
   },
   {
     name: 'gatsby',
-    kind: 'AI Knowledge Engine',
-    body: `A pure-Python static compiler and knowledge-graph generator behind the ${LZ_STATS.nodes}-node AI Engineering curriculum, with ${LZ_STATS.links} cross-references.`,
+    kind: 'Agent-led knowledge repository',
+    body: `A living knowledge base of ${LZ_STATS.nodes} nodes and ${LZ_STATS.links} cross-references. Agents update it, and every change passes factual checks across repeated passes.`,
     links: [
-      { label: 'Repo & architecture →', href: GATSBY_URL },
+      { label: 'Repo and architecture →', href: GATSBY_URL },
       { label: 'Browse the graph →', href: '/learning-zone/' },
     ],
+  },
+  {
+    name: 'market-research',
+    kind: 'Agent-led research pipeline',
+    body: 'Agents scan public market sources, structure what they find, and run it through hard gates and an uncertainty-aware score. A private system that produces research notes, not advice.',
+    links: [{ label: 'Read the architecture →', href: '/musings/market-research-agents.html' }],
   },
 ];
 
@@ -147,34 +153,33 @@ const BOOKS = [
 ];
 
 // Case studies on the Portfolio & experience index page get a real,
-// filterable grid — status and body copy per case study still fill in over
-// time, but the grid itself is live from day one.
+// grid of cards, each with a line icon and a status.
 const PRODUCTS = [
   {
     title: 'JSW One Finance — lending origination platform',
     tagline: 'Commercial lending, 100% digital, lead to disbursement.',
-    tags: ['Fintech', 'Lending', 'AI'],
-    status: 'Current',
+    icon: 'lending',
+    status: 'Shipped',
     href: '/portfolio/products/jsw-one-finance-los.html',
   },
   {
     title: 'JSW One MSME — B2B marketplace',
     tagline: 'A credit-enabled marketplace for MSMEs, built to a $1B exit rate.',
-    tags: ['Fintech', 'E-commerce'],
+    icon: 'marketplace',
     status: 'Shipped',
     href: '/portfolio/products/jsw-one-msme-marketplace.html',
   },
   {
     title: 'Marsh — BenefitsCircle & QoverPro',
     tagline: 'Voluntary benefits and embedded insurance for Amazon, Ashok Leyland, and more.',
-    tags: ['Insurance'],
+    icon: 'insurance',
     status: 'Shipped',
     href: '/portfolio/products/marsh-embedded-insurance.html',
   },
   {
     title: 'AutoO2 — motor insurance claims SaaS',
     tagline: 'Co-founded and built to 500+ onboarded workshops.',
-    tags: ['Insurance', '0→1', 'Founder'],
+    icon: 'claims',
     status: 'Shipped',
     href: '/portfolio/products/autoo2-claims-saas.html',
   },
@@ -257,11 +262,11 @@ function hashAndRename(distDir, filename) {
 // Returns a transform for the landing page's HTML, or null if the page is
 // missing (the transform itself warns when the expected hero is not found).
 const LZ_HERO_RE = /<h1>[^<]*<\/h1>\s*<p class="lede">[^<]*<\/p>/;
-const LZ_HERO = `<h1>AI &amp; Systems Engineering Knowledge Graph</h1>
-  <p class="lede">An open-source, ${LZ_STATS.nodes}-node AI &amp; Systems Engineering reference graph (${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks)—compiled, cross-linked, and maintained via <code>gatsby</code>, a pure-Python + Claude Code knowledge pipeline built for Product Builders.</p>
+const LZ_HERO = `<h1>AI and systems engineering knowledge graph</h1>
+  <p class="lede">An open-source, ${LZ_STATS.nodes}-node AI and systems engineering reference graph (${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks). It is a living knowledge repository, led by agents and fact-checked across repeated passes.</p>
   <aside class="fd-lz-built" aria-label="How this was built">
     <p class="fd-lz-built-label">How this was built</p>
-    <p>The pages in this graph are generated. <code>gatsby</code> compiles them from source content, cross-links every concept, and builds the knowledge graph. The source and architecture are public, so you can judge the pipeline.</p>
+    <p>Agents write and update the pages in this graph. <code>gatsby</code> is an agent-led knowledge repository: it stays alive, and each change passes factual checks across repeated passes before it ships. The source and architecture are public.</p>
     <p><a href="${GATSBY_URL}" target="_blank" rel="noopener">Read the gatsby architecture →</a></p>
   </aside>`;
 function applyLearningZoneFraming(indexPath) {
@@ -280,8 +285,8 @@ function applyLearningZoneFraming(indexPath) {
 // them to every page, so the gatsby sync stays untouched. Pages under an
 // outputs/ folder are generated artifacts (runbooks, checklists, skill files):
 // they stay reachable but are marked noindex and left out of the sitemap.
-const LZ_TITLE = 'AI & Systems Engineering Knowledge Graph';
-const LZ_DESCRIPTION = `An open-source, ${LZ_STATS.nodes}-node AI & Systems Engineering reference graph: ${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks, compiled by gatsby.`;
+const LZ_TITLE = 'AI and systems engineering knowledge graph';
+const LZ_DESCRIPTION = `An open-source, ${LZ_STATS.nodes}-node AI and systems engineering reference graph: ${LZ_STATS.links} cross-references across ${LZ_STATS.tracks} tracks, kept current and fact-checked by agents.`;
 
 const escAttr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Markup escaped by the markdown pass decodes back into tag-like text, so tags are stripped twice.
@@ -314,7 +319,7 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
     // name taken from the sidebar brand when the old title had none.
     const track = title.includes(' · ')
       ? title.split(' · ').slice(1).join(' · ')
-      : plainText((html.match(/class="brand"[^>]*>[\s\S]*?<span>([^<]*)<\/span>/) || [])[1] || '') || 'AI Knowledge Graph';
+      : plainText((html.match(/class="brand"[^>]*>[\s\S]*?<span>([^<]*)<\/span>/) || [])[1] || '') || 'AI knowledge graph';
     const heading = [...html.matchAll(/<h[123][^>]*>([\s\S]*?)<\/h[123]>/g)].map((m) => plainText(m[1])).find(Boolean);
     title = `${heading || humanize(path.basename(rel))} · ${track}`;
   }
@@ -413,7 +418,7 @@ function themeLearningZone(dir, { cssHref, jsHref, md, sourceDir }) {
   const bar = `<div id="fd-lz-bar" class="fd-lz-bar">
   <a class="fd-lz-brand" href="/"><img src="/mark-64.png" alt=""><span>Forward-deployed</span></a>
   <span class="fd-lz-sep">/</span>
-  <a class="fd-lz-crumb" href="/learning-zone/">AI Knowledge Graph</a>
+  <a class="fd-lz-crumb" href="/learning-zone/">AI knowledge graph</a>
   ${renderTopNav('learning-zone', 'fd-lz-nav')}
   <button class="fd-lz-theme" id="fdLzTheme" type="button" aria-label="Toggle light or dark theme">${THEME_TOGGLE_ICONS}</button>
 </div>
@@ -745,7 +750,7 @@ const LLMS_SECTIONS = [
   { space: 'about', heading: 'About' },
   { space: 'portfolio', heading: 'Portfolio and case studies' },
   { space: 'books', heading: 'Book: Forward-deployed' },
-  { space: 'musings', heading: 'Essays & Built Systems' },
+  { space: 'musings', heading: 'Essays and built systems' },
 ];
 
 function writeLlmsTxt({ spaceData, lzCards }) {
@@ -756,7 +761,7 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     '',
     `> ${SITE.thesis}`,
     '',
-    `This site holds a profile, four product case studies, the free book *Forward-deployed* (16 chapters), an essay, and an open-source AI & Systems Engineering knowledge graph. Every page below has a markdown version at the linked URL. The full text of all pages except the knowledge graph is in [llms-full.txt](${base}/llms-full.txt).`,
+    `This site holds a profile, four product case studies, the free book *Forward-deployed* (16 chapters), an essay, and an open-source AI and systems engineering knowledge graph. Every page below has a markdown version at the linked URL. The full text of all pages except the knowledge graph is in [llms-full.txt](${base}/llms-full.txt).`,
     '',
   ];
   const fullParts = [`# ${SITE.author} · ${SITE.title}\n\n> ${SITE.thesis}\n`];
@@ -776,8 +781,8 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     lines.push('');
   }
 
-  lines.push('## AI Knowledge Graph', '');
-  lines.push(`- [AI & Systems Engineering Knowledge Graph](${base}/learning-zone/): ${clean(LANDING.learningZoneBlurb)}`);
+  lines.push('## AI knowledge graph', '');
+  lines.push(`- [AI and systems engineering knowledge graph](${base}/learning-zone/): ${clean(LANDING.learningZoneBlurb)}`);
   for (const group of [...new Set(lzCards.map((c) => c.group))]) {
     lines.push('', `### ${group}`, '');
     for (const c of lzCards.filter((x) => x.group === group)) {
@@ -791,7 +796,8 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     `- [llms-full.txt](${base}/llms-full.txt): the markdown of every page above except the knowledge graph, in one file`,
     `- [Sitemap](${base}/sitemap.xml): every indexable URL, including each knowledge-graph page`,
     `- [astack](${ASTACK_URL}): Claude Code skill router with 44 slash commands`,
-    `- [gatsby](${GATSBY_URL}): pure-Python static compiler and knowledge-graph generator behind the knowledge graph`,
+    `- [gatsby](${GATSBY_URL}): agent-led knowledge repository behind the knowledge graph, fact-checked across repeated passes`,
+    `- [Market research agents](${base}/musings/market-research-agents.md): agent-led, private research pipeline; architecture only`,
     `- [LinkedIn](${LINKEDIN_URL}): profile and contact`,
     '',
   );

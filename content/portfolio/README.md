@@ -1,12 +1,7 @@
 ---
-description: "Ten-plus years across fintech, insurance and e-commerce. Four product case studies: JSW One Finance, JSW One MSME, Marsh and AutoO2."
+description: "Product leader with ten-plus years in fintech, insurance and e-commerce. Four product case studies: JSW One Finance, JSW One MSME, Marsh and AutoO2."
 ---
 
-# Portfolio & experience
+# Portfolio and experience
 
-Ten-plus years across fintech, insurance, and e-commerce:
-
-- Founder once, at AutoO2
-- Product leader inside JSW One, Marsh, and VIP Industries otherwise
-
-The [full experience narrative](experience.md) covers the whole arc. The cards below are four product case studies. Each one covers system context, architecture, tradeoffs, execution scope, and impact.
+Product leader with ten-plus years in fintech, insurance and e-commerce. I build B2B platforms from zero to one: lending origination, credit-enabled marketplaces and embedded insurance. I use AI to multiply what engineering teams ship. I also design the operating models that tell them how to build.
