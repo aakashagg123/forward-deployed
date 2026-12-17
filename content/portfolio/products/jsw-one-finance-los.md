@@ -8,7 +8,7 @@ description: "Case study: how I prototyped a configurable loan origination platf
 
 *A configurable loan origination platform. I built the prototype with AI agents, and engineering built the production system from it.*
 
-**Role:** SPM (AI), product lead and full-stack builder (FSB) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present
+**Role:** SPM (AI), product lead and full-stack builder (FSB) · **Company:** JSW One Finance (JOFL) · **Timeline:** November 2024 – present · **Status:** shipped
 
 JOFL's loan origination system (LOS) takes an MSME loan case from lead to sanction. I built the working prototype as product lead and full-stack builder: a repo, specs and a running app. Engineering then used it to build a separate, production-ready system: a Principal Engineer, two backend engineers, a frontend engineer and a QA engineer.
 

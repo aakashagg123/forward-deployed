@@ -71,9 +71,9 @@ function renderBreadcrumb(breadcrumb, title) {
 export const NAV_ITEMS = [
   { key: 'about', label: 'About', href: '/about/' },
   { key: 'portfolio', label: 'Portfolio', href: '/portfolio/' },
-  { key: 'book', label: 'Forward-Deployed (Book)', href: '/books/forward-deployed/' },
-  { key: 'musings', label: 'Essays & Projects', href: '/musings/' },
-  { key: 'learning-zone', label: 'AI Knowledge Graph', href: '/learning-zone/' },
+  { key: 'book', label: 'Forward-deployed (book)', href: '/books/forward-deployed/' },
+  { key: 'musings', label: 'Essays and built systems', href: '/musings/' },
+  { key: 'learning-zone', label: 'AI knowledge graph', href: '/learning-zone/' },
 ];
 
 // Which nav item a page belongs to. Anything under /books/ other than the
@@ -114,7 +114,7 @@ export function renderCtaFooter({ linkedinUrl, githubUsername }) {
     .join('');
   return `
     <section class="fd-talk" id="lets-talk" aria-labelledby="fdTalkTitle">
-      <h2 class="fd-talk-title" id="fdTalkTitle">Where I Can Help / Let’s Talk</h2>
+      <h2 class="fd-talk-title" id="fdTalkTitle">Where I can help / Let’s talk</h2>
       <div class="fd-talk-areas">${areas}</div>
       <div class="fd-talk-ctas">
         <a class="fd-cta" href="${escapeAttr(linkedinUrl)}" target="_blank" rel="noopener">Connect on LinkedIn →</a>
@@ -127,7 +127,7 @@ export function renderCtaFooter({ linkedinUrl, githubUsername }) {
 function renderSpaceSwitcher(space, spaces) {
   const options = spaces
     .map((s) => `<a href="/${s.id}/${s.indexHref}" class="${s.id === space.id ? 'on' : ''}">${escapeHtml(s.title)}</a>`)
-    .concat('<a href="/learning-zone/">AI Knowledge Graph</a>')
+    .concat('<a href="/learning-zone/">AI knowledge graph</a>')
     .join('');
   return `
     <div class="fd-switch" id="fdSwitch">
@@ -323,7 +323,7 @@ export function renderBuilderStack(items) {
     .join('');
   return `
   <section class="fd-build" aria-labelledby="fdBuildTitle">
-    <h3 class="fd-section-label" id="fdBuildTitle">Open-Source &amp; Builder Stack</h3>
+    <h3 class="fd-section-label" id="fdBuildTitle">Open-source and builder stack</h3>
     <div class="fd-build-grid">${cards}</div>
   </section>`;
 }
@@ -367,7 +367,7 @@ export function renderLanding({ site, spaces, landing, flagshipBook, builderStac
     )
     .join('') + `
         <a href="/learning-zone/">
-          <h4>AI Knowledge Graph</h4>
+          <h4>AI knowledge graph</h4>
           <p>${escapeHtml(landing.learningZoneBlurb)}</p>
         </a>`;
 
@@ -422,26 +422,28 @@ ${renderHead({ site, title: site.title, rawTitle: landing.seoTitle, description:
 </html>`;
 }
 
-// A filterable grid of product case studies, appended after the portfolio
-// space's own README prose — the tag filter is real JS, not decorative.
+// Case-study cards for the Portfolio index, appended after the space's own
+// README prose. Each card carries one line icon; no company logos.
+const CARD_ICONS = {
+  lending: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+  marketplace: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 3 2.7 3S9.3 10.7 9.3 9c0 1.7 1.3 3 2.7 3s2.7-1.3 2.7-3c0 1.7 1.3 3 2.7 3S20 10.7 20 9M10 20v-5h4v5"/>',
+  insurance: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3zM9 12l2 2 4-4"/>',
+  claims: '<path d="M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M9 14l2 2 4-4"/>',
+};
+
 export function renderProductGrid(products) {
-  const tags = Array.from(new Set(products.flatMap((p) => p.tags))).sort();
-  const filterBtns = ['All', ...tags]
-    .map((t, i) => `<button class="fd-pf-filter${i === 0 ? ' on' : ''}" data-tag="${escapeAttr(t)}">${escapeHtml(t)}</button>`)
-    .join('');
   const cards = products
     .map(
       (p) => `
-        <a class="fd-pf-card" href="${p.href}" data-tags="${escapeAttr(p.tags.join('|'))}">
+        <a class="fd-pf-card" href="${p.href}">
+          <svg class="fd-pf-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${CARD_ICONS[p.icon] || ''}</svg>
           <span class="fd-pf-status">${escapeHtml(p.status)}</span>
           <h4>${escapeHtml(p.title)}</h4>
           <p>${escapeHtml(p.tagline)}</p>
-          <div class="fd-pf-tags">${p.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
         </a>`,
     )
     .join('');
   return `
-    <div class="fd-pf-filters" role="group" aria-label="Filter by tag">${filterBtns}</div>
     <div class="fd-pf-grid" id="fdPfGrid">${cards}</div>`;
 }
 
