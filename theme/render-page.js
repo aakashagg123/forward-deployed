@@ -72,7 +72,7 @@ export const NAV_ITEMS = [
   { key: 'about', label: 'About', href: '/about/' },
   { key: 'portfolio', label: 'Portfolio', href: '/portfolio/' },
   { key: 'book', label: 'Forward-deployed (book)', href: '/books/forward-deployed/' },
-  { key: 'musings', label: 'Essays and systems', href: '/musings/' },
+  { key: 'musings', label: 'Essays and built systems', href: '/musings/' },
   { key: 'learning-zone', label: 'AI knowledge graph', href: '/learning-zone/' },
 ];
 

@@ -45,6 +45,8 @@ Led product and strategy for the JSW One MSME customer platform (jswonemsme.com)
 Lead product manager and roadmap owner for BenefitsCircle (voluntary employee benefits) and QoverPro (embedded insurance), owning the platform stack and UI/UX of BenefitsCircle's customer-facing e-insurance website.
 
 - Product lead on large embedded insurance programs for Ashok Leyland, Cleartrip (EzCancel), Shiprocket (Secure Shipment), Bridgestone (BridgeCare), and Amazon (Amazon DSP)
+- Owned product strategy for the BenefitsCircle B2B2C platform, which reaches 5M lives across the employer-employee network
+- Productised a COVID-19 voluntary insurance cover through partner portals: INR 35L in broking revenue and 3,000 lives covered
 - Productised three chatbot use-cases across digital insurance affinity and voluntary benefits
 - Led client-facing tech propositions for embedded pet insurance, trip protection, renters insurance, EV charging station insurance, cyber insurance, and personal accident cover
 - Part of Marsh Asia's first cohort of 30 Digital Influencers, helping define the region's digital culture
@@ -57,7 +59,7 @@ Owned brand revitalization, identity, and launch for Footloose, a D2C brand insi
 - Brought the brand to market on Amazon, Flipkart, Myntra, and Grofers
 - Launched 100+ SKUs across daypacks, backpacks, duffel bags, footwear, and belts
 - Pioneered a dedicated Footloose brand store on Amazon
-- Hit $100,000 in primary sales within 60 days of launch, then grew organic sales on Amazon by 25% over three months through SKU and content optimisation
+- Drove primary sales of INR 75L within 60 days of launch, then grew organic sales on Amazon by 25% over three months through SKU and content optimisation
 
 ## AutoO2 — co-founder, chief product officer (June 2015 – April 2018) — entrepreneurial stint
 

@@ -10,7 +10,7 @@ keywords: ["agent-led research", "market research pipeline", "knowledge reposito
 
 **Status:** private and running · **Built with:** Claude Code agents and a deterministic scoring model · **Output:** research notes, never advice
 
-<!-- TODO(Aakash): confirm the scanning stage. The system's own notes say some data sources block automated fetching. This page says agents read public filings and market sources, and leaves a field unknown when a source cannot be read. -->
+<!-- TODO(Aakash): confirm the scanning stage. The system's own notes say some data sources block automated fetching, so this page says agents read public sources where they can, and that a field stays unknown when no source confirms it. -->
 <!-- TODO(Aakash): confirm that fact-check passes re-run on each note. The page says agents re-check each claim against its source and date. -->
 
 ## The problem
@@ -30,7 +30,7 @@ flowchart LR
   %% caption: Figure 1. One pass through the pipeline, by who does the work. Agents read and check, a model judges, and a person decides. Press Next step to walk through it.
   %% summary: Agents scan public market sources and structure what they find. A model runs hard gates, routes the candidate by type, scores it as a range, tests scenarios and asks what would have to be true. Agents then fact-check each claim against its source. A person reviews the note.
   %% mode: steps
-  %% info S: Agents read public filings and market sources. They record where each fact came from and when.
+  %% info S: Agents read public filings and market sources where those can be read. They record where each fact came from and when.
   %% info T: Findings go into a typed input. A field that no source confirms stays unknown. It is never filled with a guess.
   %% info G: Hard gates run before any score. A gate fires on evidence of failure. Missing data returns a blocked result, never a pass.
   %% info R: The model routes each candidate by type, because different types of business need different tests.
@@ -81,7 +81,7 @@ The same idea runs [gatsby](/musings/), the knowledge repository behind the [AI 
 
 | Layer | What it does | Who does the work |
 |---|---|---|
-| Collection | Reads public filings and market sources, and records the source and date of each fact | Agents |
+| Collection | Reads public filings and market sources where they can be read, and records the source and date of each fact | Agents |
 | Structured input | A typed schema in which every qualitative field is pass, fail or unknown | Agents fill it, the schema enforces it |
 | Model | Hard gates, routing by type, a ranged score, scenarios and a what-must-be-true check | A deterministic model |
 | Assumptions | Dated data files for market conditions and scoring weights, swappable and reported with each result | A person edits them |
