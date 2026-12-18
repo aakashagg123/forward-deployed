@@ -6,7 +6,7 @@ Portfolio copy follows the voice of the `gatsby` repo. The rules come from `VOIC
 
 ## How the portfolio differs from a lesson
 
-A lesson teaches a reader. A case study reports what one person did. So:
+A lesson teaches a reader. A work-experience page reports what one person did. So:
 
 - **Speaker.** Use "I" for what Aakash did and "we" for what the team did. Do not use the teacher's "you".
 - **Facts.** Every claim about a person, a number or an event traces to a source Aakash supplied. The guide's ban on invented stories applies in full. Leave a `TODO(Aakash)` comment where a fact is missing. Do not fill the gap with prose.

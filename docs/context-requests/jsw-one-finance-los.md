@@ -20,7 +20,7 @@ This pack has 11 questions. Each one fills a section of the page. It does not as
 
 ```
 I am Aakash Aggarwal. "I" and "me" mean me.
-You help me write a public case study about how we built the JSW One Finance
+You help me write a public work-experience page about how we built the JSW One Finance
 lending origination system (LOS) with an AI-first build rhythm.
 I worked on the LOS as a full-stack builder (FSB).
 Read only the shared folder. Do not use outside knowledge.

@@ -1,10 +1,10 @@
 # Portfolio case-study structure
 
-Every case study under `content/portfolio/products/` follows this structure. It says what each section must answer, what evidence we need to write it, and what we never publish.
+Every work-experience page under `content/portfolio/products/` follows this structure. It says what each section must answer, what evidence we need to write it, and what we never publish.
 
 ## The story
 
-JOFL's LOS was created through an AI-first build rhythm. The case study tells the product and the method as one story. The product is what the LOS does. The build rhythm is how a small team shipped it. Do not split the page into a "product" part and an "AI harness" part.
+JOFL's LOS was created through an AI-first build rhythm. The work-experience page tells the product and the method as one story. The product is what the LOS does. The build rhythm is how a small team shipped it. Do not split the page into a "product" part and an "AI harness" part.
 
 Aakash worked on the LOS as a full-stack builder. The page must show what he built at each layer, not only what he specified. For JOFL LOS the named pieces are the workflow, API orchestration, application ownership and assignment logic, and dependency graphs.
 
@@ -22,11 +22,11 @@ The JSW One Finance page is the flagship and leads with engineering. Its outline
 6. Solutioning notes, with diagrams, one per challenge
 7. The overall LOS vision, high level
 
-The nine-part skeleton below still holds for the other three case studies.
+The nine-part skeleton below still holds for the other three work-experience pages.
 
 ## Steps
 
-Work in three steps for each case study. The question packs are in `docs/context-requests/`: `jsw-one-finance-los.md` for JOFL and `portfolio-page.md` for the others.
+Work in three steps for each work-experience page. The question packs are in `docs/context-requests/`: `jsw-one-finance-los.md` for JOFL and `portfolio-page.md` for the others.
 
 The steps:
 
@@ -49,13 +49,13 @@ The steps:
 | 8 | Vision and next | Where is it going, and why? | The goal, 3–4 principles or pillars, current state vs. target state | A roadmap view, shipped vs. planned |
 | 9 | Looking back | What would you change? | One honest limitation | Open problems |
 
-Sections 1, 3 and 5 carry the credibility. Most weak case studies skip them.
+Sections 1, 3 and 5 carry the credibility. Most weak work-experience pages skip them.
 
 Section 8 applies to a product that is still being built. For a finished product, skip it.
 
 ## Diagrams
 
-Each case study carries 3–5 diagrams. Each diagram makes one point.
+Each work-experience page carries 3–5 diagrams. Each diagram makes one point.
 
 | Diagram | Point it makes | Goes in section |
 |---|---|---|
@@ -113,7 +113,7 @@ Do not ask for these, and do not publish them. This list also governs the questi
 - security reviews, credentials and access
 - contracts, pricing, HR and compensation
 
-When a case study needs a product result, Aakash states it, from what is already public. We do not collect it from internal files.
+When a work-experience page needs a product result, Aakash states it, from what is already public. We do not collect it from internal files.
 
 ## Disclosure tiers
 
@@ -132,7 +132,7 @@ Never publish, whatever the tier:
 - raw code, raw specs or unredacted screenshots
 - unreleased plans, unless the employer approves a high-level version (the goal and the principles, with no dates or commitments)
 
-Record employer approval (who, when) in a private note. The case study is not ready without it.
+Record employer approval (who, when) in a private note. The work-experience page is not ready without it.
 
 ## Quality bar (done checklist)
 
@@ -150,7 +150,7 @@ Record employer approval (who, when) in a private note. The case study is not re
 
 ## Coverage today
 
-| Case study | Problem | Context | Flows | Architecture | Decisions | Execution | Impact |
+| Work-experience page | Problem | Context | Flows | Architecture | Decisions | Execution | Impact |
 |---|---|---|---|---|---|---|---|
 | JSW One Finance | missing | partial | missing | generic | weak | harness only | dev-tool metrics only |
 | JSW One MSME | missing | partial | partial | good | partial | good | one metric |

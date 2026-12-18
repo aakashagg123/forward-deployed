@@ -43,6 +43,10 @@ npm run build   # writes static site to dist/
 npm run serve   # serve dist/ locally
 ```
 
-## Portfolio case studies
+## Portfolio work-experience pages
 
-`docs/portfolio-case-study-structure.md` defines the structure every case study follows, the evidence each section needs, and what never gets published. `docs/context-requests/` holds the question packs used to collect source material for each one: `jsw-one-finance-los.md`, and `portfolio-page.md`, a template for the other three. `docs/interactive-diagrams.md` explains how to write interactive diagrams in Mermaid. `docs/jofl-los-visual-contract.html` is the visual contract for the JSW One Finance page. `docs/portfolio-voice.md` sets the writing voice, taken from the `gatsby` repo, and `npm run check:prose` checks it.
+`docs/portfolio-page-structure.md` defines the structure every work-experience page follows, the evidence each section needs, and what never gets published. `docs/context-requests/` holds the question packs used to collect source material for each one: `jsw-one-finance-los.md`, and `portfolio-page.md`, a template for the other three. `docs/interactive-diagrams.md` explains how to write interactive diagrams in Mermaid. `docs/jofl-los-visual-contract.html` is the visual contract for the JSW One Finance page. `docs/portfolio-voice.md` sets the writing voice, taken from the `gatsby` repo, and `npm run check:prose` checks it.
+
+## Social images
+
+Each page has its own 1200×630 social image in `theme/static/og/`, named after the page's path. After titles or descriptions change, run `npm run build`, then `CHROMIUM=/path/to/chrome node scripts/make_social_images.mjs` (it needs `playwright-core`), and commit the images. `npm run audit` fails if a page has no image or uses the default one.

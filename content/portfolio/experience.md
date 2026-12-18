@@ -18,7 +18,7 @@ Lead the lending origination platform, CRM, and AI charter at JSW One Finance (J
 **AI-native product leadership:**
 
 - Designed and govern a multi-agent AI development harness (built on Claude Code) as the operating model for how the team ships feature work
-- Ran 360+ AI-assisted development sessions over 131 days, shipping 560,000+ lines of production code across the live lending-origination platform
+- Ran 360+ AI-assisted development sessions over 131 days, writing 560,000+ lines of code in the prototype repo for the lending-origination platform
 - Engineered a governance system — pre-flight checks, bounded task scoping, human checkpoints between build waves, and mandatory security review gates — that took delivery accuracy from an unguided 82% to a sustained 90%+ band
 - Sustained a 4.5:1 feature-to-fix commit ratio, meaningfully above the typical AI-assisted outcome where rework erodes most of the productivity gain
 - Runs a 2.6:1 plan-to-build discipline (spec and review before shipping), the structural reason the team's AI output lands without a rewrite

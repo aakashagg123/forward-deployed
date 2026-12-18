@@ -1,8 +1,8 @@
 # Context request: portfolio page (template)
 
-Use this template to collect source material for any case study page under `content/portfolio/products/`. It is for JSW One MSME, Marsh and AutoO2. JSW One Finance has its own pack: `jsw-one-finance-los.md`.
+Use this template to collect source material for any work-experience page page under `content/portfolio/products/`. It is for JSW One MSME, Marsh and AutoO2. JSW One Finance has its own pack: `jsw-one-finance-los.md`.
 
-The structure it serves is in `docs/portfolio-case-study-structure.md`. The voice is in `docs/portfolio-voice.md`.
+The structure it serves is in `docs/portfolio-page-structure.md`. The voice is in `docs/portfolio-voice.md`.
 
 This template asks only about how the product was built, how it works at a high level, and your part in it. It does not ask for sensitive, corporate, regulatory or investor material.
 
@@ -24,7 +24,7 @@ This template asks only about how the product was built, how it works at a high 
 
 ```
 I am Aakash Aggarwal. "I" and "me" mean me.
-You help me write a public case study about [PRODUCT] at [COMPANY], [PERIOD].
+You help me write a public work-experience page about [PRODUCT] at [COMPANY], [PERIOD].
 Read only the folder I gave you. Do not use outside knowledge.
 
 Out of scope. Do not open, quote or summarize any document that is mainly about:
@@ -160,13 +160,13 @@ A9. State the founding team roles and the rough size by phase.
 
 ## Part 2: the Portfolio index page
 
-You answer these yourself, in this chat. Do not ask an assistant. They set the page that frames all four case studies.
+You answer these yourself, in this chat. Do not ask an assistant. They set the page that frames all four work-experience pages.
 
 P1. Who must the Portfolio page convince? Choose up to two: hiring leader, CTO, founder, investor, client, peer.
 P2. What role or engagement do you want the page to bring you?
 P3. What three things should a reader remember after one minute?
-P4. In what order should the four case studies appear, and why?
-P5. Give a one-line pitch for each case study, in your own words.
+P4. In what order should the four work-experience pages appear, and why?
+P5. Give a one-line pitch for each work-experience page, in your own words.
 P6. What from VIP Industries or the earlier roles should the page show, or leave out?
 P7. Which numbers are already public? List each with a source link.
 P8. What other proof can the page link to: talks, articles, repositories (astack, gatsby), awards? List each with a link.

@@ -1,5 +1,5 @@
 ---
-description: "Case study: AutoO2, a motor insurance claims SaaS I co-founded. Photo-based claims, a repair auction and a network of 500+ workshops."
+description: "AutoO2, a motor insurance claims SaaS I co-founded. Photo-based claims, a repair auction and a network of 500+ workshops."
 ---
 
 # AutoO2 — motor insurance claims SaaS
