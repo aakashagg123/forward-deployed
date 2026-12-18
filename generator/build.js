@@ -7,7 +7,7 @@ import { createHighlighter } from 'shiki';
 import { parseSummary, flattenPages } from './lib/summary.js';
 import { createRenderer } from './lib/markdown.js';
 import { diagramToMarkdown } from './lib/diagram.js';
-import { renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
+import { PERSON_FACTS, ROBOTS_INDEX, IMAGE_ALT, renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -269,6 +269,10 @@ const LZ_HERO = `<h1>AI and systems engineering knowledge graph</h1>
     <p>Agents write and update the pages in this graph. <code>gatsby</code> is an agent-led knowledge repository: it stays alive, and each change passes factual checks across repeated passes before it ships. The source and architecture are public.</p>
     <p><a href="${GATSBY_URL}" target="_blank" rel="noopener">Read the gatsby architecture →</a></p>
   </aside>`;
+// The graph's own landing copy quotes page and link counts that drift from the
+// graph data. Say what the data says.
+const fixLzCounts = (s) => s.replace(/(\d[\d,]*) pages, (\d[\d,]*) cross-references/g, `${LZ_STATS.nodes} pages, ${LZ_STATS.links} cross-references`);
+
 function applyLearningZoneFraming(indexPath) {
   if (!fs.existsSync(indexPath)) return null;
   return (html) => {
@@ -276,7 +280,7 @@ function applyLearningZoneFraming(indexPath) {
       console.warn('Learning Zone: hero <h1>/lede not found in index.html; framing not applied');
       return html;
     }
-    return html.replace(LZ_HERO_RE, LZ_HERO);
+    return fixLzCounts(html.replace(LZ_HERO_RE, LZ_HERO));
   };
 }
 
@@ -297,11 +301,19 @@ function humanize(file) {
   return t ? t[0].toUpperCase() + t.slice(1) : file;
 }
 
-function truncateAtWord(text, max) {
+// Shorten to `max` characters, preferring the end of a sentence, then a clause,
+// so a description never stops mid-thought.
+function truncateAtWord(text, max, min = 60) {
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
-  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:—-]+$/, '') + '…';
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  if (sentence >= min) return cut.slice(0, sentence + 1);
+  const clause = Math.max(cut.lastIndexOf('; '), cut.lastIndexOf(' \u2014 '), cut.lastIndexOf(': '));
+  if (clause >= min) return cut.slice(0, clause).replace(/[,;:\u2014-]+$/, '') + '.';
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\u2014-]+$/, '') + '\u2026';
 }
+
+const lzDescriptionOwner = new Map();
 
 function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
   const isIndex = rel === 'index.html';
@@ -335,19 +347,31 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
   }
   if (!description) description = `${title.split(' · ')[0]}. Part of the ${LZ_TITLE}, built with gatsby.`;
   description = truncateAtWord(description, MAX_DESCRIPTION);
+  // Two different pages never share a description: the second leads with its own heading.
+  const owner = lzDescriptionOwner.get(description);
+  if (owner && owner !== url) {
+    const lead = title.split(' \u00b7 ')[0];
+    description = truncateAtWord(`${lead}: ${description}`, MAX_DESCRIPTION);
+  }
+  if (!lzDescriptionOwner.has(description)) lzDescriptionOwner.set(description, url);
 
   const image = `${SITE.baseUrl}/social.jpg`;
   const tags = [
     `<link rel="canonical" href="${escAttr(url)}">`,
     /name="description"/.test(html) ? '' : `<meta name="description" content="${escAttr(description)}">`,
     `<meta name="author" content="${escAttr(SITE.author)}">`,
-    indexable ? '' : '<meta name="robots" content="noindex,follow">',
+    `<meta name="robots" content="${indexable ? ROBOTS_INDEX : 'noindex,follow'}">`,
+    '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
+    '<link rel="alternate" type="application/atom+xml" title="Forward-deployed: essays and built systems" href="/feed.xml">',
     `<meta property="og:type" content="${isIndex ? 'website' : 'article'}">`,
     `<meta property="og:site_name" content="${escAttr(SITE.title)}">`,
     `<meta property="og:title" content="${escAttr(title)}">`,
     `<meta property="og:description" content="${escAttr(description)}">`,
     `<meta property="og:url" content="${escAttr(url)}">`,
     `<meta property="og:image" content="${image}">`,
+    `<meta property="og:image:alt" content="${escAttr(IMAGE_ALT)}">`,
+    `<meta name="twitter:image:alt" content="${escAttr(IMAGE_ALT)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${escAttr(title)}">`,
     `<meta name="twitter:description" content="${escAttr(description)}">`,
@@ -364,7 +388,29 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
           isPartOf: { '@type': 'WebSite', name: SITE.title, url: SITE.baseUrl },
           codeRepository: GATSBY_URL,
         })}</script>`
-      : '',
+      : `<script type="application/ld+json">${JSON.stringify([
+          {
+            '@context': 'https://schema.org',
+            '@type': 'TechArticle',
+            headline: title.split(' · ')[0],
+            description,
+            url,
+            inLanguage: 'en',
+            image,
+            author: { '@type': 'Person', name: SITE.author, url: `${SITE.baseUrl}/about/` },
+            publisher: { '@type': 'Person', name: SITE.author, url: `${SITE.baseUrl}/about/` },
+            isPartOf: { '@type': 'CollectionPage', name: LZ_TITLE, url: `${SITE.baseUrl}/learning-zone/` },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: SITE.title, item: SITE.baseUrl + '/' },
+              { '@type': 'ListItem', position: 2, name: LZ_TITLE, item: `${SITE.baseUrl}/learning-zone/` },
+              { '@type': 'ListItem', position: 3, name: title.split(' · ')[0] },
+            ],
+          },
+        ])}</script>`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -614,7 +660,7 @@ const MIN_DESCRIPTION = 110;
 // paragraph (or one that ends in a colon) is extended with the next one, and
 // the result is cut at a word break. A page can override all of this with a
 // `description:` field in its frontmatter.
-function extractDescription(raw, fallback) {
+function extractDescription(raw, fallback, max = MAX_DESCRIPTION) {
   const blocks = raw.split(/\n\s*\n/);
   let text = '';
   for (const block of blocks) {
@@ -635,9 +681,7 @@ function extractDescription(raw, fallback) {
     if (text.length >= MIN_DESCRIPTION && !text.endsWith(':')) break;
   }
   if (!text) return fallback;
-  if (text.length <= MAX_DESCRIPTION) return text;
-  const cut = text.slice(0, MAX_DESCRIPTION);
-  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:—-]+$/, '') + '…';
+  return truncateAtWord(text, max, MIN_DESCRIPTION);
 }
 
 // HTML comments (TODO(Aakash) notes) are for the source only; the published
@@ -666,6 +710,21 @@ function buildExtraJsonLd(spaceId, page) {
         description: SITE.thesis,
         worksFor: { '@type': 'Organization', name: 'JSW One Finance' },
         sameAs: [LINKEDIN_URL, `https://github.com/${GITHUB_USERNAME}`],
+        ...PERSON_FACTS,
+      },
+    ];
+  }
+  if (spaceId === 'portfolio' && page.sourcePath === 'README.md') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Portfolio and experience',
+        url: SITE.baseUrl + page.href,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: PRODUCTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE.baseUrl + p.href })),
+        },
       },
     ];
   }
@@ -735,7 +794,7 @@ function readLearningZoneCards(indexPath) {
       href: m[2].replace(/index\.html$/, ''),
       group,
       title: decodeEntities(m[3]).trim(),
-      body: decodeEntities(m[4]).replace(/\s+/g, ' ').trim(),
+      body: fixLzCounts(decodeEntities(m[4]).replace(/\s+/g, ' ').trim()),
     });
   }
   return cards;
@@ -753,6 +812,55 @@ const LLMS_SECTIONS = [
   { space: 'musings', heading: 'Essays and built systems' },
 ];
 
+// The published markdown mirror: the source page with a clean header. The
+// layout-only `collapse` flag goes, and the title and canonical URL are added.
+function mirrorMarkdown(raw, page) {
+  const { data, content } = matter(raw);
+  const { collapse, ...rest } = data;
+  const head = { title: page.title, url: SITE.baseUrl + page.href, ...rest };
+  return matter.stringify(stripComments(content).replace(/^\n+/, ''), head);
+}
+
+// Atom feed of the essays and built systems, so readers and agents can follow
+// new pages without polling the sitemap.
+function writeFeed(spaceData) {
+  const x = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const data = spaceData.find((s) => s.spaceId === 'musings');
+  if (!data) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const entries = data.pages
+    .filter((p) => !p.external && !p.unlisted && p.sourcePath !== 'README.md')
+    .map((p) => {
+      const updated = lastModified(path.join(data.spaceDir, p.sourcePath)) || today;
+      return { p, updated };
+    });
+  const newest = entries.map((e) => e.updated).sort().at(-1) || today;
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>${x(SITE.title)}: essays and built systems</title>
+  <subtitle>${x(SPACE_META.musings.blurb)}</subtitle>
+  <link href="${SITE.baseUrl}/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="${SITE.baseUrl}/musings/" rel="alternate" type="text/html"/>
+  <id>${SITE.baseUrl}/musings/</id>
+  <updated>${newest}T00:00:00Z</updated>
+  <author><name>${x(SITE.author)}</name><uri>${SITE.baseUrl}/about/</uri></author>
+${entries
+  .map(
+    ({ p, updated }) => `  <entry>
+    <title>${x(p.title)}</title>
+    <link href="${SITE.baseUrl}${p.href}" rel="alternate" type="text/html"/>
+    <link href="${SITE.baseUrl}/musings/${p.sourcePath}" rel="alternate" type="text/markdown"/>
+    <id>${SITE.baseUrl}${p.href}</id>
+    <updated>${updated}T00:00:00Z</updated>
+    <summary>${x(p.description || SITE.thesis)}</summary>
+  </entry>`,
+  )
+  .join('\n')}
+</feed>
+`;
+  fs.writeFileSync(path.join(DIST_DIR, 'feed.xml'), xml);
+}
+
 function writeLlmsTxt({ spaceData, lzCards }) {
   const base = SITE.baseUrl;
   const clean = (t) => t.replace(/\s+/g, ' ').trim();
@@ -761,7 +869,16 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     '',
     `> ${SITE.thesis}`,
     '',
-    `This site holds a profile, four product case studies, the free book *Forward-deployed* (16 chapters), an essay, and an open-source AI and systems engineering knowledge graph. Every page below has a markdown version at the linked URL. The full text of all pages except the knowledge graph is in [llms-full.txt](${base}/llms-full.txt).`,
+    `This site holds a profile, four product case studies, the free book *Forward-deployed* (16 chapters), an essay, three built systems (astack, gatsby and market research agents), and an open-source AI and systems engineering knowledge graph. Every page below has a markdown version at the linked URL. The full text of all pages except the knowledge graph is in [llms-full.txt](${base}/llms-full.txt).`,
+    '',
+    '## Key facts',
+    '',
+    `- Author: ${SITE.author}, a product leader based in Mumbai, India.`,
+    '- Current role: senior product manager (AI) at JSW One Finance since November 2024, leading lending origination (LOS), CRM and the AI charter.',
+    '- Earlier: JSW One Platforms (B2B marketplace), Marsh India (embedded insurance), VIP Industries (brand), and co-founder of AutoO2 (motor insurance claims software).',
+    '- Focus: AI-native product development, spec-driven development, lending origination, B2B marketplaces, embedded insurance.',
+    `- Contact: [LinkedIn](${LINKEDIN_URL}).`,
+    '- Private work: the market research agents system is described by architecture only. No data, names or results are published.',
     '',
   ];
   const fullParts = [`# ${SITE.author} · ${SITE.title}\n\n> ${SITE.thesis}\n`];
@@ -773,7 +890,7 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     fullParts.push(`\n## ${heading}\n`);
     for (const page of data.pages) {
       if (page.external || page.unlisted) continue;
-      lines.push(`- [${page.title}](${base}/${space}/${page.sourcePath}): ${clean(page.description || SITE.thesis)}`);
+      lines.push(`- [${page.title}](${base}/${space}/${page.sourcePath}): ${clean(page.llmsDescription || page.description || SITE.thesis)}`);
       const raw = fillTokens(fs.readFileSync(path.join(data.spaceDir, page.sourcePath), 'utf8'));
       const { content } = matter(stripComments(raw));
       fullParts.push(`\n### ${base}${page.href}\n\n${content.trim()}\n`);
@@ -793,12 +910,10 @@ function writeLlmsTxt({ spaceData, lzCards }) {
     '',
     '## Optional',
     '',
-    `- [llms-full.txt](${base}/llms-full.txt): the markdown of every page above except the knowledge graph, in one file`,
     `- [Sitemap](${base}/sitemap.xml): every indexable URL, including each knowledge-graph page`,
     `- [astack](${ASTACK_URL}): Claude Code skill router with 44 slash commands`,
     `- [gatsby](${GATSBY_URL}): agent-led knowledge repository behind the knowledge graph, fact-checked across repeated passes`,
-    `- [Market research agents](${base}/musings/market-research-agents.md): agent-led, private research pipeline; architecture only`,
-    `- [LinkedIn](${LINKEDIN_URL}): profile and contact`,
+    `- [Feed](${base}/feed.xml): Atom feed of essays and built systems`,
     '',
   );
 
@@ -907,6 +1022,7 @@ async function build() {
       }
       const description = frontmatter.description || extractDescription(body, SITE.thesis);
       page.description = description;
+      page.llmsDescription = frontmatter.description || extractDescription(body, SITE.thesis, 320);
 
       const { prev, next } = prevNext.get(i);
       // The markdown mirror always sits at the source path ("/about/README.md").
@@ -945,7 +1061,7 @@ async function build() {
       }
       // A clean markdown mirror of every page, for agents/crawlers that
       // prefer fetching source content over HTML-with-chrome.
-      fs.writeFileSync(path.join(DIST_DIR, markdownUrl.replace(/^\//, '')), stripComments(raw));
+      fs.writeFileSync(path.join(DIST_DIR, markdownUrl.replace(/^\//, '')), mirrorMarkdown(raw, page));
       if (!page.unlisted) sitemapUrls.push({ loc: SITE.baseUrl + page.href, lastmod: lastModified(abs) });
     }
 
@@ -993,6 +1109,12 @@ ${sitemapUrls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.
     'Google-Extended',
     'CCBot',
     'Applebot-Extended',
+    'Amazonbot',
+    'Meta-ExternalAgent',
+    'Meta-ExternalFetcher',
+    'DuckAssistBot',
+    'MistralAI-User',
+    'cohere-ai',
   ];
   const robots = `User-agent: *
 Allow: /
@@ -1003,6 +1125,7 @@ Sitemap: ${SITE.baseUrl}/sitemap.xml
 `;
   fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robots);
 
+  writeFeed(spaceData);
   writeLlmsTxt({ spaceData, lzCards: readLearningZoneCards(path.join(LEARNING_ZONE_DIR, 'index.html')) });
 
   const cnamePath = path.join(ROOT, 'CNAME');

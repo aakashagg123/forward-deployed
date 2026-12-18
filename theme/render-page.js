@@ -197,7 +197,10 @@ export function seoTitle(site, title) {
   return withSuffix.length <= MAX_TITLE ? withSuffix : title;
 }
 
-function renderHead({ site, title, rawTitle, description, canonicalUrl, image, jsonLd, markdownUrl, ogType = 'website', published, styles = [] }) {
+export const ROBOTS_INDEX = 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1';
+export const IMAGE_ALT = 'Aakash Aggarwal, AI-native product leader and fintech builder. Forward-deployed.';
+
+function renderHead({ site, title, rawTitle, description, canonicalUrl, image, jsonLd, markdownUrl, ogType = 'website', published, modified, styles = [], noindex = false }) {
   const fullTitle = rawTitle || seoTitle(site, title);
   const ld = (jsonLd || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
@@ -218,9 +221,13 @@ ${styles.map((h) => `<link rel="stylesheet" href="${escapeAttr(h)}">\n`).join(''
 <link rel="canonical" href="${escapeAttr(canonicalUrl)}">
 <link rel="icon" href="/mark-64.png">
 <link rel="apple-touch-icon" href="/mark-180.png">
+<link rel="alternate" type="application/atom+xml" title="${escapeAttr(site.title)}: essays and built systems" href="/feed.xml">
+<meta name="robots" content="${noindex ? 'noindex,follow' : ROBOTS_INDEX}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 ${markdownUrl ? `<link rel="alternate" type="text/markdown" href="${escapeAttr(markdownUrl)}">\n` : ''}<meta name="author" content="${escapeAttr(site.author)}">
 <meta property="og:type" content="${escapeAttr(ogType)}">
-${published ? `<meta property="article:published_time" content="${escapeAttr(published)}">\n` : ''}<meta property="og:locale" content="en_IN">
+${published ? `<meta property="article:published_time" content="${escapeAttr(published)}">\n` : ''}${modified ? `<meta property="article:modified_time" content="${escapeAttr(modified)}">\n` : ''}<meta property="og:locale" content="en_IN">
 <meta property="og:site_name" content="${escapeAttr(site.title)}">
 <meta property="og:title" content="${escapeAttr(fullTitle)}">
 <meta property="og:description" content="${escapeAttr(description)}">
@@ -228,10 +235,12 @@ ${published ? `<meta property="article:published_time" content="${escapeAttr(pub
 <meta property="og:image" content="${escapeAttr(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escapeAttr(IMAGE_ALT)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeAttr(fullTitle)}">
 <meta name="twitter:description" content="${escapeAttr(description)}">
 <meta name="twitter:image" content="${escapeAttr(image)}">
+<meta name="twitter:image:alt" content="${escapeAttr(IMAGE_ALT)}">
 ${ld}
 ${GA_TAG}`;
 }
@@ -267,6 +276,8 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
       mainEntityOfPage: canonicalUrl,
       author: { '@type': 'Person', name: site.author, url: `${site.baseUrl}/about/` },
       ...(datePublished ? { datePublished } : {}),
+      image: `${site.baseUrl}/social.jpg`,
+      publisher: { '@type': 'Person', name: site.author, url: `${site.baseUrl}/about/` },
       ...(dateModified ? { dateModified } : {}),
       ...(keywords && keywords.length ? { keywords: keywords.join(', '), about: keywords.slice(0, 5).map((name) => ({ '@type': 'Thing', name })) } : {}),
       isPartOf: { '@type': 'WebSite', name: site.title, url: site.baseUrl },
@@ -277,8 +288,7 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
   return `<!doctype html>
 <html lang="en">
 <head>
-${renderHead({ site, title: page.title, description, canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd, markdownUrl, ogType: 'article', published: datePublished, styles })}
-${noindex ? '<meta name="robots" content="noindex">' : ''}
+${renderHead({ site, title: page.title, description, canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd, markdownUrl, ogType: 'article', published: datePublished, modified: dateModified, styles, noindex })}
 </head>
 <body>
 <header class="fd-header">
@@ -313,7 +323,7 @@ export function renderBuilderStack(items) {
       (it) => `
         <article class="fd-build-card">
           <p class="fd-build-kind">${escapeHtml(it.kind)}</p>
-          <h4><code>${escapeHtml(it.name)}</code></h4>
+          <h3><code>${escapeHtml(it.name)}</code></h3>
           <p class="fd-build-body">${escapeHtml(it.body)}</p>
           <p class="fd-build-links">${it.links
             .map((l) => `<a href="${escapeAttr(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${escapeHtml(l.label)}</a>`)
@@ -323,10 +333,28 @@ export function renderBuilderStack(items) {
     .join('');
   return `
   <section class="fd-build" aria-labelledby="fdBuildTitle">
-    <h3 class="fd-section-label" id="fdBuildTitle">Open-source and builder stack</h3>
+    <h2 class="fd-section-label" id="fdBuildTitle">Open-source and builder stack</h2>
     <div class="fd-build-grid">${cards}</div>
   </section>`;
 }
+
+// Facts about the person for structured data, from the public résumé.
+export const PERSON_FACTS = {
+  knowsAbout: [
+    'Product management',
+    'Lending origination systems',
+    'AI-native product development',
+    'Spec-driven development',
+    'Embedded insurance',
+    'B2B marketplaces',
+    'Agent-led software development',
+  ],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'BITS Pilani' },
+    { '@type': 'CollegeOrUniversity', name: 'IMT Ghaziabad' },
+  ],
+  homeLocation: { '@type': 'Place', name: 'Mumbai, India' },
+};
 
 export function renderLanding({ site, spaces, landing, flagshipBook, builderStack, linkedinUrl, githubUsername }) {
   const about = spaces.find((s) => s.id === 'about');
@@ -338,7 +366,7 @@ export function renderLanding({ site, spaces, landing, flagshipBook, builderStac
     .map(
       (p) => `
         <div class="fd-pillar">
-          <h4>${escapeHtml(p.label)}</h4>
+          <h2>${escapeHtml(p.label)}</h2>
           <p>${escapeHtml(p.body)}</p>
         </div>`,
     )
@@ -350,7 +378,7 @@ export function renderLanding({ site, spaces, landing, flagshipBook, builderStac
       <img class="fd-release-cover" src="${flagshipBook.cover}" alt="Cover of ${escapeAttr(flagshipBook.title)}" loading="lazy">
       <span class="fd-release-body">
         <span class="fd-release-badge">My operating doctrine · flagship book</span>
-        <h5>${escapeHtml(flagshipBook.title)}</h5>
+        <h2>${escapeHtml(flagshipBook.title)}</h2>
         <p>${escapeHtml(landing.doctrine)}</p>
       </span>
       <span class="fd-release-link">Read the 16-chapter book →</span>
@@ -361,13 +389,13 @@ export function renderLanding({ site, spaces, landing, flagshipBook, builderStac
     .map(
       (s) => `
         <a href="/${s.id}/${s.indexHref}">
-          <h4>${escapeHtml(s.title)}</h4>
+          <h2>${escapeHtml(s.title)}</h2>
           <p>${escapeHtml(s.blurb)}</p>
         </a>`,
     )
     .join('') + `
         <a href="/learning-zone/">
-          <h4>AI knowledge graph</h4>
+          <h2>AI knowledge graph</h2>
           <p>${escapeHtml(landing.learningZoneBlurb)}</p>
         </a>`;
 
@@ -389,6 +417,7 @@ export function renderLanding({ site, spaces, landing, flagshipBook, builderStac
       description: site.thesis,
       worksFor: { '@type': 'Organization', name: 'JSW One Finance' },
       sameAs: [linkedinUrl, `https://github.com/${githubUsername}`],
+      ...PERSON_FACTS,
     },
   ];
 
@@ -438,7 +467,7 @@ export function renderProductGrid(products) {
         <a class="fd-pf-card" href="${p.href}">
           <svg class="fd-pf-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${CARD_ICONS[p.icon] || ''}</svg>
           <span class="fd-pf-status">${escapeHtml(p.status)}</span>
-          <h4>${escapeHtml(p.title)}</h4>
+          <h2>${escapeHtml(p.title)}</h2>
           <p>${escapeHtml(p.tagline)}</p>
         </a>`,
     )
@@ -457,7 +486,7 @@ export function renderBookGrid(books) {
           <span class="fd-book-cover"><img src="${b.cover}" alt="Cover of ${escapeAttr(b.title)}" loading="lazy"></span>
           <span class="fd-book-info">
             <span class="fd-book-status">${escapeHtml(b.status)}</span>
-            <h4>${escapeHtml(b.title)}</h4>
+            <h2>${escapeHtml(b.title)}</h2>
             <p>${escapeHtml(b.tagline)}</p>
           </span>
         </a>`,
@@ -513,8 +542,7 @@ export function render404({ site }) {
   return `<!doctype html>
 <html lang="en">
 <head>
-${renderHead({ site, title: 'Page not found', description: 'This page does not exist.', canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd: [] })}
-<meta name="robots" content="noindex">
+${renderHead({ site, title: 'Page not found', description: 'This page does not exist.', canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd: [], noindex: true })}
 </head>
 <body class="fd-landing-body">
 <header class="fd-header fd-header-landing">

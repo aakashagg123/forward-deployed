@@ -16,6 +16,11 @@ Checks:
      README.html, and every URL resolves to a file.
   7. llms.txt: well-formed, every link resolves, no TODO notes or unlisted
      pages in it, llms-full.txt or any markdown mirror.
+  8. Structure: JSON-LD on every indexable page, snippet-friendly robots meta,
+     no skipped heading levels, image alt in social tags, an Atom feed, and a
+     robots.txt that names the sitemap.
+  9. llms.txt quality: no cut-off descriptions, no duplicate links, a Key facts
+     section, every page in llms-full.txt, and clean markdown mirrors.
 
 Usage: python3 scripts/audit_site.py [dist_dir]   (exit code 1 on any failure)
 """
@@ -300,6 +305,78 @@ def main():
         print(f"    {p}")
     if llms_problems:
         failures.append("llms.txt")
+
+    # Check 8: structure that search engines and language models rely on.
+    import json
+    struct_problems = []
+    for page, head in unique:
+        rel = page.relative_to(DIST).as_posix()
+        if rel.startswith("learning-zone/"):
+            body_html = page.read_text(encoding="utf-8", errors="replace")
+            if "application/ld+json" not in body_html:
+                struct_problems.append(f"{rel}: no JSON-LD")
+            continue
+        body_html = page.read_text(encoding="utf-8", errors="replace")
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', body_html, re.S)
+        if not blocks:
+            struct_problems.append(f"{rel}: no JSON-LD")
+        for b in blocks:
+            try:
+                json.loads(b)
+            except ValueError:
+                struct_problems.append(f"{rel}: invalid JSON-LD")
+        if "max-snippet" not in head.meta.get("robots", ""):
+            struct_problems.append(f"{rel}: robots meta lacks snippet and image directives")
+        levels = [int(x) for x in re.findall(r"<h([1-6])[ >]", body_html)]
+        if any(b > a + 1 for a, b in zip(levels, levels[1:])):
+            struct_problems.append(f"{rel}: heading level skipped")
+        if not head.meta.get("og:image:alt"):
+            struct_problems.append(f"{rel}: no og:image:alt")
+    feed = DIST / "feed.xml"
+    if not feed.exists() or "<entry>" not in feed.read_text(encoding="utf-8"):
+        struct_problems.append("feed.xml missing or empty")
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8") if (DIST / "robots.txt").exists() else ""
+    if "Sitemap:" not in robots:
+        struct_problems.append("robots.txt has no Sitemap line")
+    print(f"[8] structured data, headings and feed: {len(struct_problems)} problems")
+    for p in struct_problems[:25]:
+        print(f"    {p}")
+    if struct_problems:
+        failures.append("structure")
+
+    # Check 9: llms.txt quality and the markdown mirrors.
+    q_problems = []
+    llms_text = (DIST / "llms.txt").read_text(encoding="utf-8") if (DIST / "llms.txt").exists() else ""
+    item_lines = [l for l in llms_text.splitlines() if l.startswith("- [")]
+    for l in item_lines:
+        if l.rstrip().endswith("\u2026"):
+            q_problems.append(f"llms.txt description cut off: {l[:70]}")
+    urls = re.findall(r"\]\((https?://[^)\s]+)\)", llms_text)
+    for u, n in Counter(urls).items():
+        if n > 1:
+            q_problems.append(f"llms.txt lists {u} {n} times")
+    if "## Key facts" not in llms_text:
+        q_problems.append("llms.txt has no Key facts section")
+    full = (DIST / "llms-full.txt").read_text(encoding="utf-8") if (DIST / "llms-full.txt").exists() else ""
+    for u in urls:
+        if u.startswith(BASE) and u.endswith(".md"):
+            html_url = u[:-3] + ".html"
+            if "### " + html_url not in full and "### " + u[:-9] not in full and "### " + u[: u.rfind("/") + 1] not in full:
+                q_problems.append(f"llms-full.txt lacks {u}")
+    for m in DIST.rglob("*.md"):
+        if m.relative_to(DIST).as_posix().startswith("learning-zone/"):
+            continue
+        head_text = m.read_text(encoding="utf-8", errors="replace")[:600]
+        if head_text.startswith("---"):
+            if "collapse:" in head_text:
+                q_problems.append(f"layout flag in markdown mirror: {m.relative_to(DIST)}")
+            if "title:" not in head_text or "url:" not in head_text:
+                q_problems.append(f"markdown mirror lacks title or url: {m.relative_to(DIST)}")
+    print(f"[9] llms.txt quality and markdown mirrors: {len(q_problems)} problems")
+    for p in q_problems[:25]:
+        print(f"    {p}")
+    if q_problems:
+        failures.append("llms quality")
 
     print("PASS" if not failures else f"FAIL: {', '.join(failures)}")
     return 1 if failures else 0
