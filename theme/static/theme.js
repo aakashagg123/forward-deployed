@@ -298,7 +298,7 @@
   });
 })();
 
-// Phones: long case studies start with their sections closed. Tap a heading to open it.
+// Phones: long work-experience pages start with their sections closed. Tap a heading to open it.
 (function () {
   var art = document.getElementById('fdContent');
   if (!art || art.getAttribute('data-collapse') !== 'mobile' || !window.matchMedia('(max-width: 700px)').matches) return;

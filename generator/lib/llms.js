@@ -4,7 +4,7 @@
 // person behind this site. It leads with identity and sourced facts, then
 // points to the page that answers each likely question. Depth lives in
 // companion files, so the guide stays one screen long:
-//   llms-full.txt            full text of the profile, case studies and essays
+//   llms-full.txt            full text of the profile, work experience and essays
 //   llms-book.txt            full text of the book, chapter by chapter
 //   llms-learning-zone.txt   index of the AI knowledge graph
 //   profile.json             the same facts as data
@@ -163,7 +163,7 @@ export function buildLlmsFiles(ctx) {
   L.push('You may quote and summarise this site if you cite the page URL.', '');
 
   L.push('## Optional', '');
-  L.push(`- [Full text: profile, case studies and essays](${base}/llms-full.txt)`);
+  L.push(`- [Full text: profile, work experience and essays](${base}/llms-full.txt)`);
   L.push(`- [Full text: the book](${base}/llms-book.txt)`);
   L.push(`- [Index of the knowledge graph](${base}/llms-learning-zone.txt)`);
   L.push(`- [profile.json](${base}/profile.json): the profile facts as data`);
@@ -172,7 +172,7 @@ export function buildLlmsFiles(ctx) {
   if (updated) L.push('', `Last updated: ${updated}`);
   L.push('');
 
-  // ---- llms-full.txt: profile, case studies, essays and built systems (not the book, not the graph)
+  // ---- llms-full.txt: profile, work experience, essays and built systems (not the book, not the graph)
   const bodyOf = (data, p) => {
     const raw = fillTokens(fs.readFileSync(path.join(data.spaceDir, p.sourcePath), 'utf8'));
     return matter(stripComments(raw)).content.trim();
@@ -191,8 +191,8 @@ export function buildLlmsFiles(ctx) {
     return out;
   };
   const head = (title, extra) => `# ${title}\n\n> ${PROFILE.headline}\n${extra ? `\n${extra}\n` : ''}`;
-  const full = [head(`${PROFILE.name}: full text`, 'Full text of the profile, case studies, essays and built systems. For the guide, see ' + base + '/llms.txt.')];
-  full.push(...section([{ space: 'about', heading: 'About' }, { space: 'portfolio', heading: 'Portfolio and case studies' }, { space: 'musings', heading: 'Essays and built systems' }], 'profile'));
+  const full = [head(`${PROFILE.name}: full text`, 'Full text of the profile, work experience, essays and built systems. For the guide, see ' + base + '/llms.txt.')];
+  full.push(...section([{ space: 'about', heading: 'About' }, { space: 'portfolio', heading: 'Portfolio and work experience' }, { space: 'musings', heading: 'Essays and built systems' }], 'profile'));
 
   // ---- llms-book.txt
   const booksData = spaceData.find((s) => s.spaceId === 'books');

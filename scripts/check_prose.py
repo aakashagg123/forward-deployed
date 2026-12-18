@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prose check for the site's case studies and copy.
+"""Prose check for the site's work-experience pages and copy.
 
 Applies the readability thresholds from gatsby's CONTENT_FRAMEWORK.md (section 4)
 using the same counting rules as gatsby's scripts/check_module.py, plus the

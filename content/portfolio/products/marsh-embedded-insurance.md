@@ -1,5 +1,5 @@
 ---
-description: "Case study: BenefitsCircle and QoverPro at Marsh. Embedded insurance and voluntary benefits for Amazon, Cleartrip and more, reaching 5M lives."
+description: "My work on BenefitsCircle and QoverPro at Marsh. Embedded insurance and voluntary benefits for Amazon, Cleartrip and more, reaching 5M lives."
 ---
 
 # Marsh — BenefitsCircle & QoverPro

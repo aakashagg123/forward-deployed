@@ -153,7 +153,7 @@ const BOOKS = [
   },
 ];
 
-// Case studies on the Portfolio & experience index page get a real,
+// Work-experience cards on the Portfolio and experience index page get a real,
 // grid of cards, each with a line icon and a status.
 const PRODUCTS = [
   {
@@ -809,7 +809,7 @@ function readLearningZoneCards(indexPath) {
 // Unlisted pages (the retired prompt-engineering guide) appear in neither.
 const LLMS_SECTIONS = [
   { space: 'about', heading: 'About' },
-  { space: 'portfolio', heading: 'Portfolio and case studies' },
+  { space: 'portfolio', heading: 'Portfolio and work experience' },
   { space: 'books', heading: 'Book: Forward-deployed' },
   { space: 'musings', heading: 'Essays and built systems' },
 ];

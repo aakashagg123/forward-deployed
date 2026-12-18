@@ -1,7 +1,7 @@
 ---
 collapse: mobile
 keywords: ["loan origination system", "spec-driven development", "AI agents", "workflow orchestration", "API middleware", "credit appraisal memo", "Keycloak"]
-description: "Case study: how I prototyped a configurable loan origination platform at JSW One Finance with AI agents, and how engineering built production from it."
+description: "How I prototyped a configurable loan origination platform at JSW One Finance with AI agents, and how engineering built production from it."
 ---
 
 # JSW One Finance — lending origination platform

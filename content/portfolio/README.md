@@ -1,5 +1,5 @@
 ---
-description: "Product leader with ten-plus years in fintech, insurance and e-commerce. Four product case studies: JSW One Finance, JSW One MSME, Marsh and AutoO2."
+description: "Product leader with ten-plus years in fintech, insurance and e-commerce. Live work at JSW One Finance, JSW One MSME, Marsh and AutoO2."
 ---
 
 # Portfolio and experience
