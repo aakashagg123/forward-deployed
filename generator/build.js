@@ -8,7 +8,7 @@ import { parseSummary, flattenPages } from './lib/summary.js';
 import { createRenderer } from './lib/markdown.js';
 import { diagramToMarkdown } from './lib/diagram.js';
 import { buildLlmsFiles } from './lib/llms.js';
-import { PERSON_FACTS, ROBOTS_INDEX, IMAGE_ALT, renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
+import { PERSON_FACTS, ROBOTS_INDEX, renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -316,6 +316,26 @@ function truncateAtWord(text, max, min = 60) {
 
 const lzDescriptionOwner = new Map();
 
+// Per-page social images live in theme/static/og/<slug>.jpg and are made by
+// scripts/make_social_images.mjs. A page uses its own image, a Learning Zone
+// page uses its module's, and anything else falls back to the site card.
+const OG_DIR = path.join(THEME_STATIC_DIR, 'og');
+function ogSlug(rel) {
+  return rel.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/index$/, 'home').replace(/\//g, '--') || 'home';
+}
+function ogImage(rel) {
+  const exists = (slug) => fs.existsSync(path.join(OG_DIR, slug + '.jpg'));
+  const own = ogSlug(rel);
+  if (rel !== 'index.html' && exists(own)) return `${SITE.baseUrl}/og/${own}.jpg`;
+  const parts = rel.split('/');
+  if (parts[0] === 'learning-zone') {
+    const module = parts.length > 2 ? `learning-zone--${parts[1]}` : null;
+    if (module && exists(module)) return `${SITE.baseUrl}/og/${module}.jpg`;
+    if (exists('learning-zone')) return `${SITE.baseUrl}/og/learning-zone.jpg`;
+  }
+  return `${SITE.baseUrl}/social.jpg`;
+}
+
 function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
   const isIndex = rel === 'index.html';
   const indexable = !/(^|\/)outputs\//.test(rel);
@@ -356,7 +376,7 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
   }
   if (!lzDescriptionOwner.has(description)) lzDescriptionOwner.set(description, url);
 
-  const image = `${SITE.baseUrl}/social.jpg`;
+  const image = ogImage('learning-zone/' + rel);
   const tags = [
     `<link rel="canonical" href="${escAttr(url)}">`,
     /name="description"/.test(html) ? '' : `<meta name="description" content="${escAttr(description)}">`,
@@ -372,8 +392,8 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
     `<meta property="og:description" content="${escAttr(description)}">`,
     `<meta property="og:url" content="${escAttr(url)}">`,
     `<meta property="og:image" content="${image}">`,
-    `<meta property="og:image:alt" content="${escAttr(IMAGE_ALT)}">`,
-    `<meta name="twitter:image:alt" content="${escAttr(IMAGE_ALT)}">`,
+    `<meta property="og:image:alt" content="${escAttr(`${title.split(' \u00b7 ')[0]}. ${SITE.title}, ${SITE.author}.`)}">`,
+    `<meta name="twitter:image:alt" content="${escAttr(`${title.split(' \u00b7 ')[0]}. ${SITE.title}, ${SITE.author}.`)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${escAttr(title)}">`,
     `<meta name="twitter:description" content="${escAttr(description)}">`,
@@ -1013,6 +1033,7 @@ async function build() {
         noindex: page.unlisted,
         styles,
         collapse: Boolean(frontmatter.collapse),
+        image: ogImage(page.href.endsWith('/') ? page.href.slice(1) + 'index.html' : page.href.slice(1)),
         keywords: Array.isArray(frontmatter.keywords) ? frontmatter.keywords : undefined,
         dateModified: lastModified(abs),
         datePublished: frontmatter.date ? new Date(frontmatter.date).toISOString().slice(0, 10) : undefined,

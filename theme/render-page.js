@@ -200,7 +200,7 @@ export function seoTitle(site, title) {
 export const ROBOTS_INDEX = 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1';
 export const IMAGE_ALT = 'Aakash Aggarwal, AI-native product leader and fintech builder. Forward-deployed.';
 
-function renderHead({ site, title, rawTitle, description, canonicalUrl, image, jsonLd, markdownUrl, ogType = 'website', published, modified, styles = [], noindex = false }) {
+function renderHead({ site, title, rawTitle, description, canonicalUrl, image, imageAlt, jsonLd, markdownUrl, ogType = 'website', published, modified, styles = [], noindex = false }) {
   const fullTitle = rawTitle || seoTitle(site, title);
   const ld = (jsonLd || [])
     .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
@@ -236,17 +236,17 @@ ${published ? `<meta property="article:published_time" content="${escapeAttr(pub
 <meta property="og:image" content="${escapeAttr(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${escapeAttr(IMAGE_ALT)}">
+<meta property="og:image:alt" content="${escapeAttr(imageAlt ? `${imageAlt}. ${site.title}, ${site.author}.` : IMAGE_ALT)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeAttr(fullTitle)}">
 <meta name="twitter:description" content="${escapeAttr(description)}">
 <meta name="twitter:image" content="${escapeAttr(image)}">
-<meta name="twitter:image:alt" content="${escapeAttr(IMAGE_ALT)}">
+<meta name="twitter:image:alt" content="${escapeAttr(imageAlt ? `${imageAlt}. ${site.title}, ${site.author}.` : IMAGE_ALT)}">
 ${ld}
 ${GA_TAG}`;
 }
 
-export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, dateModified, keywords, styles, collapse }) {
+export function renderPage({ site, space, spaces, navTree, page, prev, next, contentHtml, outline, description, extraJsonLd, markdownUrl, noindex, datePublished, dateModified, keywords, styles, collapse, image }) {
   const pagenav = `
     <nav class="fd-pagenav">
       ${prev ? `<a class="fd-pn-prev" href="${prev.href}"><span class="fd-pn-label">Previous</span>${escapeHtml(prev.title)}</a>` : '<span></span>'}
@@ -277,7 +277,7 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
       mainEntityOfPage: canonicalUrl,
       author: { '@type': 'Person', name: site.author, url: `${site.baseUrl}/about/` },
       ...(datePublished ? { datePublished } : {}),
-      image: `${site.baseUrl}/social.jpg`,
+      image: image || `${site.baseUrl}/social.jpg`,
       publisher: { '@type': 'Person', name: site.author, url: `${site.baseUrl}/about/` },
       ...(dateModified ? { dateModified } : {}),
       ...(keywords && keywords.length ? { keywords: keywords.join(', '), about: keywords.slice(0, 5).map((name) => ({ '@type': 'Thing', name })) } : {}),
@@ -289,7 +289,7 @@ export function renderPage({ site, space, spaces, navTree, page, prev, next, con
   return `<!doctype html>
 <html lang="en">
 <head>
-${renderHead({ site, title: page.title, description, canonicalUrl, image: `${site.baseUrl}/social.jpg`, jsonLd, markdownUrl, ogType: 'article', published: datePublished, modified: dateModified, styles, noindex })}
+${renderHead({ site, title: page.title, description, canonicalUrl, image: image || `${site.baseUrl}/social.jpg`, imageAlt: page.title, jsonLd, markdownUrl, ogType: 'article', published: datePublished, modified: dateModified, styles, noindex })}
 </head>
 <body>
 <header class="fd-header">

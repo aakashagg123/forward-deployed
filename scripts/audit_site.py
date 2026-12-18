@@ -19,6 +19,8 @@ Checks:
   8. Structure: JSON-LD on every indexable page, snippet-friendly robots meta,
      no skipped heading levels, image alt in social tags, an Atom feed, and a
      robots.txt that names the sitemap.
+  10. Social images: every indexable page names an og:image that exists, and
+     pages outside the home page and the Learning Zone use their own.
   9. llms.txt: required sections, no cut-off descriptions, no link repeated
      within a section, every linked page has full text in
      llms-full.txt or llms-book.txt, profile.json is valid and its sources
@@ -401,6 +403,25 @@ def main():
         print(f"    {p}")
     if q_problems:
         failures.append("llms quality")
+
+    # Check 10: every page has a social image that exists.
+    img_problems = []
+    og_default = BASE + "/social.jpg"
+    for page, head in unique:
+        rel = page.relative_to(DIST).as_posix()
+        img = head.meta.get("og:image", "")
+        f = url_to_file(img) if img.startswith(BASE) else None
+        if f is None or not f.exists():
+            img_problems.append(f"{rel}: og:image has no file ({img})")
+        elif img == og_default and rel != "index.html" and not rel.startswith("learning-zone/"):
+            img_problems.append(f"{rel}: uses the default image")
+        if head.meta.get("twitter:image") != img:
+            img_problems.append(f"{rel}: twitter:image differs from og:image")
+    print(f"[10] social images: {len(img_problems)} problems")
+    for p in img_problems[:25]:
+        print(f"    {p}")
+    if img_problems:
+        failures.append("social images")
 
     print("PASS" if not failures else f"FAIL: {', '.join(failures)}")
     return 1 if failures else 0
