@@ -19,8 +19,10 @@ Checks:
   8. Structure: JSON-LD on every indexable page, snippet-friendly robots meta,
      no skipped heading levels, image alt in social tags, an Atom feed, and a
      robots.txt that names the sitemap.
-  9. llms.txt quality: no cut-off descriptions, no duplicate links, a Key facts
-     section, every page in llms-full.txt, and clean markdown mirrors.
+  9. llms.txt: required sections, no cut-off descriptions, no link repeated
+     within a section, every linked page has full text in
+     llms-full.txt or llms-book.txt, profile.json is valid and its sources
+     resolve, and the markdown mirrors are clean.
 
 Usage: python3 scripts/audit_site.py [dist_dir]   (exit code 1 on any failure)
 """
@@ -344,25 +346,47 @@ def main():
     if struct_problems:
         failures.append("structure")
 
-    # Check 9: llms.txt quality and the markdown mirrors.
+    # Check 9: llms.txt quality, its companion files and the markdown mirrors.
     q_problems = []
     llms_text = (DIST / "llms.txt").read_text(encoding="utf-8") if (DIST / "llms.txt").exists() else ""
     item_lines = [l for l in llms_text.splitlines() if l.startswith("- [")]
     for l in item_lines:
         if l.rstrip().endswith("\u2026"):
             q_problems.append(f"llms.txt description cut off: {l[:70]}")
+    # A page may be cited in several sections (facts, questions, start here), but not twice in one.
+    for block in llms_text.split("\n## ")[1:]:
+        name = block.splitlines()[0]
+        for u, n in Counter(re.findall(r"\]\((https?://[^)\s]+)\)", block)).items():
+            if n > 1 and name not in ("Profile facts", "Questions this site answers"):
+                q_problems.append(f"llms.txt section '{name}' lists {u} {n} times")
+    for section in ("## Identity", "## Profile facts", "## Questions this site answers", "## Scope and limits", "## Usage", "## Optional"):
+        if section not in llms_text:
+            q_problems.append(f"llms.txt lacks {section}")
+    if len(llms_text.splitlines()) > 140:
+        q_problems.append("llms.txt is longer than 140 lines; move detail to a companion file")
     urls = re.findall(r"\]\((https?://[^)\s]+)\)", llms_text)
-    for u, n in Counter(urls).items():
-        if n > 1:
-            q_problems.append(f"llms.txt lists {u} {n} times")
-    if "## Key facts" not in llms_text:
-        q_problems.append("llms.txt has no Key facts section")
     full = (DIST / "llms-full.txt").read_text(encoding="utf-8") if (DIST / "llms-full.txt").exists() else ""
+    book = (DIST / "llms-book.txt").read_text(encoding="utf-8") if (DIST / "llms-book.txt").exists() else ""
     for u in urls:
         if u.startswith(BASE) and u.endswith(".md"):
-            html_url = u[:-3] + ".html"
-            if "### " + html_url not in full and "### " + u[:-9] not in full and "### " + u[: u.rfind("/") + 1] not in full:
-                q_problems.append(f"llms-full.txt lacks {u}")
+            if u[:-3] + ".html" not in full + book and u[: u.rfind("/") + 1] not in full + book:
+                q_problems.append(f"no full text for {u}")
+    if book.count("### https://forward-deployed.in/books/forward-deployed/") < 17:
+        q_problems.append("llms-book.txt does not hold every chapter")
+    if not (DIST / "llms-learning-zone.txt").exists():
+        q_problems.append("llms-learning-zone.txt missing")
+    import json as _json
+    try:
+        prof = _json.loads((DIST / "profile.json").read_text(encoding="utf-8"))
+        for key in ("name", "roles", "publishedFigures", "alumniOf", "guide"):
+            if not prof.get(key):
+                q_problems.append(f"profile.json lacks {key}")
+        for fig in prof.get("publishedFigures", []):
+            src = url_to_file(fig["source"])
+            if src is None or not src.exists():
+                q_problems.append(f"profile.json figure source has no file: {fig['source']}")
+    except Exception as e:
+        q_problems.append(f"profile.json invalid: {e}")
     for m in DIST.rglob("*.md"):
         if m.relative_to(DIST).as_posix().startswith("learning-zone/"):
             continue
@@ -372,7 +396,7 @@ def main():
                 q_problems.append(f"layout flag in markdown mirror: {m.relative_to(DIST)}")
             if "title:" not in head_text or "url:" not in head_text:
                 q_problems.append(f"markdown mirror lacks title or url: {m.relative_to(DIST)}")
-    print(f"[9] llms.txt quality and markdown mirrors: {len(q_problems)} problems")
+    print(f"[9] llms.txt, companion files and markdown mirrors: {len(q_problems)} problems")
     for p in q_problems[:25]:
         print(f"    {p}")
     if q_problems:

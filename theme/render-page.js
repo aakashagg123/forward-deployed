@@ -221,6 +221,7 @@ ${styles.map((h) => `<link rel="stylesheet" href="${escapeAttr(h)}">\n`).join(''
 <link rel="canonical" href="${escapeAttr(canonicalUrl)}">
 <link rel="icon" href="/mark-64.png">
 <link rel="apple-touch-icon" href="/mark-180.png">
+<link rel="alternate" type="text/plain" title="llms.txt: a guide for AI agents" href="/llms.txt">
 <link rel="alternate" type="application/atom+xml" title="${escapeAttr(site.title)}: essays and built systems" href="/feed.xml">
 <meta name="robots" content="${noindex ? 'noindex,follow' : ROBOTS_INDEX}">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">

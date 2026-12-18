@@ -7,6 +7,7 @@ import { createHighlighter } from 'shiki';
 import { parseSummary, flattenPages } from './lib/summary.js';
 import { createRenderer } from './lib/markdown.js';
 import { diagramToMarkdown } from './lib/diagram.js';
+import { buildLlmsFiles } from './lib/llms.js';
 import { PERSON_FACTS, ROBOTS_INDEX, IMAGE_ALT, renderPage, renderLanding, render404, renderProductGrid, renderBookGrid, renderJswArchitecture, renderCtaFooter, renderTopNav, THEME_TOGGLE_ICONS } from '../theme/render-page.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -363,6 +364,7 @@ function addLearningZoneSeo(html, rel, { duplicateOfIndex = false } = {}) {
     `<meta name="robots" content="${indexable ? ROBOTS_INDEX : 'noindex,follow'}">`,
     '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
     '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
+    '<link rel="alternate" type="text/plain" title="llms.txt: a guide for AI agents" href="/llms.txt">',
     '<link rel="alternate" type="application/atom+xml" title="Forward-deployed: essays and built systems" href="/feed.xml">',
     `<meta property="og:type" content="${isIndex ? 'website' : 'article'}">`,
     `<meta property="og:site_name" content="${escAttr(SITE.title)}">`,
@@ -862,63 +864,29 @@ ${entries
 }
 
 function writeLlmsTxt({ spaceData, lzCards }) {
-  const base = SITE.baseUrl;
-  const clean = (t) => t.replace(/\s+/g, ' ').trim();
-  const lines = [
-    `# ${SITE.author} · ${SITE.title}`,
-    '',
-    `> ${SITE.thesis}`,
-    '',
-    `This site holds a profile, four product case studies, the free book *Forward-deployed* (16 chapters), an essay, three built systems (astack, gatsby and market research agents), and an open-source AI and systems engineering knowledge graph. Every page below has a markdown version at the linked URL. The full text of all pages except the knowledge graph is in [llms-full.txt](${base}/llms-full.txt).`,
-    '',
-    '## Key facts',
-    '',
-    `- Author: ${SITE.author}, a product leader based in Mumbai, India.`,
-    '- Current role: senior product manager (AI) at JSW One Finance since November 2024, leading lending origination (LOS), CRM and the AI charter.',
-    '- Earlier: JSW One Platforms (B2B marketplace), Marsh India (embedded insurance), VIP Industries (brand), and co-founder of AutoO2 (motor insurance claims software).',
-    '- Focus: AI-native product development, spec-driven development, lending origination, B2B marketplaces, embedded insurance.',
-    `- Contact: [LinkedIn](${LINKEDIN_URL}).`,
-    '- Private work: the market research agents system is described by architecture only. No data, names or results are published.',
-    '',
-  ];
-  const fullParts = [`# ${SITE.author} · ${SITE.title}\n\n> ${SITE.thesis}\n`];
-
-  for (const { space, heading } of LLMS_SECTIONS) {
-    const data = spaceData.find((s) => s.spaceId === space);
-    if (!data) continue;
-    lines.push(`## ${heading}`, '');
-    fullParts.push(`\n## ${heading}\n`);
-    for (const page of data.pages) {
-      if (page.external || page.unlisted) continue;
-      lines.push(`- [${page.title}](${base}/${space}/${page.sourcePath}): ${clean(page.llmsDescription || page.description || SITE.thesis)}`);
-      const raw = fillTokens(fs.readFileSync(path.join(data.spaceDir, page.sourcePath), 'utf8'));
-      const { content } = matter(stripComments(raw));
-      fullParts.push(`\n### ${base}${page.href}\n\n${content.trim()}\n`);
-    }
-    lines.push('');
-  }
-
-  lines.push('## AI knowledge graph', '');
-  lines.push(`- [AI and systems engineering knowledge graph](${base}/learning-zone/): ${clean(LANDING.learningZoneBlurb)}`);
-  for (const group of [...new Set(lzCards.map((c) => c.group))]) {
-    lines.push('', `### ${group}`, '');
-    for (const c of lzCards.filter((x) => x.group === group)) {
-      lines.push(`- [${c.title}](${base}/learning-zone/${c.href}): ${c.body}`);
+  const dates = [];
+  for (const data of spaceData) {
+    for (const p of data.pages) {
+      if (p.external || p.unlisted) continue;
+      const d = lastModified(path.join(data.spaceDir, p.sourcePath));
+      if (d) dates.push(d);
     }
   }
-  lines.push(
-    '',
-    '## Optional',
-    '',
-    `- [Sitemap](${base}/sitemap.xml): every indexable URL, including each knowledge-graph page`,
-    `- [astack](${ASTACK_URL}): Claude Code skill router with 44 slash commands`,
-    `- [gatsby](${GATSBY_URL}): agent-led knowledge repository behind the knowledge graph, fact-checked across repeated passes`,
-    `- [Feed](${base}/feed.xml): Atom feed of essays and built systems`,
-    '',
-  );
-
-  fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), lines.join('\n'));
-  fs.writeFileSync(path.join(DIST_DIR, 'llms-full.txt'), fullParts.join('\n'));
+  const files = buildLlmsFiles({
+    SITE,
+    base: SITE.baseUrl,
+    spaceData,
+    lzCards,
+    learningZoneBlurb: LANDING.learningZoneBlurb,
+    links: { linkedin: LINKEDIN_URL, github: `https://github.com/${GITHUB_USERNAME}`, astack: ASTACK_URL, gatsby: GATSBY_URL },
+    fillTokens,
+    stripComments,
+    matter,
+    fs,
+    path,
+    updated: dates.sort().at(-1) || null,
+  });
+  for (const [name, body] of Object.entries(files)) fs.writeFileSync(path.join(DIST_DIR, name), body);
 }
 
 async function build() {
