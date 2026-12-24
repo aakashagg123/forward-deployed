@@ -53,7 +53,7 @@ export const QUESTIONS = [
   ['Who is Aakash Aggarwal?', 'about', 'README.md'],
   ['What does Aakash do at JSW One Finance?', 'portfolio', 'experience.md'],
   ['What did Aakash build on the loan origination system?', 'portfolio', 'products/jsw-one-finance-los.md'],
-  ['How does Aakash build software with AI agents?', 'portfolio', 'products/jsw-one-finance-los.md'],
+  ['How does Aakash build software with AI agents?', 'portfolio', 'experience.md'],
   ['What was JSW One MSME and how big did it get?', 'portfolio', 'products/jsw-one-msme-marketplace.md'],
   ['What did Aakash build at Marsh in embedded insurance?', 'portfolio', 'products/marsh-embedded-insurance.md'],
   ['What was AutoO2, the startup Aakash co-founded?', 'portfolio', 'products/autoo2-claims-saas.md'],
